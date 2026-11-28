@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Notifications\HealthWorkerInvite;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -11,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\URL;
 use Spatie\Permission\Traits\HasRoles;
 
 /**
@@ -56,6 +58,22 @@ class User extends Authenticatable implements MustVerifyEmail
             'is_active' => 'boolean',
             'last_login_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Signed account-setup link from the invite: valid 72 hours, single use (refused once verified).
+     */
+    public function inviteUrl(): string
+    {
+        return URL::temporarySignedRoute('account.setup', now()->addHours(72), ['user' => $this->id]);
+    }
+
+    /**
+     * NutriCare's invite replaces Fortify's default verification email.
+     */
+    public function sendEmailVerificationNotification(): void
+    {
+        $this->notify(new HealthWorkerInvite);
     }
 
     /** @return BelongsTo<Barangay, $this> */

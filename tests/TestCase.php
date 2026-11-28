@@ -15,6 +15,16 @@ abstract class TestCase extends BaseTestCase
 
     protected string $seeder = ReferenceDataSeeder::class;
 
+    /**
+     * Page tests assert Inertia props, so they must not depend on a built Vite manifest.
+     */
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->withoutVite();
+    }
+
     protected function skipUnlessFortifyHas(string $feature, ?string $message = null): void
     {
         if (! Features::enabled($feature)) {
