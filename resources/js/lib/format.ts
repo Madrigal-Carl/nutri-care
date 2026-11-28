@@ -24,3 +24,9 @@ export const SEX_LABEL: Record<'male' | 'female', string> = {
     male: 'Boy',
     female: 'Girl',
 };
+
+/** "Jun" (or "June") from a "2026-06" month key. */
+export const monthName = (month: string, style: 'short' | 'long' = 'short') =>
+    new Date(`${month}-01T00:00:00`).toLocaleDateString('en-US', {
+        month: style,
+    });

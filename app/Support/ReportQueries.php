@@ -17,6 +17,25 @@ class ReportQueries
     /** Purok is the "Purok N" part of the guardian's free-text address. */
     public const PUROK = "REGEXP_SUBSTR(g.address, 'Purok [0-9]+')";
 
+    /**
+     * Each active measurement in scope with the child's previous one (LAG over the child's
+     * measurements by date); `recency` 1 = the latest. Bindings: the barangay id twice.
+     */
+    private const SEQUENCE = <<<'SQL'
+        seq AS (
+            SELECT a.child_id, a.measured_on, a.status_code,
+                   LAG(a.status_code)           OVER w AS previous_code,
+                   LAG(a.measured_on)           OVER w AS previous_on,
+                   LAG(a.checkup_interval_days) OVER w AS previous_interval,
+                   ROW_NUMBER() OVER (PARTITION BY a.child_id ORDER BY a.measured_on DESC) AS recency
+              FROM vw_measurement_assessments a
+              JOIN children c  ON c.id = a.child_id
+              JOIN guardians g ON g.id = c.guardian_id
+             WHERE (? IS NULL OR g.barangay_id = ?)
+            WINDOW w AS (PARTITION BY a.child_id ORDER BY a.measured_on)
+        )
+        SQL;
+
     /** @param  int|null  $barangayId  null = city-wide (administrator) */
     public function __construct(private ?int $barangayId = null) {}
 
@@ -67,13 +86,23 @@ class ReportQueries
     }
 
     /**
-     * Children needing assistance at each of the last `$months` month-ends (the current
-     * month counts up to today). A recursive CTE makes the month list; ROW_NUMBER() picks
-     * each child's latest active measurement on or before that month-end.
+     * Children needing assistance at each of the last `$months` month-ends (dashboard trend).
      *
      * @return list<array{month: string, count: int}>
      */
     public function assistanceTrend(int $months = 6): array
+    {
+        return array_map(fn (array $m) => ['month' => $m['month'], 'count' => $m['need_assistance']], $this->monthlyTrend($months));
+    }
+
+    /**
+     * Status mix at each of the last `$months` month-ends (the current month counts up to
+     * today). A recursive CTE makes the month list; ROW_NUMBER() picks each child's latest
+     * active measurement on or before that month-end; conditional aggregation counts statuses.
+     *
+     * @return list<array{month: string, SW: int, W: int, N: int, OW: int, OB: int, total: int, need_assistance: int}>
+     */
+    public function monthlyTrend(int $months): array
     {
         $rows = DB::select(<<<'SQL'
             WITH RECURSIVE months AS (
@@ -82,7 +111,7 @@ class ReportQueries
                 SELECT LAST_DAY(month_end + INTERVAL 1 DAY), n + 1 FROM months WHERE n < ?
             ),
             ranked AS (
-                SELECT mo.month_end, a.needs_assistance,
+                SELECT mo.month_end, a.status_code, a.needs_assistance,
                        ROW_NUMBER() OVER (PARTITION BY mo.month_end, a.child_id ORDER BY a.measured_on DESC) AS rn
                   FROM months mo
                   JOIN vw_measurement_assessments a ON a.measured_on <= mo.month_end
@@ -90,15 +119,188 @@ class ReportQueries
                   JOIN guardians g ON g.id = c.guardian_id
                  WHERE (? IS NULL OR g.barangay_id = ?)
             )
-            SELECT DATE_FORMAT(mo.month_end, '%Y-%m') AS month,
-                   COUNT(r.month_end)                AS count
+            SELECT DATE_FORMAT(mo.month_end, '%Y-%m')         AS month,
+                   COALESCE(SUM(r.status_code = 'SW'), 0)     AS SW,
+                   COALESCE(SUM(r.status_code = 'W'), 0)      AS W,
+                   COALESCE(SUM(r.status_code = 'N'), 0)      AS N,
+                   COALESCE(SUM(r.status_code = 'OW'), 0)     AS OW,
+                   COALESCE(SUM(r.status_code = 'OB'), 0)     AS OB,
+                   COUNT(r.status_code)                       AS total,
+                   COALESCE(SUM(r.needs_assistance = 1), 0)   AS need_assistance
               FROM months mo
-              LEFT JOIN ranked r ON r.month_end = mo.month_end AND r.rn = 1 AND r.needs_assistance = 1
+              LEFT JOIN ranked r ON r.month_end = mo.month_end AND r.rn = 1
              GROUP BY mo.month_end
              ORDER BY mo.month_end
             SQL, [$months - 1, $months, $this->barangayId, $this->barangayId]);
 
-        return array_map(fn (object $r) => ['month' => $r->month, 'count' => (int) $r->count], $rows);
+        return array_map(self::monthRow(...), $rows);
+    }
+
+    /**
+     * Per month: recoveries (SW/W → N at a check-up) and check-ups done on time. Both
+     * compare each measurement with the child's previous one through the LAG() sequence.
+     *
+     * @return list<array{month: string, recoveries: int, checkups: int, on_time: int}>
+     */
+    public function checkupsByMonth(int $months): array
+    {
+        $rows = DB::select(<<<'SQL'
+            WITH RECURSIVE months AS (
+                SELECT DATE(DATE_FORMAT(CURDATE() - INTERVAL ? MONTH, '%Y-%m-01')) AS month_start, 1 AS n
+                UNION ALL
+                SELECT month_start + INTERVAL 1 MONTH, n + 1 FROM months WHERE n < ?
+            ),
+            SQL.self::SEQUENCE.<<<'SQL'
+
+            SELECT DATE_FORMAT(mo.month_start, '%Y-%m')                                          AS month,
+                   COALESCE(SUM(s.status_code = 'N' AND s.previous_code IN ('SW', 'W')), 0)      AS recoveries,
+                   COUNT(s.previous_interval)                                                    AS checkups,
+                   COALESCE(SUM(s.measured_on <= s.previous_on + INTERVAL s.previous_interval DAY), 0) AS on_time
+              FROM months mo
+              LEFT JOIN seq s ON s.measured_on >= mo.month_start AND s.measured_on < mo.month_start + INTERVAL 1 MONTH
+             GROUP BY mo.month_start
+             ORDER BY mo.month_start
+            SQL, [$months - 1, $months, $this->barangayId, $this->barangayId]);
+
+        return array_map(self::monthRow(...), $rows);
+    }
+
+    /**
+     * Each child's latest check-up compared with the one before (LAG): moved toward Normal,
+     * stayed, or moved away. Children without two classified measurements are skipped.
+     *
+     * @return array{improved: int, same: int, worse: int}
+     */
+    public function statusChange(): array
+    {
+        [$latest, $previous] = [self::distance('status_code'), self::distance('previous_code')];
+
+        $row = DB::selectOne('WITH '.self::SEQUENCE."
+            SELECT COALESCE(SUM({$latest} < {$previous}), 0) AS improved,
+                   COALESCE(SUM({$latest} = {$previous}), 0) AS same,
+                   COALESCE(SUM({$latest} > {$previous}), 0) AS worse
+              FROM seq
+             WHERE recency = 1 AND status_code IS NOT NULL AND previous_code IS NOT NULL", [$this->barangayId, $this->barangayId]);
+
+        return array_map('intval', (array) $row);
+    }
+
+    /**
+     * Children whose latest check-up moved away from Normal, most recent first.
+     *
+     * @return list<array{id: int, name: string, previous: string, latest: string, measured_on: string}>
+     */
+    public function gotWorse(): array
+    {
+        $rows = DB::select('WITH '.self::SEQUENCE."
+            SELECT c.id, CONCAT(c.first_name, ' ', c.last_name) AS name,
+                   s.previous_code AS previous, s.status_code AS latest, s.measured_on
+              FROM seq s
+              JOIN children c ON c.id = s.child_id
+             WHERE s.recency = 1 AND ".self::distance('s.status_code').' > '.self::distance('s.previous_code').'
+             ORDER BY s.measured_on DESC, c.last_name', [$this->barangayId, $this->barangayId]);
+
+        return array_map(fn (object $r) => (array) $r, $rows);
+    }
+
+    /**
+     * Active children with no active measurement yet (NOT EXISTS), newest registration first.
+     *
+     * @return list<array{id: int, child_code: string, name: string, registered_on: string, registered_by: string|null}>
+     */
+    public function neverMeasured(): array
+    {
+        return DB::table('children', 'c')
+            ->join('guardians as g', fn ($j) => $j->on('g.id', '=', 'c.guardian_id')->whereNull('g.deleted_at'))
+            ->leftJoin('users as u', 'u.id', '=', 'c.registered_by')
+            ->whereNull('c.deleted_at')
+            ->whereNotExists(fn (Builder $q) => $q->selectRaw('1')->from('measurements as m')
+                ->whereColumn('m.child_id', 'c.id')->whereNull('m.deleted_at'))
+            ->when($this->barangayId !== null, fn (Builder $q) => $q->where('g.barangay_id', $this->barangayId))
+            ->orderByDesc('c.created_at')
+            ->get(['c.id', 'c.child_code', DB::raw("CONCAT(c.first_name, ' ', c.last_name) AS name"),
+                DB::raw('DATE(c.created_at) AS registered_on'), 'u.name as registered_by'])
+            ->map(fn (object $r) => (array) $r)
+            ->all();
+    }
+
+    /**
+     * Children needing assistance per age group (age at the latest measurement) out of all
+     * classified children in that group. Every group is returned, zeros included.
+     *
+     * @return list<array{group: string, need_assistance: int, children: int}>
+     */
+    public function needsAssistanceByAgeGroup(): array
+    {
+        $groups = ['0–23 months' => 0, '2–4 years' => 24, '5–8 years' => 60, '9–12 years' => 108];
+        $counts = $this->latest()->whereNotNull('s.status_code')
+            ->selectRaw('CASE WHEN s.age_months < 24 THEN 0 WHEN s.age_months < 60 THEN 24 WHEN s.age_months < 108 THEN 60 ELSE 108 END AS from_month')
+            ->selectRaw('SUM(s.needs_assistance) AS need_assistance, COUNT(*) AS children')
+            ->groupBy('from_month')
+            ->get()->keyBy('from_month');
+
+        return collect($groups)->map(fn (int $from, string $group) => [
+            'group' => $group,
+            'need_assistance' => (int) ($counts[$from]->need_assistance ?? 0),
+            'children' => (int) ($counts[$from]->children ?? 0),
+        ])->values()->all();
+    }
+
+    /**
+     * Active measurements recorded per week (weeks start Monday) over the last `$weeks` weeks.
+     *
+     * @return list<array{week: string, count: int}>
+     */
+    public function measurementsPerWeek(int $weeks = 8): array
+    {
+        $rows = DB::select(<<<'SQL'
+            WITH RECURSIVE weeks AS (
+                SELECT CURDATE() - INTERVAL WEEKDAY(CURDATE()) DAY - INTERVAL ? WEEK AS week_start, 1 AS n
+                UNION ALL
+                SELECT week_start + INTERVAL 1 WEEK, n + 1 FROM weeks WHERE n < ?
+            )
+            SELECT w.week_start AS week, COUNT(a.measurement_id) AS count
+              FROM weeks w
+              LEFT JOIN (
+                    SELECT a.measurement_id, a.measured_on
+                      FROM vw_measurement_assessments a
+                      JOIN children c  ON c.id = a.child_id
+                      JOIN guardians g ON g.id = c.guardian_id
+                     WHERE (? IS NULL OR g.barangay_id = ?)
+                   ) a ON a.measured_on >= w.week_start AND a.measured_on < w.week_start + INTERVAL 1 WEEK
+             GROUP BY w.week_start
+             ORDER BY w.week_start
+            SQL, [$weeks - 1, $weeks, $this->barangayId, $this->barangayId]);
+
+        return array_map(fn (object $r) => ['week' => (string) $r->week, 'count' => (int) $r->count], $rows);
+    }
+
+    /**
+     * Every active barangay with its count per status, from vw_barangay_status_summary.
+     *
+     * @return list<array{id: int, name: string, children: int, sw: int, w: int, n: int, ow: int, ob: int, priority_children: int, overdue_followups: int, pct_needs_assistance: float|null}>
+     */
+    public function statusByBarangay(): array
+    {
+        return DB::table('vw_barangay_status_summary')->orderBy('barangay')->get()
+            ->map(fn (object $b) => [
+                'id' => (int) $b->barangay_id,
+                'name' => $b->barangay,
+                ...collect(['children', 'sw', 'w', 'n', 'ow', 'ob', 'priority_children', 'overdue_followups'])
+                    ->mapWithKeys(fn (string $key) => [$key => (int) $b->{$key}]),
+                'pct_needs_assistance' => $b->pct_needs_assistance === null ? null : (float) $b->pct_needs_assistance,
+            ])
+            ->all();
+    }
+
+    /**
+     * A month row with every count cast to int.
+     *
+     * @return array<string, string|int>
+     */
+    private static function monthRow(object $row): array
+    {
+        return ['month' => $row->month, ...array_map('intval', array_diff_key((array) $row, ['month' => true]))];
     }
 
     /**
@@ -150,6 +352,12 @@ class ReportQueries
             ->get(['u.id', 'u.name', 'b.name as barangay', 'u.is_active', DB::raw('COUNT(m.id) AS measurements')])
             ->map(fn (object $r) => ['id' => $r->id, 'name' => $r->name, 'barangay' => $r->barangay, 'is_active' => (bool) $r->is_active, 'measurements' => (int) $r->measurements])
             ->all();
+    }
+
+    /** How far a status code is from Normal (0 = N, 1 = W/OW, 2 = SW/OB); "worse" = further away. */
+    private static function distance(string $column): string
+    {
+        return "CASE {$column} WHEN 'N' THEN 0 WHEN 'W' THEN 1 WHEN 'OW' THEN 1 WHEN 'SW' THEN 2 WHEN 'OB' THEN 2 END";
     }
 
     /**

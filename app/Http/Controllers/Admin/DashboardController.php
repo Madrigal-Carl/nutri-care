@@ -26,15 +26,7 @@ class DashboardController extends Controller
                 'measurements_this_month' => DB::table('vw_measurement_assessments')
                     ->whereRaw("measured_on >= DATE_FORMAT(CURDATE(), '%Y-%m-01')")->count(),
             ],
-            // vw_barangay_status_summary: one row per active barangay (SUM(CASE…) per status).
-            'barangays' => DB::table('vw_barangay_status_summary')->orderBy('barangay')->get()
-                ->map(fn (object $b) => [
-                    'id' => $b->barangay_id,
-                    'name' => $b->barangay,
-                    ...collect(['children', 'sw', 'w', 'n', 'ow', 'ob', 'priority_children', 'overdue_followups'])
-                        ->mapWithKeys(fn (string $key) => [$key => (int) $b->{$key}]),
-                    'pct_needs_assistance' => $b->pct_needs_assistance === null ? null : (float) $b->pct_needs_assistance,
-                ]),
+            'barangays' => $city->statusByBarangay(),
             'onTime' => $city->onTimeCheckups(),
             'workers' => $city->healthWorkerActivity(),
         ]);

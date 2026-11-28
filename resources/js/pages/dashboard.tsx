@@ -2,9 +2,10 @@ import { Head, Link, usePage } from '@inertiajs/react';
 import { ChevronRight } from 'lucide-react';
 import { KpiCard } from '@/components/app/kpi-card';
 import { PageHeader } from '@/components/app/page-header';
+import { SectionCard } from '@/components/app/section-card';
 import { StatusBadge } from '@/components/app/status-badge';
 import { Button } from '@/components/ui/button';
-import { formatAge, formatDate, SEX_LABEL } from '@/lib/format';
+import { formatAge, formatDate, monthName, SEX_LABEL } from '@/lib/format';
 import { STATUS } from '@/lib/status';
 import type { StatusCode } from '@/lib/status';
 import { dueText } from '@/types/follow-ups';
@@ -28,11 +29,6 @@ type Props = {
     overdue: FollowUpRow[];
 };
 
-const monthName = (month: string, style: 'short' | 'long' = 'short') =>
-    new Date(`${month}-01T00:00:00`).toLocaleDateString('en-US', {
-        month: style,
-    });
-
 function greeting() {
     const hour = new Date().getHours();
 
@@ -41,33 +37,6 @@ function greeting() {
         : hour < 18
           ? 'Good afternoon'
           : 'Good evening';
-}
-
-function Card({
-    title,
-    subtitle,
-    children,
-    aside,
-}: {
-    title: string;
-    subtitle: string;
-    children: React.ReactNode;
-    aside?: React.ReactNode;
-}) {
-    return (
-        <section className="grid content-start gap-4 rounded-xl border bg-card p-5">
-            <div className="flex items-start justify-between gap-3">
-                <div className="grid gap-0.5">
-                    <h2 className="font-semibold">{title}</h2>
-                    <span className="text-sm text-muted-foreground">
-                        {subtitle}
-                    </span>
-                </div>
-                {aside}
-            </div>
-            {children}
-        </section>
-    );
 }
 
 export default function Dashboard({
@@ -124,7 +93,7 @@ export default function Dashboard({
                 </section>
 
                 <div className="grid gap-6 lg:grid-cols-2">
-                    <Card
+                    <SectionCard
                         title="Nutritional status"
                         subtitle={`Latest BMI-for-age, ${measuredTotal} children`}
                     >
@@ -167,9 +136,9 @@ export default function Dashboard({
                                 </li>
                             ))}
                         </ul>
-                    </Card>
+                    </SectionCard>
 
-                    <Card
+                    <SectionCard
                         title="Children needing assistance"
                         subtitle="Severely wasted + wasted, end of month"
                         aside={
@@ -222,9 +191,9 @@ export default function Dashboard({
                                 </div>
                             ))}
                         </figure>
-                    </Card>
+                    </SectionCard>
 
-                    <Card
+                    <SectionCard
                         title="Priority children"
                         subtitle="Severely wasted or wasted · most recently measured first"
                     >
@@ -268,9 +237,9 @@ export default function Dashboard({
                                 ))}
                             </ul>
                         )}
-                    </Card>
+                    </SectionCard>
 
-                    <Card
+                    <SectionCard
                         title="Overdue follow-ups"
                         subtitle="Next check-up date has passed"
                         aside={
@@ -323,7 +292,7 @@ export default function Dashboard({
                                 ))}
                             </ul>
                         )}
-                    </Card>
+                    </SectionCard>
                 </div>
             </div>
         </>

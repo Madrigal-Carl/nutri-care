@@ -11,6 +11,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FollowUpController;
 use App\Http\Controllers\GuardianController;
 use App\Http\Controllers\MeasurementController;
+use App\Http\Controllers\ReportController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
@@ -19,6 +20,12 @@ Route::inertia('/', 'welcome')->name('home');
 Route::middleware('guest')->controller(AccountSetupController::class)->group(function () {
     Route::get('account/setup/{user}', 'show')->name('account.setup');
     Route::post('account/setup/{user}', 'store')->middleware('throttle:6,1')->name('account.setup.store');
+});
+
+// Reports, both roles: health workers see their barangay, administrators every barangay.
+Route::middleware(['auth', 'verified'])->controller(ReportController::class)->group(function () {
+    Route::get('reports', 'index')->middleware('permission:view reports')->name('reports.index');
+    Route::get('reports/export', 'export')->middleware('permission:export reports')->name('reports.export');
 });
 
 // Health worker area: scoped to the user's barangay.
