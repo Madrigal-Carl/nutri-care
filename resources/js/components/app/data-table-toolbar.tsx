@@ -5,7 +5,8 @@ import { Button } from '@/components/ui/button';
 import { useQueryFilters } from '@/hooks/use-query-filters';
 
 type Props = {
-    searchPlaceholder: string;
+    /** Omit for short reference lists that only need filters. */
+    searchPlaceholder?: string;
     /** Query keys of the FilterDropdowns, cleared by Reset. */
     filterKeys: string[];
     /** The FilterDropdowns, grouped on the right. */
@@ -49,17 +50,24 @@ export function DataTableToolbar({
 
     return (
         <div className="flex flex-wrap items-center justify-between gap-3">
-            <label className="flex h-10 w-full items-center gap-2 rounded-lg border border-input bg-background px-3 focus-within:ring-2 focus-within:ring-ring sm:w-72">
-                <Search className="size-4 text-muted-foreground" aria-hidden />
-                <input
-                    type="search"
-                    aria-label="Search"
-                    placeholder={searchPlaceholder}
-                    value={search}
-                    onChange={(event) => setSearch(event.target.value)}
-                    className="min-w-0 flex-1 bg-transparent text-sm outline-none"
-                />
-            </label>
+            {searchPlaceholder === undefined ? (
+                <span />
+            ) : (
+                <label className="flex h-10 w-full items-center gap-2 rounded-lg border border-input bg-background px-3 focus-within:ring-2 focus-within:ring-ring sm:w-72">
+                    <Search
+                        className="size-4 text-muted-foreground"
+                        aria-hidden
+                    />
+                    <input
+                        type="search"
+                        aria-label="Search"
+                        placeholder={searchPlaceholder}
+                        value={search}
+                        onChange={(event) => setSearch(event.target.value)}
+                        className="min-w-0 flex-1 bg-transparent text-sm outline-none"
+                    />
+                </label>
+            )}
             <div className="flex flex-wrap items-center gap-2">
                 {children}
                 {hasFilters && (

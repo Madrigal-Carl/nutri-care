@@ -28,13 +28,13 @@ Resume rule: read this file, pick up at the next unticked step.
 | impeccable skill | installed now |
 | design-taste-frontend skill | installed now |
 
-Next: Phase 4, Task 4.1 (see plan.md; ledger in .superpowers/sdd/plan/progress.md).
+Next: Phase 5, Task 5.1 (see plan.md; ledger in .superpowers/sdd/plan/progress.md).
 
 ## Build (tasks from plan.md)
 - [x] Phase 1: 1.1 · 1.2 · 1.3 · 1.4 · 1.5 (98 tests green)
 - [x] Phase 2: 2.1 · 2.2 · 2.3 (122 tests green; sidebars checked in browser)
 - [x] Phase 3: 3.1 · 3.2 · 3.3 · 3.4 (176 tests green; impeccable audit 18/20, P1 fixed; all six pages checked in browser, light + dark, 375 px)
-- [ ] Phase 4: 4.1 · 4.2
+- [x] Phase 4: 4.1 · 4.2
 - [ ] Phase 5: 5.1
 - [ ] Phase 6: 6.1
 - [ ] Phase 7: 7.1 · 7.2

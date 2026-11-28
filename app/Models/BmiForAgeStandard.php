@@ -65,6 +65,23 @@ class BmiForAgeStandard extends Model
         return $rows;
     }
 
+    /**
+     * Writes the official WHO values back for all 290 rows (or only the given sex/age rows)
+     * and clears who changed them. Used by the seeder and by "Restore all WHO defaults".
+     *
+     * @param  array{sex: string, age_months: int}|null  $only
+     */
+    public static function restoreWhoDefaults(?array $only = null): void
+    {
+        $rows = static::whoDefaults()
+            ->when($only !== null, fn (Collection $rows) => $rows->where('sex', $only['sex'])->where('age_months', $only['age_months']))
+            ->map(fn (array $row) => $row + ['updated_by' => null, 'change_note' => null])
+            ->values()
+            ->all();
+
+        static::upsert($rows, ['sex', 'age_months'], ['severe_low', 'low', 'high', 'very_high', 'source', 'updated_by', 'change_note']);
+    }
+
     /** @return BelongsTo<User, $this> */
     public function updatedBy(): BelongsTo
     {

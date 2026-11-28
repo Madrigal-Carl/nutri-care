@@ -1,7 +1,10 @@
 <?php
 
 use App\Http\Controllers\AccountSetupController;
+use App\Http\Controllers\Admin\BarangayController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\StandardController;
+use App\Http\Controllers\Admin\StatusController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\ChildController;
 use App\Http\Controllers\DashboardController;
@@ -62,6 +65,28 @@ Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('ad
         Route::post('users/{user}/invite', 'resendInvite')->name('users.invite');
         Route::patch('users/{user}/deactivate', 'deactivate')->name('users.deactivate');
         Route::patch('users/{user}/reactivate', 'reactivate')->name('users.reactivate');
+    });
+
+    Route::middleware('permission:manage barangays')->controller(BarangayController::class)->group(function () {
+        Route::get('barangays', 'index')->name('barangays.index');
+        Route::post('barangays', 'store')->name('barangays.store');
+        Route::put('barangays/{barangay}', 'update')->name('barangays.update');
+        Route::patch('barangays/{barangay}/archive', 'archive')->name('barangays.archive');
+        Route::patch('barangays/{barangay}/restore', 'restore')->withTrashed()->name('barangays.restore');
+    });
+
+    // The five status codes are fixed: view and edit only.
+    Route::middleware('permission:manage status settings')->controller(StatusController::class)->group(function () {
+        Route::get('statuses', 'index')->name('statuses.index');
+        Route::put('statuses/{status}', 'update')->name('statuses.update');
+    });
+
+    // One WHO row per sex per month: edit or reset, never add or archive.
+    Route::middleware('permission:manage who standards')->controller(StandardController::class)->group(function () {
+        Route::get('standards', 'index')->name('standards.index');
+        Route::post('standards/reset-all', 'resetAll')->name('standards.reset-all');
+        Route::put('standards/{standard}', 'update')->name('standards.update');
+        Route::patch('standards/{standard}/reset', 'reset')->name('standards.reset');
     });
 });
 
