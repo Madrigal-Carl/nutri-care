@@ -6,7 +6,7 @@ Every page has an approved mockup in `design/`. Build pages as Inertia React pag
 
 **Health worker:** Dashboard · Children · Guardians · Record measurement · Follow-ups (badge: overdue count) · Reports
 
-**Administrator:** Dashboard · Health workers · Barangays · Status settings · WHO reference · Reports
+**Administrator:** Dashboard · Health workers · Municipalities · Barangays · Status settings · WHO reference · Reports
 
 The sidebar header shows "NutriCare" and the user's barangay ("Municipal Nutrition Office" for admins). The footer shows the user's name and role, with a log-out icon button that opens a **ConfirmDialog** ("Log out of NutriCare?").
 

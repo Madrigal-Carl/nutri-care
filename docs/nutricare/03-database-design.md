@@ -6,10 +6,11 @@ Database: `nutri_care` (MySQL 8, InnoDB, utf8mb4). Every structural object is cr
 
 | Entity | Purpose |
 |---|---|
-| `barangays` | Barangays served (lookup, maintained by the admin) |
+| `municipalities` | The six municipalities of Marinduque (lookup, maintained by the admin) |
+| `barangays` | Marinduque's barangays, each in one municipality (lookup, maintained by the admin) |
 | `users` | Starter kit table, extended: system accounts (admin, health worker) |
 | Spatie tables (`roles`, `permissions`, `model_has_roles`, `model_has_permissions`, `role_has_permissions`) | Role-based access control |
-| `guardians` | Parent or caregiver of one or more children |
+| `guardians` | Parent or caregiver of one or more children; address = the barangay they live in + a free-text house line |
 | `children` | The child being monitored |
 | `measurements` | One weigh-in: date, weight, height (BMI is generated) |
 | `bmi_for_age_standards` | BMI-for-age cut-offs per sex and age in months. Seeded with the official WHO values; the admin can edit a row and reset it to the WHO default |
@@ -257,8 +258,10 @@ MySQL CHECK constraints can't use `CURDATE()` or read other tables, so these rul
 |---|---|
 | `trg_children_before_insert` | birth_date ≤ CURDATE() and the child is ≤ 144 months old today |
 | `trg_children_before_update` | birth_date ≤ CURDATE() |
-| `trg_guardians_before_update` | when `deleted_at` changes from NULL to a value: reject if the guardian has any child with `deleted_at IS NULL` |
-| `trg_barangays_before_update` | when `deleted_at` changes from NULL to a value: reject if any guardian with `deleted_at IS NULL` or any user with `is_active = 1` belongs to it |
+| `trg_guardians_before_insert` | reject if `residence_barangay_id` points to an archived barangay |
+| `trg_guardians_before_update` | when `deleted_at` changes from NULL to a value: reject if the guardian has any child with `deleted_at IS NULL`; also reject moving (or restoring) a guardian into an archived barangay |
+| `trg_municipalities_before_update` | when `deleted_at` changes from NULL to a value: reject if any of its barangays is active |
+| `trg_barangays_before_update` | when `deleted_at` changes from NULL to a value: reject if any active guardian belongs to it or lives in it, or any user with `is_active = 1` belongs to it; reject restoring (or moving) it under an archived municipality |
 | `trg_measurements_before_insert` / `_before_update` | measured_on ≤ CURDATE(); measured_on ≥ the child's birth_date; age in months on measured_on is 0–144 |
 
 Example:
@@ -343,7 +346,7 @@ Claude: generate the step-by-step tables (UNF → 1NF → 2NF → 3NF) with samp
    - Keep the raw files in `database/data/who/` (CSV) with a `SOURCES.md` listing URLs and download dates. The seeder reads those files.
    - If downloading fails, **stop and ask the user** to download the four files into that folder. Result: 290 rows (2 sexes × 145 months).
 2. **Statuses:** the 5 rows above.
-3. **Barangays:** Murallon, Bantad, Mercado, Santol, Balaring (Balaring is unused, so archiving it succeeds in the demo).
+3. **Municipalities and barangays:** all six municipalities of Marinduque and their 218 barangays (PSA PSGC list, via philatlas.com: Boac 61, Buenavista 15, Gasan 25, Mogpog 37, Santa Cruz 55, Torrijos 25). The demo uses five Boac barangays: Murallon, Bantad, Mercado, Santol, Balaring (Balaring is unused, so archiving it succeeds in the demo).
 4. **Users:** the demo accounts in `00-setup-and-skills.md`, plus health workers Jose Aquino (Murallon), Ramon Ocampo (Mercado) and Ben Salazar (Santol). Teresa Lopez is inactive.
 5. **Demo records** (anchor all dates to `today()`, so the app always looks current):
    - About 60–80 children per active barangay, 2–8 measurements each, roughly every 1–3 months.

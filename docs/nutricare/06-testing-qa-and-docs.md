@@ -40,6 +40,7 @@ Point `phpunit.xml` at MySQL, not SQLite. SQLite can't run the function, trigger
 7. Children: filter Status = Wasted + Sex = Girl → only matching rows; ⋯ → Archive → confirm → row disappears; Records: Archived → Restore.
 8. Log out from the sidebar → the confirm dialog → Log out → login page.
 9. Reports: every chart renders and Export CSV downloads.
+10. Admin: add a barangay to a municipality → a health worker picks that municipality and finds the new barangay in the guardian address dropdown.
 
 Run them against `php artisan serve` with a freshly seeded database. Save the HTML report.
 

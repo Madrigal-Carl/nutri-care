@@ -32,7 +32,7 @@ NutriCare aims to:
 
 - Children aged **0–12 years (0–144 months)** in the barangays of Marinduque (six municipalities, 218 barangays).
 - Two roles: **Administrator** and **Health worker**.
-- Child and guardian registration; measurements; automatic classification; priority and routine follow-ups; reports and CSV export; user, barangay and status-setting maintenance.
+- Child and guardian registration; measurements; automatic classification; priority and routine follow-ups; reports and CSV export; user, municipality, barangay and status-setting maintenance; guardian addresses picked from Marinduque municipality and barangay lists.
 - BMI-for-age as the classification indicator.
 
 ## Limitations (excluded)

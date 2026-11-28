@@ -38,7 +38,7 @@ Next: nothing. All phases are committed; open items are listed in the final summ
 - [x] Phase 5: 5.1 (211 tests green; both roles checked in browser, light + dark, 375 px, print)
 - [x] Phase 6: 6.1 (215 tests green; landing at 1440/390, light + dark; login states checked in browser)
 - [x] Phase 7: 7.1 · 7.2
-  - [x] E2E: 10 Playwright tests for the 9 flows + address maintenance pass against a fresh nutri_care_e2e (npx playwright test; report in tests/e2e/report)
+  - [x] E2E: 10 Playwright tests covering the 10 flows in 06 §2 pass against a fresh nutri_care_e2e (npx playwright test; report in tests/e2e/report)
   - [x] Full Pest suite: 238 tests, 236 passed, 2 skipped
   - [x] nutricare:data-dictionary command + data-dictionary.md; erd.mmd; normalization.md; integrity-tests.md
   - [x] database/sql/nutricare_schema.sql and advanced_queries.sql (10 queries + transaction, sample output)

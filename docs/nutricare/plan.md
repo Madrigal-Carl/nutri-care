@@ -203,7 +203,7 @@ Routes per 04: `index, store, update, PATCH {id}/archive, PATCH {id}/restore` (+
 
 ### Task 7.1: E2E + QA
 
-**Files:** `playwright.config.ts`, `tests/e2e/global-setup.ts`, `tests/e2e/*.spec.ts` (the 9 flows in 06 §2)
+**Files:** `playwright.config.ts`, `tests/e2e/global-setup.ts`, `tests/e2e/*.spec.ts` (the 10 flows in 06 §2)
 
 - [ ] Full Pest suite green; Playwright suite green (HTML report kept); `/impeccable audit` → `/impeccable polish`; browser-use exploratory pass as both roles; keyboard and 375 px passes. Fix findings. Commit.
 
