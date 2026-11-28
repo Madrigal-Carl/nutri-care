@@ -20,13 +20,14 @@ class RolePermissionSeeder extends Seeder
 
     public function run(): void
     {
+        foreach (array_unique(array_merge(...array_values(self::MATRIX))) as $permission) {
+            Permission::findOrCreate($permission);
+        }
+
+        // The registrar caches the permission list; refresh it before assigning by name.
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
         foreach (self::MATRIX as $role => $permissions) {
-            foreach ($permissions as $permission) {
-                Permission::findOrCreate($permission);
-            }
-
             Role::findOrCreate($role)->syncPermissions($permissions);
         }
     }
