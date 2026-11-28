@@ -28,10 +28,10 @@ Resume rule: read this file, pick up at the next unticked step.
 | impeccable skill | installed now |
 | design-taste-frontend skill | installed now |
 
-Next: Phase 1, Task 1.1 (see plan.md).
+Next: Phase 2, Task 2.1 (see plan.md; ledger in .superpowers/sdd/plan/progress.md).
 
 ## Build (tasks from plan.md)
-- [ ] Phase 1: 1.1 · 1.2 · 1.3 · 1.4 · 1.5
+- [x] Phase 1: 1.1 · 1.2 · 1.3 · 1.4 · 1.5 (98 tests green)
 - [ ] Phase 2: 2.1 · 2.2 · 2.3
 - [ ] Phase 3: 3.1 · 3.2 · 3.3 · 3.4
 - [ ] Phase 4: 4.1 · 4.2
