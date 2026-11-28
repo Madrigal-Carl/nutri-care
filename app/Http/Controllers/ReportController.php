@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
+use stdClass;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -43,7 +44,7 @@ class ReportController extends Controller
                 // vw_child_latest_status WHERE needs_assistance = 1 AND is_overdue = 1
                 'overdue' => $reports->followUps()->where('s.needs_assistance', 1)->where('s.is_overdue', 1)
                     ->orderBy('s.next_checkup_on')->get()
-                    ->map(fn (object $r) => [
+                    ->map(fn (stdClass $r) => [
                         'id' => $r->id,
                         'name' => "{$r->first_name} {$r->last_name}",
                         'status_code' => $r->status_code,
@@ -82,6 +83,11 @@ class ReportController extends Controller
 
         return response()->streamDownload(function () use ($rows) {
             $out = fopen('php://output', 'w');
+
+            if ($out === false) {
+                throw new \RuntimeException('Cannot open the CSV output stream.');
+            }
+
             fputcsv($out, ['Child code', 'Last name', 'First name', 'Sex', 'Birth date', 'Barangay', 'Guardian', 'Contact number',
                 'Last measured', 'Age at measurement (months)', 'Weight (kg)', 'Height (cm)', 'BMI', 'Status code', 'Status',
                 'Needs assistance', 'Next check-up', 'Overdue'], escape: '');

@@ -34,10 +34,11 @@ class StoreMeasurementRequest extends PreviewMeasurementRequest
             }
 
             $current = $this->route('measurement');
+            $currentId = $current instanceof Measurement ? $current->id : null;
             $existing = Measurement::withTrashed()
                 ->where('child_id', $child->id)
                 ->where('measured_on', $this->input('measured_on'))
-                ->when($current instanceof Measurement, fn ($q) => $q->whereKeyNot($current->id))
+                ->when($currentId !== null, fn ($q) => $q->whereKeyNot($currentId))
                 ->first();
 
             if ($existing !== null) {

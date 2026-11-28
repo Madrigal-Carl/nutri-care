@@ -42,7 +42,13 @@ class BmiForAgeStandard extends Model
 
         foreach (['male' => 'boys', 'female' => 'girls'] as $sex => $file) {
             foreach (['0_60' => 'WHO 2006 Child Growth Standards', '61_144' => 'WHO 2007 Growth Reference'] as $range => $source) {
-                $lines = file(database_path("data/who/bfa_{$file}_{$range}.csv"), FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+                $path = database_path("data/who/bfa_{$file}_{$range}.csv");
+                $lines = file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+
+                if ($lines === false || $lines === []) {
+                    throw new \RuntimeException("Missing or empty WHO table: {$path}");
+                }
+
                 $header = str_getcsv(array_shift($lines), escape: '');
 
                 foreach ($lines as $line) {

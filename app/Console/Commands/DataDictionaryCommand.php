@@ -5,9 +5,9 @@ namespace App\Console\Commands;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use stdClass;
 
 /**
  * Writes the data dictionary (documentation section 5.2) straight from information_schema,
@@ -52,8 +52,12 @@ class DataDictionaryCommand extends Command
         $this->schema = DB::connection()->getDatabaseName();
 
         $tables = collect($this->select("SELECT TABLE_NAME AS name, TABLE_COMMENT AS comment FROM information_schema.TABLES WHERE TABLE_SCHEMA = ? AND TABLE_TYPE = 'BASE TABLE'"))
-            ->reject(fn (object $table): bool => array_key_exists($table->name, self::FRAMEWORK_TABLES))
-            ->sortBy(fn (object $table): int => in_array($table->name, self::TABLE_ORDER, true) ? array_search($table->name, self::TABLE_ORDER, true) : 99);
+            ->reject(fn (stdClass $table): bool => array_key_exists($table->name, self::FRAMEWORK_TABLES))
+            ->sortBy(function (stdClass $table): int {
+                $position = array_search($table->name, self::TABLE_ORDER, true);
+
+                return $position === false ? 99 : $position;
+            });
 
         $lines = [
             '# NutriCare data dictionary',
@@ -128,12 +132,20 @@ class DataDictionaryCommand extends Command
         array_push($lines, '| Column | Type | Null | Default | Key | Constraint | Description |', '|---|---|---|---|---|---|---|');
 
         foreach ($this->columns($table) as $column) {
-            $constraint = $foreignKeys->where('column_name', $column->name)
-                ->map(fn (object $fk): string => "FK → {$fk->ref_table}.{$fk->ref_column}")
-                ->push(...$uniques->filter(fn (object $unique): bool => $unique->columns === $column->name)->map(fn (): string => 'UNIQUE'))
-                ->when($column->generation !== '', fn (Collection $items) => $items->push('GENERATED: '.$this->cleanSql($column->generation)))
-                ->when(str_contains($column->extra, 'auto_increment'), fn (Collection $items) => $items->push('AUTO_INCREMENT'))
-                ->implode('; ');
+            $parts = [
+                ...$foreignKeys->where('column_name', $column->name)->map(fn (stdClass $fk): string => "FK → {$fk->ref_table}.{$fk->ref_column}")->all(),
+                ...$uniques->filter(fn (stdClass $unique): bool => $unique->columns === $column->name)->map(fn (): string => 'UNIQUE')->all(),
+            ];
+
+            if ($column->generation !== '') {
+                $parts[] = 'GENERATED: '.$this->cleanSql($column->generation);
+            }
+
+            if (str_contains($column->extra, 'auto_increment')) {
+                $parts[] = 'AUTO_INCREMENT';
+            }
+
+            $constraint = implode('; ', $parts);
 
             if ($column->comment === '') {
                 $this->missingComments[] = "{$table}.{$column->name}";
@@ -152,10 +164,10 @@ class DataDictionaryCommand extends Command
 
         $lines[] = '';
         $constraints = [
-            ...$foreignKeys->map(fn (object $fk): string => "- `{$fk->name}`: FOREIGN KEY ({$fk->column_name}) REFERENCES {$fk->ref_table}({$fk->ref_column}) ON DELETE {$fk->on_delete} ON UPDATE {$fk->on_update}"),
-            ...$uniques->map(fn (object $unique): string => "- `{$unique->name}`: UNIQUE ({$unique->columns})"),
-            ...array_map(fn (object $check): string => "- `{$check->name}`: CHECK ".$this->cleanSql($check->clause), $checks),
-            ...array_map(fn (object $trigger): string => "- `{$trigger->name}`: trigger {$trigger->timing} {$trigger->event}", $triggers),
+            ...$foreignKeys->map(fn (stdClass $fk): string => "- `{$fk->name}`: FOREIGN KEY ({$fk->column_name}) REFERENCES {$fk->ref_table}({$fk->ref_column}) ON DELETE {$fk->on_delete} ON UPDATE {$fk->on_update}"),
+            ...$uniques->map(fn (stdClass $unique): string => "- `{$unique->name}`: UNIQUE ({$unique->columns})"),
+            ...array_map(fn (stdClass $check): string => "- `{$check->name}`: CHECK ".$this->cleanSql($check->clause), $checks),
+            ...array_map(fn (stdClass $trigger): string => "- `{$trigger->name}`: trigger {$trigger->timing} {$trigger->event}", $triggers),
         ];
 
         if ($constraints !== []) {
@@ -174,7 +186,7 @@ class DataDictionaryCommand extends Command
         $lines = ['## Views', '', 'Read-only; nutritional status is computed here through `fn_classify_bmi`, never stored.', ''];
 
         foreach ($this->select('SELECT TABLE_NAME AS name FROM information_schema.VIEWS WHERE TABLE_SCHEMA = ? ORDER BY TABLE_NAME') as $view) {
-            $columns = collect($this->columns($view->name))->map(fn (object $column): string => "`{$column->name}` {$column->type}")->implode(', ');
+            $columns = collect($this->columns($view->name))->map(fn (stdClass $column): string => "`{$column->name}` {$column->type}")->implode(', ');
             array_push($lines, "### `{$view->name}`", '', $columns, '');
         }
 
@@ -190,7 +202,7 @@ class DataDictionaryCommand extends Command
 
         foreach ($this->select('SELECT ROUTINE_NAME AS name, DTD_IDENTIFIER AS returns, IS_DETERMINISTIC AS is_deterministic, SQL_DATA_ACCESS AS data_access FROM information_schema.ROUTINES WHERE ROUTINE_SCHEMA = ? ORDER BY ROUTINE_NAME') as $routine) {
             $parameters = collect($this->select('SELECT PARAMETER_NAME AS name, DTD_IDENTIFIER AS type FROM information_schema.PARAMETERS WHERE SPECIFIC_SCHEMA = ? AND SPECIFIC_NAME = ? AND PARAMETER_MODE IS NOT NULL ORDER BY ORDINAL_POSITION', [$routine->name]))
-                ->map(fn (object $parameter): string => "{$parameter->name} {$parameter->type}")
+                ->map(fn (stdClass $parameter): string => "{$parameter->name} {$parameter->type}")
                 ->implode(', ');
             $deterministic = $routine->is_deterministic === 'YES' ? 'DETERMINISTIC' : 'NOT DETERMINISTIC';
             array_push($lines, "- `{$routine->name}({$parameters})` RETURNS {$routine->returns}, {$routine->data_access}, {$deterministic}");
@@ -214,7 +226,9 @@ class DataDictionaryCommand extends Command
     }
 
     /**
-     * @return list<object{name: string, type: string, nullable: string, default_value: ?string, column_key: string, extra: string, generation: string, comment: string}>
+     * Columns as name, type, nullable, default_value, column_key, extra, generation and comment.
+     *
+     * @return list<stdClass>
      */
     private function columns(string $table): array
     {
@@ -231,11 +245,11 @@ class DataDictionaryCommand extends Command
      * Runs an information_schema query for this schema; the schema is always the first binding.
      *
      * @param  list<string>  $bindings
-     * @return list<object>
+     * @return list<stdClass>
      */
     private function select(string $sql, array $bindings = []): array
     {
-        return DB::select($sql, [$this->schema, ...$bindings]);
+        return array_values(DB::select($sql, [$this->schema, ...$bindings]));
     }
 
     /** Strips backticks and charset introducers MySQL adds to stored expressions. */

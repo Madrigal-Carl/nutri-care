@@ -43,9 +43,10 @@ class BarangayRequest extends FormRequest
     private function uniqueName(string $attribute, mixed $value, Closure $fail): void
     {
         $current = $this->route('barangay');
+        $currentId = $current instanceof Barangay ? $current->id : null;
         $clash = Barangay::withTrashed()
             ->where('name', trim((string) $value))
-            ->when($current instanceof Barangay, fn ($q) => $q->whereKeyNot($current->id))
+            ->when($currentId !== null, fn ($q) => $q->whereKeyNot($currentId))
             ->first();
 
         if ($clash !== null) {

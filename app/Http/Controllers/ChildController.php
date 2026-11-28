@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
+use stdClass;
 
 /**
  * Children of the health worker's barangay. Active rows come from vw_child_latest_status
@@ -35,10 +36,10 @@ class ChildController extends Controller
         $archived = $request->query('records') === 'archived';
 
         $query = ($archived ? $this->archivedRows($user) : $this->activeRows($user))
-            ->when($request->query('sex'), fn (Builder $q, string $sex) => $q->where('c.sex', $sex))
-            ->when($request->query('purok'), fn (Builder $q, string $puroks) => $q->whereIn(DB::raw(self::PUROK), explode(',', $puroks)))
-            ->when(! $archived && $request->query('status'), fn (Builder $q) => $q->whereIn('c.status_code', explode(',', $request->query('status'))))
-            ->when($request->query('q'), function (Builder $q, string $term) {
+            ->when($request->string('sex')->toString(), fn (Builder $q, string $sex) => $q->where('c.sex', $sex))
+            ->when($request->string('purok')->toString(), fn (Builder $q, string $puroks) => $q->whereIn(DB::raw(self::PUROK), explode(',', $puroks)))
+            ->when(! $archived ? $request->string('status')->toString() : '', fn (Builder $q, string $codes) => $q->whereIn('c.status_code', explode(',', $codes)))
+            ->when($request->string('q')->toString(), function (Builder $q, string $term): void {
                 $like = SearchTerm::contains($term);
                 $q->where(fn (Builder $w) => $w
                     ->whereRaw("CONCAT_WS(' ', c.first_name, c.middle_name, c.last_name) LIKE ?", [$like])
@@ -49,7 +50,7 @@ class ChildController extends Controller
             ->orderBy('c.first_name');
 
         return Inertia::render('children/index', [
-            'children' => $query->paginate(10)->withQueryString()->through(fn (object $row) => [
+            'children' => $query->paginate(10)->withQueryString()->through(fn (stdClass $row) => [
                 ...(array) $row,
                 'is_overdue' => (bool) $row->is_overdue,
                 'bmi' => $row->bmi === null ? null : (float) $row->bmi,
@@ -97,13 +98,14 @@ class ChildController extends Controller
             ->join('users as u', 'u.id', '=', 'm.recorded_by')
             ->where('m.child_id', $child->id)
             ->orderByDesc('m.measured_on')
-            ->get([
+            ->select([
                 'm.id', 'm.measured_on', 'm.weight_kg', 'm.height_cm', 'm.bmi', 'm.notes',
-                DB::raw('TIMESTAMPDIFF(MONTH, '.DB::getPdo()->quote($child->birth_date->toDateString()).', m.measured_on) AS age_months'),
                 'a.status_code', 'a.status_label', 'a.needs_assistance',
                 'u.name as recorded_by', DB::raw('DATE(m.deleted_at) AS archived_at'),
             ])
-            ->map(fn (object $m) => [
+            ->selectRaw('TIMESTAMPDIFF(MONTH, ?, m.measured_on) AS age_months', [$child->birth_date->toDateString()])
+            ->get()
+            ->map(fn (stdClass $m) => [
                 ...(array) $m,
                 'weight_kg' => (float) $m->weight_kg,
                 'height_cm' => (float) $m->height_cm,
@@ -227,13 +229,13 @@ class ChildController extends Controller
         $statusCounts = (clone $active)->groupBy('status_code')->pluck(DB::raw('COUNT(*)'), 'status_code');
 
         return [
-            'statuses' => NutritionalStatus::orderBy('sort_order')->get(['code', 'label'])
+            'statuses' => array_values(NutritionalStatus::orderBy('sort_order')->get(['code', 'label'])
                 ->map(fn (NutritionalStatus $s) => ['value' => $s->code, 'label' => $s->label, 'count' => (int) ($statusCounts[$s->code] ?? 0)])
-                ->all(),
-            'puroks' => $this->activeRows($user)->reorder()
+                ->all()),
+            'puroks' => array_values($this->activeRows($user)->reorder()
                 ->select(DB::raw(self::PUROK.' AS value'), DB::raw('COUNT(*) AS count'))
                 ->groupBy('value')->havingNotNull('value')->orderBy('value')->get()
-                ->map(fn (object $p) => ['value' => $p->value, 'count' => (int) $p->count])->all(),
+                ->map(fn (stdClass $p) => ['value' => (string) $p->value, 'count' => (int) $p->count])->all()),
             'sexes' => (clone $active)->groupBy('sex')->pluck(DB::raw('COUNT(*)'), 'sex')->map(fn ($n) => (int) $n)->all(),
             'records' => [
                 'active' => (clone $active)->count(),
@@ -249,12 +251,12 @@ class ChildController extends Controller
      */
     private function guardianOptions(User $user): array
     {
-        return DB::table('guardians', 'g')
+        return array_values(DB::table('guardians', 'g')
             ->where('g.barangay_id', $user->barangay_id)
             ->whereNull('g.deleted_at')
             ->orderBy('g.last_name')->orderBy('g.first_name')
             ->get(['g.id', DB::raw("CONCAT(g.first_name, ' ', g.last_name) AS name"), 'g.contact_number', DB::raw(self::PUROK.' AS purok')])
-            ->map(fn (object $g) => (array) $g)
-            ->all();
+            ->map(fn (stdClass $g) => ['id' => (int) $g->id, 'name' => (string) $g->name, 'contact_number' => $g->contact_number, 'purok' => $g->purok])
+            ->all());
     }
 }

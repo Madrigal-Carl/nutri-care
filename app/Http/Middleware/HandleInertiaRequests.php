@@ -67,8 +67,8 @@ class HandleInertiaRequests extends Middleware
             'name' => $user->name,
             'email' => $user->email,
             'email_verified_at' => $user->email_verified_at,
-            'roles' => $user->getRoleNames()->values()->all(),
-            'permissions' => $user->getAllPermissions()->pluck('name')->values()->all(),
+            'roles' => array_values($user->getRoleNames()->all()),
+            'permissions' => array_values($user->getAllPermissions()->pluck('name')->all()),
             'barangay' => $user->barangay?->only(['id', 'name']),
         ];
     }

@@ -29,7 +29,7 @@ class BarangayController extends Controller
             ->withCount(['guardians', 'users as health_workers_count' => fn (Builder $q) => $q->where('is_active', true)])
             ->when($request->query('usage') === 'in_use', fn (Builder $q) => $this->inUse($q))
             ->when($request->query('usage') === 'unused', fn (Builder $q) => $q->whereNot(fn (Builder $w) => $this->inUse($w)))
-            ->when($request->query('q'), fn (Builder $q, string $term) => $q->where('name', 'like', SearchTerm::contains($term)))
+            ->when($request->string('q')->toString(), fn (Builder $q, string $term) => $q->where('name', 'like', SearchTerm::contains($term)))
             ->orderBy('name')
             ->paginate(10)
             ->withQueryString();

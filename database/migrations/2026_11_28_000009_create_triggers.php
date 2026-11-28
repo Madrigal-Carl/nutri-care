@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
  */
 return new class extends Migration
 {
-    /** @var list<string> */
+    /** @var list<literal-string> */
     private array $triggers = [
         'trg_children_before_insert',
         'trg_children_before_update',

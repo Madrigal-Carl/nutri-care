@@ -59,8 +59,14 @@ export default defineConfig({
         semi: true,
         singleAttributePerLine: false,
         htmlWhitespaceSensitivity: 'css',
+        // Spec docs, mockups and generated or tool-written files keep their own formatting.
         ignorePatterns: [
             '.github/**',
+            '.mcp.json',
+            'skills-lock.json',
+            'database/data/**',
+            'docs/nutricare/**',
+            'graphify-out/**',
             'composer.json',
             'resources/js/components/ui/*',
             'resources/views/mail/*',

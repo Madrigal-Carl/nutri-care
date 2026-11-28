@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
+use stdClass;
 
 /**
  * Guardians of the health worker's barangay. Archiving is refused while a guardian has
@@ -31,10 +32,10 @@ class GuardianController extends Controller
 
         $query = $this->rows($user)
             ->{$archived ? 'whereNotNull' : 'whereNull'}('g.deleted_at')
-            ->when($request->query('purok'), fn (Builder $q, string $puroks) => $q->whereIn(DB::raw(self::PUROK), explode(',', $puroks)))
+            ->when($request->string('purok')->toString(), fn (Builder $q, string $puroks) => $q->whereIn(DB::raw(self::PUROK), explode(',', $puroks)))
             ->when($request->query('children') === 'has', fn (Builder $q) => $q->having('active_children', '>', 0))
             ->when($request->query('children') === 'none', fn (Builder $q) => $q->having('active_children', '=', 0))
-            ->when($request->query('q'), function (Builder $q, string $term) {
+            ->when($request->string('q')->toString(), function (Builder $q, string $term): void {
                 $like = SearchTerm::contains($term);
                 $q->where(fn (Builder $w) => $w
                     ->whereRaw("CONCAT_WS(' ', g.first_name, g.last_name) LIKE ?", [$like])
@@ -44,7 +45,7 @@ class GuardianController extends Controller
             ->orderBy('g.first_name');
 
         return Inertia::render('guardians/index', [
-            'guardians' => $query->paginate(10)->withQueryString()->through(fn (object $row) => [
+            'guardians' => $query->paginate(10)->withQueryString()->through(fn (stdClass $row) => [
                 ...(array) $row,
                 'active_children' => (int) $row->active_children,
             ]),
@@ -123,9 +124,9 @@ class GuardianController extends Controller
         $active = DB::query()->fromSub($this->rows($user)->whereNull('g.deleted_at'), 'r');
 
         return [
-            'puroks' => (clone $active)->select('purok as value', DB::raw('COUNT(*) AS count'))
+            'puroks' => array_values((clone $active)->select('purok as value', DB::raw('COUNT(*) AS count'))
                 ->whereNotNull('purok')->groupBy('purok')->orderBy('purok')->get()
-                ->map(fn (object $p) => ['value' => $p->value, 'count' => (int) $p->count])->all(),
+                ->map(fn (stdClass $p) => ['value' => (string) $p->value, 'count' => (int) $p->count])->all()),
             'children' => [
                 'has' => (clone $active)->where('active_children', '>', 0)->count(),
                 'none' => (clone $active)->where('active_children', 0)->count(),

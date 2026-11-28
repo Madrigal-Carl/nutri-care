@@ -7,6 +7,7 @@ use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use stdClass;
 
 /** Health worker dashboard for their barangay. */
 class DashboardController extends Controller
@@ -34,10 +35,10 @@ class DashboardController extends Controller
      */
     private function rows(Builder $query): array
     {
-        return $query->limit(4)->get()->map(fn (object $row) => [
+        return array_values($query->limit(4)->get()->map(fn (stdClass $row) => [
             ...(array) $row,
             'bmi' => (float) $row->bmi,
             'days_late' => -(int) $row->days_until,
-        ])->all();
+        ])->all());
     }
 }

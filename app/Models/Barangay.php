@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property int $id
  * @property string $name
  * @property string $municipality
+ * @property-read int|null $health_workers_count Active health workers, when loaded via withCount('users as health_workers_count').
  */
 #[Fillable(['name', 'municipality'])]
 class Barangay extends Model

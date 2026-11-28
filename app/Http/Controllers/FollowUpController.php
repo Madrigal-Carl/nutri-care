@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
+use stdClass;
 
 /**
  * Follow-ups: next check-up = last active measurement + the status's interval (from the view).
@@ -31,7 +32,7 @@ class FollowUpController extends Controller
         $rows = $this->inTab($reports->followUps(), $tab)
             ->orderBy('s.next_checkup_on')->orderBy('s.last_name')
             ->get()
-            ->map(fn (object $row) => [...(array) $row, 'bmi' => (float) $row->bmi, 'days_until' => (int) $row->days_until]);
+            ->map(fn (stdClass $row) => [...(array) $row, 'bmi' => (float) $row->bmi, 'days_until' => (int) $row->days_until]);
 
         return Inertia::render('follow-ups/index', [
             'tab' => $tab,
@@ -49,6 +50,7 @@ class FollowUpController extends Controller
             'overdue' => $query->where($days, '<', 0),
             'week' => $query->whereBetween($days, [0, 7]),
             'later' => $query->where($days, '>', 7),
+            default => throw new \InvalidArgumentException("Unknown follow-up tab: {$tab}"),
         };
     }
 }

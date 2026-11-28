@@ -47,7 +47,7 @@ class UserFactory extends Factory
      */
     public function healthWorker(?Barangay $barangay = null): static
     {
-        return $this->state(fn () => ['barangay_id' => $barangay?->id ?? Barangay::factory()])
+        return $this->state(fn () => ['barangay_id' => $barangay === null ? Barangay::factory() : $barangay->id])
             ->afterCreating(fn (User $user) => $user->assignRole('health_worker'));
     }
 

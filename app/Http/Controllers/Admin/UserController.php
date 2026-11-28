@@ -34,10 +34,10 @@ class UserController extends Controller
             ->with('barangay:id,name')
             ->withCount('registeredChildren')
             ->where('is_active', ! $deactivated)
-            ->when($request->query('barangay'), fn (Builder $q, string $ids) => $q->whereIn('barangay_id', explode(',', $ids)))
+            ->when($request->string('barangay')->toString(), fn (Builder $q, string $ids) => $q->whereIn('barangay_id', explode(',', $ids)))
             ->when($request->query('email') === 'verified', fn (Builder $q) => $q->whereNotNull('email_verified_at'))
             ->when($request->query('email') === 'pending', fn (Builder $q) => $q->whereNull('email_verified_at'))
-            ->when($request->query('q'), function (Builder $q, string $term) {
+            ->when($request->string('q')->toString(), function (Builder $q, string $term): void {
                 $like = SearchTerm::contains($term);
                 $q->where(fn (Builder $w) => $w->where('name', 'like', $like)->orWhere('email', 'like', $like));
             })

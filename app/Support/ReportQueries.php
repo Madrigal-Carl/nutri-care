@@ -6,6 +6,7 @@ use App\Models\NutritionalStatus;
 use App\Models\User;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
+use stdClass;
 
 /**
  * Read-only queries for dashboards, follow-ups and reports. Everything reads the
@@ -67,7 +68,16 @@ class ReportQueries
                 SQL)
             ->first();
 
-        return array_map(fn ($value) => (int) $value, (array) $row);
+        return [
+            'children' => (int) $row->children,
+            'registered_this_month' => (int) $row->registered_this_month,
+            'need_assistance' => (int) $row->need_assistance,
+            'severely_wasted' => (int) $row->severely_wasted,
+            'wasted' => (int) $row->wasted,
+            'measured_this_month' => (int) $row->measured_this_month,
+            'overdue' => (int) $row->overdue,
+            'due_soon' => (int) $row->due_soon,
+        ];
     }
 
     /**
@@ -80,9 +90,9 @@ class ReportQueries
         $counts = $this->latest()->whereNotNull('s.status_code')->groupBy('s.status_code')
             ->pluck(DB::raw('COUNT(*)'), 's.status_code');
 
-        return NutritionalStatus::orderBy('sort_order')->get(['code', 'label'])
+        return array_values(NutritionalStatus::orderBy('sort_order')->get(['code', 'label'])
             ->map(fn (NutritionalStatus $s) => ['code' => $s->code, 'label' => $s->label, 'count' => (int) ($counts[$s->code] ?? 0)])
-            ->all();
+            ->all());
     }
 
     /**
@@ -133,7 +143,16 @@ class ReportQueries
              ORDER BY mo.month_end
             SQL, [$months - 1, $months, $this->barangayId, $this->barangayId]);
 
-        return array_map(self::monthRow(...), $rows);
+        return array_values(array_map(fn (stdClass $r) => [
+            'month' => (string) $r->month,
+            'SW' => (int) $r->SW,
+            'W' => (int) $r->W,
+            'N' => (int) $r->N,
+            'OW' => (int) $r->OW,
+            'OB' => (int) $r->OB,
+            'total' => (int) $r->total,
+            'need_assistance' => (int) $r->need_assistance,
+        ], $rows));
     }
 
     /**
@@ -162,7 +181,12 @@ class ReportQueries
              ORDER BY mo.month_start
             SQL, [$months - 1, $months, $this->barangayId, $this->barangayId]);
 
-        return array_map(self::monthRow(...), $rows);
+        return array_values(array_map(fn (stdClass $r) => [
+            'month' => (string) $r->month,
+            'recoveries' => (int) $r->recoveries,
+            'checkups' => (int) $r->checkups,
+            'on_time' => (int) $r->on_time,
+        ], $rows));
     }
 
     /**
@@ -182,7 +206,7 @@ class ReportQueries
               FROM seq
              WHERE recency = 1 AND status_code IS NOT NULL AND previous_code IS NOT NULL", [$this->barangayId, $this->barangayId]);
 
-        return array_map('intval', (array) $row);
+        return ['improved' => (int) $row->improved, 'same' => (int) $row->same, 'worse' => (int) $row->worse];
     }
 
     /**
@@ -200,7 +224,13 @@ class ReportQueries
              WHERE s.recency = 1 AND ".self::distance('s.status_code').' > '.self::distance('s.previous_code').'
              ORDER BY s.measured_on DESC, c.last_name', [$this->barangayId, $this->barangayId]);
 
-        return array_map(fn (object $r) => (array) $r, $rows);
+        return array_values(array_map(fn (stdClass $r) => [
+            'id' => (int) $r->id,
+            'name' => (string) $r->name,
+            'previous' => (string) $r->previous,
+            'latest' => (string) $r->latest,
+            'measured_on' => (string) $r->measured_on,
+        ], $rows));
     }
 
     /**
@@ -210,7 +240,7 @@ class ReportQueries
      */
     public function neverMeasured(): array
     {
-        return DB::table('children', 'c')
+        return array_values(DB::table('children', 'c')
             ->join('guardians as g', fn ($j) => $j->on('g.id', '=', 'c.guardian_id')->whereNull('g.deleted_at'))
             ->leftJoin('users as u', 'u.id', '=', 'c.registered_by')
             ->whereNull('c.deleted_at')
@@ -220,8 +250,14 @@ class ReportQueries
             ->orderByDesc('c.created_at')
             ->get(['c.id', 'c.child_code', DB::raw("CONCAT(c.first_name, ' ', c.last_name) AS name"),
                 DB::raw('DATE(c.created_at) AS registered_on'), 'u.name as registered_by'])
-            ->map(fn (object $r) => (array) $r)
-            ->all();
+            ->map(fn (stdClass $r) => [
+                'id' => (int) $r->id,
+                'child_code' => (string) $r->child_code,
+                'name' => (string) $r->name,
+                'registered_on' => (string) $r->registered_on,
+                'registered_by' => $r->registered_by,
+            ])
+            ->all());
     }
 
     /**
@@ -239,11 +275,11 @@ class ReportQueries
             ->groupBy('from_month')
             ->get()->keyBy('from_month');
 
-        return collect($groups)->map(fn (int $from, string $group) => [
+        return array_values(collect($groups)->map(fn (int $from, string $group) => [
             'group' => $group,
             'need_assistance' => (int) ($counts[$from]->need_assistance ?? 0),
             'children' => (int) ($counts[$from]->children ?? 0),
-        ])->values()->all();
+        ])->all());
     }
 
     /**
@@ -272,7 +308,7 @@ class ReportQueries
              ORDER BY w.week_start
             SQL, [$weeks - 1, $weeks, $this->barangayId, $this->barangayId]);
 
-        return array_map(fn (object $r) => ['week' => (string) $r->week, 'count' => (int) $r->count], $rows);
+        return array_values(array_map(fn (stdClass $r) => ['week' => (string) $r->week, 'count' => (int) $r->count], $rows));
     }
 
     /**
@@ -282,25 +318,21 @@ class ReportQueries
      */
     public function statusByBarangay(): array
     {
-        return DB::table('vw_barangay_status_summary')->orderBy('barangay')->get()
-            ->map(fn (object $b) => [
+        return array_values(DB::table('vw_barangay_status_summary')->orderBy('barangay')->get()
+            ->map(fn (stdClass $b) => [
                 'id' => (int) $b->barangay_id,
-                'name' => $b->barangay,
-                ...collect(['children', 'sw', 'w', 'n', 'ow', 'ob', 'priority_children', 'overdue_followups'])
-                    ->mapWithKeys(fn (string $key) => [$key => (int) $b->{$key}]),
+                'name' => (string) $b->barangay,
+                'children' => (int) $b->children,
+                'sw' => (int) $b->sw,
+                'w' => (int) $b->w,
+                'n' => (int) $b->n,
+                'ow' => (int) $b->ow,
+                'ob' => (int) $b->ob,
+                'priority_children' => (int) $b->priority_children,
+                'overdue_followups' => (int) $b->overdue_followups,
                 'pct_needs_assistance' => $b->pct_needs_assistance === null ? null : (float) $b->pct_needs_assistance,
             ])
-            ->all();
-    }
-
-    /**
-     * A month row with every count cast to int.
-     *
-     * @return array<string, string|int>
-     */
-    private static function monthRow(object $row): array
-    {
-        return ['month' => $row->month, ...array_map('intval', array_diff_key((array) $row, ['month' => true]))];
+            ->all());
     }
 
     /**
@@ -339,7 +371,7 @@ class ReportQueries
      */
     public function healthWorkerActivity(): array
     {
-        return DB::table('users', 'u')
+        return array_values(DB::table('users', 'u')
             ->join('model_has_roles as mr', fn ($j) => $j->on('mr.model_id', '=', 'u.id')->where('mr.model_type', User::class))
             ->join('roles as r', fn ($j) => $j->on('r.id', '=', 'mr.role_id')->where('r.name', 'health_worker'))
             ->leftJoin('barangays as b', 'b.id', '=', 'u.barangay_id')
@@ -350,8 +382,8 @@ class ReportQueries
             ->groupBy('u.id', 'u.name', 'b.name', 'u.is_active')
             ->orderByDesc(DB::raw('COUNT(m.id)'))->orderBy('u.name')
             ->get(['u.id', 'u.name', 'b.name as barangay', 'u.is_active', DB::raw('COUNT(m.id) AS measurements')])
-            ->map(fn (object $r) => ['id' => $r->id, 'name' => $r->name, 'barangay' => $r->barangay, 'is_active' => (bool) $r->is_active, 'measurements' => (int) $r->measurements])
-            ->all();
+            ->map(fn (stdClass $r) => ['id' => (int) $r->id, 'name' => (string) $r->name, 'barangay' => $r->barangay, 'is_active' => (bool) $r->is_active, 'measurements' => (int) $r->measurements])
+            ->all());
     }
 
     /** How far a status code is from Normal (0 = N, 1 = W/OW, 2 = SW/OB); "worse" = further away. */
