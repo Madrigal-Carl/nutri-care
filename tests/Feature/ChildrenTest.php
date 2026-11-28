@@ -217,6 +217,31 @@ describe('edit, archive and restore', function () {
     });
 });
 
+describe('profile', function () {
+    it('shows the latest status, the history with archived measurements greyed, and the WHO bands', function () {
+        $child = boyWithBmi($this->guardian, $this->worker, 12.0);
+        $older = Measurement::factory()->create([
+            'child_id' => $child->id, 'recorded_by' => $this->worker->id,
+            'measured_on' => now()->subDays(40)->toDateString(), 'height_cm' => 80, 'weight_kg' => 10.24,
+        ]);
+        $older->delete();
+
+        $this->actingAs($this->worker)->get("/children/{$child->id}")
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('children/show')
+                ->where('child.child_code', $child->child_code)
+                ->where('latest.status_code', 'SW')
+                ->where('latest.needs_assistance', true)
+                ->has('history', 2)
+                ->where('history.0.status_code', 'SW')
+                ->where('history.0.archived_at', null)
+                ->where('history.1.status_code', null)
+                ->whereNot('history.1.archived_at', null)
+                ->where('bands', fn ($bands) => collect($bands)->contains('age_months', 24))
+                ->has('guardian', fn (Assert $g) => $g->where('name', 'Rosa Reyes')->etc()));
+    });
+});
+
 describe('another barangay', function () {
     it('gets 403 on view, update, archive and restore', function () {
         $foreign = Child::factory()->create();

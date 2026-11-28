@@ -24,6 +24,12 @@ use Illuminate\Support\Collection;
 #[Fillable(['severe_low', 'low', 'high', 'very_high', 'updated_by', 'change_note'])]
 class BmiForAgeStandard extends Model
 {
+    /** @return array<string, string> */
+    protected function casts(): array
+    {
+        return ['severe_low' => 'float', 'low' => 'float', 'high' => 'float', 'very_high' => 'float'];
+    }
+
     /**
      * The official WHO rows read from database/data/who (see SOURCES.md): 290 rows.
      * 0-60 months use the 2006 standards (+2/+3 SD); 61-144 the 2007 reference (+1/+2 SD).

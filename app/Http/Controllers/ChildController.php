@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreChildRequest;
 use App\Http\Requests\UpdateChildRequest;
+use App\Models\BmiForAgeStandard;
 use App\Models\Child;
 use App\Models\Guardian;
 use App\Models\NutritionalStatus;
@@ -82,11 +83,64 @@ class ChildController extends Controller
             : to_route('children.index');
     }
 
-    public function show(Child $child): Response
+    /**
+     * Child profile. Status, age and next check-up come from the views; archived
+     * measurements are listed without a status because the views exclude them.
+     */
+    public function show(Request $request, Child $child): Response
     {
         Gate::authorize('view', $child);
+        $guardian = $child->guardian()->withTrashed()->with('barangay')->first();
 
-        return Inertia::render('children/show', ['child' => $child->only(['id', 'child_code', 'first_name', 'middle_name', 'last_name'])]);
+        $history = DB::table('measurements', 'm')
+            ->leftJoin('vw_measurement_assessments as a', 'a.measurement_id', '=', 'm.id')
+            ->join('users as u', 'u.id', '=', 'm.recorded_by')
+            ->where('m.child_id', $child->id)
+            ->orderByDesc('m.measured_on')
+            ->get([
+                'm.id', 'm.measured_on', 'm.weight_kg', 'm.height_cm', 'm.bmi', 'm.notes',
+                DB::raw('TIMESTAMPDIFF(MONTH, '.DB::getPdo()->quote($child->birth_date->toDateString()).', m.measured_on) AS age_months'),
+                'a.status_code', 'a.status_label', 'a.needs_assistance',
+                'u.name as recorded_by', 'm.deleted_at as archived_at',
+            ])
+            ->map(fn (object $m) => [
+                ...(array) $m,
+                'weight_kg' => (float) $m->weight_kg,
+                'height_cm' => (float) $m->height_cm,
+                'bmi' => (float) $m->bmi,
+                'needs_assistance' => $m->needs_assistance === null ? null : (bool) $m->needs_assistance,
+            ]);
+
+        $ages = $history->pluck('age_months')->push($child->birth_date->diffInMonths(now()));
+
+        return Inertia::render('children/show', [
+            'child' => [
+                ...$child->only(['id', 'child_code', 'first_name', 'middle_name', 'last_name', 'sex', 'guardian_id']),
+                'birth_date' => $child->birth_date->toDateString(),
+                'age_months_now' => (int) $child->birth_date->diffInMonths(now()),
+                'archived_at' => $child->deleted_at?->toDateString(),
+                'registered_at' => $child->created_at?->toDateString(),
+                'registered_by' => $child->registeredBy?->name,
+            ],
+            'latest' => $child->latestStatus?->only([
+                'measured_on', 'weight_kg', 'height_cm', 'bmi', 'status_code', 'status_label',
+                'needs_assistance', 'checkup_interval_days', 'next_checkup_on', 'is_overdue',
+            ]),
+            'history' => $history,
+            // WHO cut-off rows covering the child's measured ages, for the chart bands.
+            'bands' => BmiForAgeStandard::where('sex', $child->sex)
+                ->whereBetween('age_months', [max(0, (int) $ages->min() - 3), min(144, (int) $ages->max() + 3)])
+                ->orderBy('age_months')
+                ->get(['age_months', 'severe_low', 'low', 'high', 'very_high']),
+            'guardian' => [
+                'name' => "{$guardian->first_name} {$guardian->last_name}",
+                'contact_number' => $guardian->contact_number,
+                'address' => $guardian->address,
+                'barangay' => $guardian->barangay->name,
+                'children' => $guardian->children()->count(),
+            ],
+            'guardians' => $this->guardianOptions($request->user()),
+        ]);
     }
 
     public function update(UpdateChildRequest $request, Child $child): RedirectResponse

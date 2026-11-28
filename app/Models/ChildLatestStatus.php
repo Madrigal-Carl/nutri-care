@@ -41,9 +41,12 @@ class ChildLatestStatus extends Model
     protected function casts(): array
     {
         return [
-            'birth_date' => 'date',
-            'measured_on' => 'date',
-            'next_checkup_on' => 'date',
+            'birth_date' => 'date:Y-m-d',
+            'measured_on' => 'date:Y-m-d',
+            'next_checkup_on' => 'date:Y-m-d',
+            'weight_kg' => 'float',
+            'height_cm' => 'float',
+            'bmi' => 'float',
             'needs_assistance' => 'boolean',
             'is_overdue' => 'boolean',
             'age_months' => 'integer',

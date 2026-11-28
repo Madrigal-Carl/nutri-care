@@ -17,9 +17,9 @@ it('maps WHO columns by age: +2/+3 SD up to 60 months, +1/+2 SD after', function
     $girl96 = BmiForAgeStandard::where(['sex' => 'female', 'age_months' => 96])->first();
 
     expect([$boy60->severe_low, $boy60->low, $boy60->high, $boy60->very_high, $boy60->source])
-        ->toBe(['12.00', '12.90', '18.30', '20.30', 'WHO 2006 Child Growth Standards'])
+        ->toBe([12.0, 12.9, 18.3, 20.3, 'WHO 2006 Child Growth Standards'])
         ->and([$girl96->severe_low, $girl96->low, $girl96->high, $girl96->very_high, $girl96->source])
-        ->toBe(['11.88', '12.88', '17.73', '20.56', 'WHO 2007 Growth Reference']);
+        ->toBe([11.88, 12.88, 17.73, 20.56, 'WHO 2007 Growth Reference']);
 });
 
 it('seeds the five statuses with their follow-up intervals', function () {
