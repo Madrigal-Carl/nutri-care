@@ -142,3 +142,16 @@
         @apply bg-background text-foreground;
     }
 }
+
+/* Printing a list (Follow-ups "Print list"): page content only, no app chrome. */
+@media print {
+    [data-slot='sidebar'] {
+        display: none !important;
+    }
+
+    [data-slot='sidebar-inset'] {
+        margin: 0 !important;
+        border: 0 !important;
+        box-shadow: none !important;
+    }
+}

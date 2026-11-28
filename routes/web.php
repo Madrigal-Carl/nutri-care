@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\AccountSetupController;
 use App\Http\Controllers\ChildController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FollowUpController;
 use App\Http\Controllers\GuardianController;
 use App\Http\Controllers\MeasurementController;
 use Illuminate\Support\Facades\Route;
@@ -16,7 +18,8 @@ Route::middleware('guest')->controller(AccountSetupController::class)->group(fun
 
 // Health worker area: scoped to the user's barangay.
 Route::middleware(['auth', 'verified', 'role:health_worker'])->group(function () {
-    Route::inertia('dashboard', 'dashboard')->name('dashboard');
+    Route::get('dashboard', DashboardController::class)->name('dashboard');
+    Route::get('follow-ups', [FollowUpController::class, 'index'])->name('follow-ups.index');
 
     // No DELETE routes: records are archived and restored, never deleted.
     Route::middleware('permission:manage children')->controller(ChildController::class)->group(function () {

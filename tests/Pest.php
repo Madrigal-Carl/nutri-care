@@ -1,5 +1,9 @@
 <?php
 
+use App\Models\Barangay;
+use App\Models\Child;
+use App\Models\Guardian;
+use App\Models\Measurement;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -126,4 +130,28 @@ function upsertStandardRow(string $sex = 'male', int $ageMonths = 24, array $cut
             'source' => $ageMonths <= 60 ? 'WHO 2006 Child Growth Standards' : 'WHO 2007 Growth Reference',
         ],
     );
+}
+
+/**
+ * A boy aged 24 months in the barangay, measured at 80 cm with the given BMI
+ * `$daysAgo` days ago (or never measured when $bmi is null).
+ */
+function dashboardChild(Barangay $barangay, ?float $bmi, int $daysAgo = 0): Child
+{
+    $child = Child::factory()->create([
+        'guardian_id' => Guardian::factory()->create(['barangay_id' => $barangay->id])->id,
+        'sex' => 'male',
+        'birth_date' => now()->subMonths(24)->toDateString(),
+    ]);
+
+    if ($bmi !== null) {
+        Measurement::factory()->create([
+            'child_id' => $child->id,
+            'measured_on' => now()->subDays($daysAgo)->toDateString(),
+            'height_cm' => 80,
+            'weight_kg' => round($bmi * 0.64, 2),
+        ]);
+    }
+
+    return $child;
 }
