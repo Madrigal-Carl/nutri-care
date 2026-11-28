@@ -3,6 +3,7 @@
 use App\Http\Controllers\AccountSetupController;
 use App\Http\Controllers\ChildController;
 use App\Http\Controllers\GuardianController;
+use App\Http\Controllers\MeasurementController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
@@ -33,6 +34,14 @@ Route::middleware(['auth', 'verified', 'role:health_worker'])->group(function ()
         Route::put('guardians/{guardian}', 'update')->name('guardians.update');
         Route::patch('guardians/{guardian}/archive', 'archive')->name('guardians.archive');
         Route::patch('guardians/{guardian}/restore', 'restore')->withTrashed()->name('guardians.restore');
+    });
+    Route::middleware('permission:record measurements')->controller(MeasurementController::class)->group(function () {
+        Route::get('measurements/create', 'create')->name('measurements.create');
+        Route::post('measurements/preview', 'preview')->name('measurements.preview');
+        Route::post('measurements', 'store')->name('measurements.store');
+        Route::put('measurements/{measurement}', 'update')->name('measurements.update');
+        Route::patch('measurements/{measurement}/archive', 'archive')->name('measurements.archive');
+        Route::patch('measurements/{measurement}/restore', 'restore')->withTrashed()->name('measurements.restore');
     });
 });
 

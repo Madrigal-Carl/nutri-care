@@ -101,7 +101,7 @@ class ChildController extends Controller
                 'm.id', 'm.measured_on', 'm.weight_kg', 'm.height_cm', 'm.bmi', 'm.notes',
                 DB::raw('TIMESTAMPDIFF(MONTH, '.DB::getPdo()->quote($child->birth_date->toDateString()).', m.measured_on) AS age_months'),
                 'a.status_code', 'a.status_label', 'a.needs_assistance',
-                'u.name as recorded_by', 'm.deleted_at as archived_at',
+                'u.name as recorded_by', DB::raw('DATE(m.deleted_at) AS archived_at'),
             ])
             ->map(fn (object $m) => [
                 ...(array) $m,

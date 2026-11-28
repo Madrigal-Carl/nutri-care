@@ -12,7 +12,8 @@ type Props = {
     /** Used in the button's accessible name: "Actions for {name}". */
     name: string;
     archived?: boolean;
-    onView: () => void;
+    /** Omit where the row is already on its own page (measurement history). */
+    onView?: () => void;
     onEdit?: () => void;
     /** Omit for rows that can't be archived (Status settings). */
     onArchive?: () => void;
@@ -48,7 +49,9 @@ export function RowActions({
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="min-w-36">
-                <DropdownMenuItem onSelect={onView}>View</DropdownMenuItem>
+                {onView && (
+                    <DropdownMenuItem onSelect={onView}>View</DropdownMenuItem>
+                )}
                 {archived ? (
                     onRestore && (
                         <DropdownMenuItem onSelect={onRestore}>

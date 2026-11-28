@@ -1,8 +1,12 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
+import MeasurementController from '@/actions/App/Http/Controllers/MeasurementController';
 import { ClipboardPlus, Pencil } from 'lucide-react';
 import { useState } from 'react';
+import { ConfirmDialog } from '@/components/app/confirm-dialog';
+import { RowActions } from '@/components/app/row-actions';
 import { StatusBadge } from '@/components/app/status-badge';
 import { EditChildDialog } from '@/components/children/edit-child-dialog';
+import { EditMeasurementDialog } from '@/components/children/edit-measurement-dialog';
 import { GrowthChart } from '@/components/children/growth-chart';
 import type { Band } from '@/components/children/growth-chart';
 import { Button } from '@/components/ui/button';
@@ -130,6 +134,13 @@ export default function ChildProfile({
     guardians,
 }: Props) {
     const [editing, setEditing] = useState(false);
+    const [editingMeasurement, setEditingMeasurement] =
+        useState<HistoryRow | null>(null);
+    const [confirming, setConfirming] = useState<{
+        row: HistoryRow;
+        action: 'archive' | 'restore';
+    } | null>(null);
+    const canChange = child.archived_at === null;
     const name = [child.first_name, child.middle_name, child.last_name]
         .filter(Boolean)
         .join(' ');
@@ -305,13 +316,20 @@ export default function ChildProfile({
                                         </TableHead>
                                         <TableHead>Status</TableHead>
                                         <TableHead>Recorded by</TableHead>
+                                        {canChange && (
+                                            <TableHead className="w-12">
+                                                <span className="sr-only">
+                                                    Actions
+                                                </span>
+                                            </TableHead>
+                                        )}
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
                                     {history.length === 0 && (
                                         <TableRow>
                                             <TableCell
-                                                colSpan={7}
+                                                colSpan={8}
                                                 className="py-8 text-center text-muted-foreground"
                                             >
                                                 No measurements yet.
@@ -362,6 +380,34 @@ export default function ChildProfile({
                                             <TableCell>
                                                 {row.recorded_by}
                                             </TableCell>
+                                            {canChange && (
+                                                <TableCell className="text-right">
+                                                    <RowActions
+                                                        name={`measurement of ${formatDate(row.measured_on)}`}
+                                                        archived={
+                                                            row.archived_at !==
+                                                            null
+                                                        }
+                                                        onEdit={() =>
+                                                            setEditingMeasurement(
+                                                                row,
+                                                            )
+                                                        }
+                                                        onArchive={() =>
+                                                            setConfirming({
+                                                                row,
+                                                                action: 'archive',
+                                                            })
+                                                        }
+                                                        onRestore={() =>
+                                                            setConfirming({
+                                                                row,
+                                                                action: 'restore',
+                                                            })
+                                                        }
+                                                    />
+                                                </TableCell>
+                                            )}
                                         </TableRow>
                                     ))}
                                 </TableBody>
@@ -468,6 +514,37 @@ export default function ChildProfile({
                 child={editing ? child : null}
                 onClose={() => setEditing(false)}
                 guardians={guardians}
+            />
+            <EditMeasurementDialog
+                measurement={editingMeasurement}
+                onClose={() => setEditingMeasurement(null)}
+            />
+            <ConfirmDialog
+                open={confirming !== null}
+                onOpenChange={(open) => !open && setConfirming(null)}
+                title={
+                    confirming
+                        ? `${confirming.action === 'archive' ? 'Archive' : 'Restore'} the measurement of ${formatDate(confirming.row.measured_on)}?`
+                        : ''
+                }
+                description={
+                    confirming?.action === 'archive'
+                        ? 'It stays in the history, greyed out, and no longer counts toward the status, follow-ups or reports. Nothing is deleted, and you can restore it at any time.'
+                        : 'It will count toward the status, follow-ups and reports again.'
+                }
+                confirmLabel={
+                    confirming?.action === 'archive' ? 'Archive' : 'Restore'
+                }
+                tone={confirming?.action === 'archive' ? 'danger' : 'primary'}
+                onConfirm={() =>
+                    confirming &&
+                    router.visit(
+                        MeasurementController[confirming.action](
+                            confirming.row.id,
+                        ),
+                        { preserveScroll: true },
+                    )
+                }
             />
         </>
     );
