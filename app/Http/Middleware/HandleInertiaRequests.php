@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\ChildLatestStatus;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -39,9 +41,35 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'name' => config('app.name'),
             'auth' => [
-                'user' => $request->user(),
+                'user' => fn () => $this->sharedUser($request->user()),
             ],
+            // Follow-ups badge in the health worker sidebar.
+            'overdueCount' => fn () => $request->user()?->hasRole('health_worker')
+                ? ChildLatestStatus::visibleTo($request->user())->where('is_overdue', true)->count()
+                : null,
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+        ];
+    }
+
+    /**
+     * Only what the UI needs: identity, role and permission names, and the barangay.
+     *
+     * @return array{id: int, name: string, email: string, email_verified_at: mixed, roles: list<string>, permissions: list<string>, barangay: array{id: int, name: string}|null}|null
+     */
+    private function sharedUser(?User $user): ?array
+    {
+        if ($user === null) {
+            return null;
+        }
+
+        return [
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'email_verified_at' => $user->email_verified_at,
+            'roles' => $user->getRoleNames()->values()->all(),
+            'permissions' => $user->getAllPermissions()->pluck('name')->values()->all(),
+            'barangay' => $user->barangay?->only(['id', 'name']),
         ];
     }
 }

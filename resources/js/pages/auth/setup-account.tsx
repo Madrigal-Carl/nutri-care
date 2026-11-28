@@ -1,15 +1,15 @@
-import { Form, Head, Link, setLayoutProps, usePage } from "@inertiajs/react";
-import { Check, Mail } from "lucide-react";
-import { useState } from "react";
-import InputError from "@/components/input-error";
-import PasswordInput from "@/components/password-input";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Spinner } from "@/components/ui/spinner";
-import { cn } from "@/lib/utils";
-import { login } from "@/routes";
+import { Form, Head, Link, setLayoutProps, usePage } from '@inertiajs/react';
+import { Check, Mail } from 'lucide-react';
+import { useState } from 'react';
+import InputError from '@/components/input-error';
+import PasswordInput from '@/components/password-input';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Spinner } from '@/components/ui/spinner';
+import { cn } from '@/lib/utils';
+import { login } from '@/routes';
 
 type Props =
     | { expired: true }
@@ -20,20 +20,20 @@ export default function SetupAccount(props: Props) {
     setLayoutProps(
         props.expired
             ? {
-                  title: "Link expired",
-                  description: "This invite can’t be used any more.",
+                  title: 'Link expired',
+                  description: 'This invite can’t be used any more.',
               }
             : {
-                  title: "Set up your NutriCare account",
+                  title: 'Set up your NutriCare account',
                   description:
-                      "Confirm your email and choose a password. You can log in right after.",
+                      'Confirm your email and choose a password. You can log in right after.',
               },
     );
 
     return (
         <>
             <Head
-                title={props.expired ? "Link expired" : "Set up your account"}
+                title={props.expired ? 'Link expired' : 'Set up your account'}
             />
             {props.expired ? <ExpiredLink /> : <SetupForm {...props} />}
             <p className="mt-6 text-center text-xs text-muted-foreground">
@@ -75,15 +75,15 @@ function SetupForm({
     barangay: string | null;
 }) {
     const { url } = usePage();
-    const [password, setPassword] = useState("");
-    const [confirmation, setConfirmation] = useState("");
+    const [password, setPassword] = useState('');
+    const [confirmation, setConfirmation] = useState('');
 
     // Mirrors the server rule Password::min(8)->numbers() + confirmed, as live hints only.
     const rules: [string, boolean][] = [
-        ["At least 8 characters", password.length >= 8],
-        ["Includes a number", /[0-9]/.test(password)],
+        ['At least 8 characters', password.length >= 8],
+        ['Includes a number', /[0-9]/.test(password)],
         [
-            "Both passwords match",
+            'Both passwords match',
             password.length > 0 && password === confirmation,
         ],
     ];
@@ -92,7 +92,7 @@ function SetupForm({
         <Form
             action={url}
             method="post"
-            resetOnError={["password", "password_confirmation"]}
+            resetOnError={['password', 'password_confirmation']}
         >
             {({ processing, errors }) => (
                 <div className="grid gap-5">
@@ -152,10 +152,10 @@ function SetupForm({
                             <li
                                 key={label}
                                 className={cn(
-                                    "flex items-center gap-2",
+                                    'flex items-center gap-2',
                                     met
-                                        ? "text-green-700 dark:text-green-400"
-                                        : "text-muted-foreground",
+                                        ? 'text-green-700 dark:text-green-400'
+                                        : 'text-muted-foreground',
                                 )}
                             >
                                 {met ? (
@@ -170,7 +170,7 @@ function SetupForm({
                                 )}
                                 {label}
                                 <span className="sr-only">
-                                    {met ? "(met)" : "(not met)"}
+                                    {met ? '(met)' : '(not met)'}
                                 </span>
                             </li>
                         ))}

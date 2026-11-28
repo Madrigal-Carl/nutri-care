@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Database\Factories\ChildFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -45,6 +47,26 @@ class Child extends Model
     protected function casts(): array
     {
         return ['birth_date' => 'date'];
+    }
+
+    /**
+     * A child belongs to its guardian's barangay. Archived guardians count too,
+     * so archived children stay listable under Records: Archived.
+     *
+     * @param  Builder<Child>  $query
+     */
+    #[Scope]
+    protected function visibleTo(Builder $query, User $user): void
+    {
+        if (! $user->hasRole('admin')) {
+            $query->whereIn('guardian_id', Guardian::withTrashed()->select('id')->where('barangay_id', $user->barangay_id));
+        }
+    }
+
+    /** The barangay this child belongs to, through its (possibly archived) guardian. */
+    public function barangayId(): ?int
+    {
+        return $this->guardian()->withTrashed()->value('barangay_id');
     }
 
     /** @return BelongsTo<Guardian, $this> */
