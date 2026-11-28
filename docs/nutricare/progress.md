@@ -43,7 +43,7 @@ Next: Phase 7, finish 7.1 (impeccable audit + polish, browser-use pass, keyboard
   - [x] nutricare:data-dictionary command + data-dictionary.md; erd.mmd; normalization.md; integrity-tests.md
   - [x] database/sql/nutricare_schema.sql and advanced_queries.sql (10 queries + transaction, sample output)
   - [x] 34 screenshots (1440×900) + CAPTIONS.md
-  - [ ] impeccable audit/polish, browser-use, keyboard and 375 px passes
+  - [x] impeccable audit 17/20 (P1 dark red text contrast, P2 dialog focus return, P3 skip link: all fixed; detector 0); 375 px pass (13 pages, no overflow); keyboard pass; browser-use read-only pass (health worker); E2E 9/9 after fixes
   - [ ] graphify re-run, rubric ticked, commit
 
 ## Notes

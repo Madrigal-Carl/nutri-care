@@ -116,7 +116,7 @@ function Tile({
             <span
                 className={cn(
                     'text-xl font-semibold tabular-nums',
-                    tone === 'danger' && 'text-destructive',
+                    tone === 'danger' && 'text-destructive-foreground',
                 )}
             >
                 {value}

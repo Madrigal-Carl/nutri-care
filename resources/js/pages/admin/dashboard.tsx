@@ -140,7 +140,7 @@ export default function AdminDashboard({
                                             'text-2xl font-semibold tabular-nums',
                                             alert &&
                                                 value > 0 &&
-                                                'text-destructive',
+                                                'text-destructive-foreground',
                                         )}
                                     >
                                         {value}

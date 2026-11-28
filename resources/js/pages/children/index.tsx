@@ -77,7 +77,7 @@ const columns: Column<ChildRow>[] = [
             row.next_checkup_on === null ? (
                 '—'
             ) : row.is_overdue ? (
-                <span className="font-semibold text-destructive">
+                <span className="font-semibold text-destructive-foreground">
                     {formatDate(row.next_checkup_on)} · overdue
                 </span>
             ) : (

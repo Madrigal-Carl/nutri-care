@@ -76,7 +76,7 @@ const columns: Column<FollowUpRow>[] = [
                     className={cn(
                         'block text-xs',
                         row.days_until < 0
-                            ? 'font-medium text-destructive'
+                            ? 'font-medium text-destructive-foreground'
                             : 'text-muted-foreground',
                     )}
                 >
@@ -148,7 +148,7 @@ export default function FollowUps({ tab, counts, rows, barangay }: Props) {
                                         'rounded-full px-1.5 text-xs font-semibold tabular-nums',
                                         t.value === 'overdue' &&
                                             counts.overdue > 0
-                                            ? 'bg-destructive/10 text-destructive'
+                                            ? 'bg-destructive/10 text-destructive-foreground'
                                             : 'bg-muted-foreground/10',
                                     )}
                                 >

@@ -274,7 +274,7 @@ export default function Dashboard({
                                                 {formatDate(row.measured_on)}
                                             </span>
                                         </div>
-                                        <span className="text-sm font-medium whitespace-nowrap text-destructive">
+                                        <span className="text-sm font-medium whitespace-nowrap text-destructive-foreground">
                                             {dueText(row.days_until)}
                                         </span>
                                         <Button

@@ -821,7 +821,7 @@ export default function Reports({
                                         <TableCell>
                                             {formatDate(r.next_checkup_on)}
                                         </TableCell>
-                                        <TableCell className="font-semibold text-destructive">
+                                        <TableCell className="font-semibold text-destructive-foreground">
                                             {plural(r.days_late, 'day')}
                                         </TableCell>
                                     </TableRow>

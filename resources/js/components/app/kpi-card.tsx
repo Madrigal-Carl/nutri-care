@@ -51,7 +51,7 @@ export function KpiCard({ label, value, note, tone, sparkline }: Props) {
                     <span
                         className={cn(
                             'text-3xl font-semibold tracking-tight tabular-nums',
-                            tone === 'danger' && 'text-destructive',
+                            tone === 'danger' && 'text-destructive-foreground',
                         )}
                     >
                         {value}
