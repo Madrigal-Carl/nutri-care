@@ -118,7 +118,7 @@ describe('archive guards', function () {
     });
 
     it('allows archiving a barangay used only by a deactivated user', function () {
-        $barangay = insertBarangay('San Roque');
+        $barangay = insertBarangay('Balaring');
         DB::table('users')->where('id', insertUser($barangay))->update(['is_active' => false]);
 
         DB::table('barangays')->where('id', $barangay)->update(['deleted_at' => now()]);
@@ -130,8 +130,8 @@ describe('archive guards', function () {
         $barangay = insertBarangay();
         insertGuardian($barangay);
 
-        DB::table('barangays')->where('id', $barangay)->update(['name' => 'San Isidro Norte']);
+        DB::table('barangays')->where('id', $barangay)->update(['name' => 'Murallon Norte']);
 
-        expect(DB::table('barangays')->where('id', $barangay)->value('name'))->toBe('San Isidro Norte');
+        expect(DB::table('barangays')->where('id', $barangay)->value('name'))->toBe('Murallon Norte');
     });
 });

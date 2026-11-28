@@ -30,9 +30,11 @@ class DemoRecordSeeder extends Seeder
 
     private const ADULT_NAMES = ['Rosa', 'Elena', 'Marites', 'Carmen', 'Lorna', 'Nora', 'Liza', 'Joy', 'Grace', 'Teresita', 'Myrna', 'Lourdes', 'Gina', 'Rowena', 'Cristina', 'Jun', 'Ramon', 'Eduardo', 'Rolando', 'Danilo', 'Arnel', 'Ricardo', 'Jesus', 'Nestor', 'Romeo'];
 
-    private const SURNAMES = ['Santos', 'Reyes', 'Cruz', 'Bautista', 'Ocampo', 'Garcia', 'Mendoza', 'Torres', 'Villanueva', 'Ramos', 'Aquino', 'Castillo', 'Rivera', 'Flores', 'Gonzales', 'Navarro', 'Fernandez', 'Lopez', 'Dela Cruz', 'Del Rosario', 'Pascual', 'Manalo', 'Salazar', 'Francisco', 'Mercado', 'Aguilar', 'Domingo', 'Soriano', 'Valdez', 'Tolentino'];
+    /** Surnames common in Marinduque alongside common Filipino ones. */
+    private const SURNAMES = ['Santos', 'Reyes', 'Cruz', 'Lardizabal', 'Morales', 'Garcia', 'Mendoza', 'Livelo', 'Lagran', 'Ramos', 'Larracas', 'Leva', 'Lazo', 'Malapote', 'Monteagudo', 'Nepomuceno', 'Manrique', 'Sadiwa', 'Dela Cruz', 'Del Rosario', 'Pelaez', 'Labay', 'Regio', 'Fernandez', 'Mercado', 'Torres', 'Villanueva', 'Soriano', 'Valdez', 'Aguilar'];
 
-    private const STREETS = ['Rizal St.', 'Mabini St.', 'Bonifacio St.', 'Luna St.', 'Del Pilar St.', 'Burgos St.', 'Sampaguita St.', 'Ilang-Ilang St.', 'Narra St.', 'Acacia St.'];
+    /** Rural Boac addresses go by purok and landmark rather than street. */
+    private const LANDMARKS = ['near the chapel', 'near the barangay hall', 'near the day care center', 'beside the elementary school', 'along the national road', 'near the basketball court', 'near the health station', 'near the waiting shed', 'along the coastal road', 'near the multi-purpose hall'];
 
     /** @var array<string, array<int, array{0: float, 1: float, 2: float, 3: float}>> sex => age => cut-offs */
     private array $cutoffs = [];
@@ -48,13 +50,14 @@ class DemoRecordSeeder extends Seeder
             $this->cutoffs[$row->sex][$row->age_months] = [(float) $row->severe_low, (float) $row->low, (float) $row->high, (float) $row->very_high];
         }
 
-        foreach (Barangay::where('name', '!=', 'San Roque')->orderBy('id')->get() as $barangay) {
+        foreach (Barangay::where('name', '!=', 'Balaring')->orderBy('id')->get() as $barangay) {
             $workers = User::role('health_worker')
                 ->where(['barangay_id' => $barangay->id, 'is_active' => true])
                 ->whereNotNull('email_verified_at')
-                ->pluck('id')->all();
+                ->pluck('id')->map(fn (mixed $id): int => (int) $id)->all();
+            $workers = array_values($workers);
 
-            $created = $barangay->name === 'San Isidro' ? $this->seedNamedChildren($barangay, $workers) : 0;
+            $created = $barangay->name === 'Murallon' ? $this->seedNamedChildren($barangay, $workers) : 0;
             $target = mt_rand(60, 80);
 
             while ($created < $target) {
@@ -78,7 +81,7 @@ class DemoRecordSeeder extends Seeder
         $guardian = fn (string $first, string $last, int $purok, ?string $phone = null, ?string $address = null) => $this->createGuardian($barangay, $first, $last, $purok, $phone, $address);
 
         // Ana Reyes: wasted at 6 years, back to Normal six months later (exact mockup values).
-        $rosa = $guardian('Rosa', 'Reyes', 2, '09175550142', 'Blk 4 Lot 12, Purok 2');
+        $rosa = $guardian('Rosa', 'Reyes', 2, '09175550142', 'House 12, near the barangay hall, Purok 2');
         $this->createChild($rosa, $workers, 'Ana', 'Reyes', 'female', $this->birthDate(94, 8), [
             [677, 15.7, 113.0], [586, 16.3, 114.2], [495, 17.2, 115.5], [404, 18.1, 116.8],
             [312, 18.9, 118.0], [222, 19.8, 119.4], [131, 20.7, 120.7], [38, 21.4, 122.0],
@@ -184,7 +187,7 @@ class DemoRecordSeeder extends Seeder
      * (BMI picked inside that band) or [days ago, weight, height] (exact values).
      *
      * @param  list<int>  $workers
-     * @param  list<array{0: int, 1: string|float, 2?: float}>  $measurements
+     * @param  list<array{0: int, 1: string}|array{0: int, 1: float, 2: float}>  $measurements
      */
     private function createChild(Guardian $guardian, array $workers, string $first, string $last, string $sex, CarbonImmutable $birth, array $measurements, ?CarbonImmutable $registeredAt = null): Child
     {
@@ -210,12 +213,12 @@ class DemoRecordSeeder extends Seeder
             $date = now()->subDays($measurement[0])->startOfDay();
             $age = $this->completedMonths($birth, $date);
 
-            if (count($measurement) === 3) {
-                [, $weight, $height] = $measurement;
-            } else {
+            if (is_string($measurement[1])) {
                 $height = round($this->heightFor($age) + $heightOffset, 1);
                 $bmi = $this->bmiInBand($sex, $age, $measurement[1], $bandPosition);
                 $weight = round($bmi * ($height / 100) ** 2, 2);
+            } else {
+                [, $weight, $height] = $measurement;
             }
 
             $rows[] = [
@@ -251,6 +254,7 @@ class DemoRecordSeeder extends Seeder
             'N' => [$low + 0.2, $high - 0.2],
             'OW' => [$high + 0.1, $veryHigh - 0.1],
             'OB' => [$veryHigh + 0.2, $veryHigh + 2.5],
+            default => throw new \InvalidArgumentException("Unknown status code: {$status}"),
         };
 
         $t = min(1, max(0, $status === 'N' ? $position + $jitter() : mt_rand(0, 100) / 100));
@@ -292,7 +296,7 @@ class DemoRecordSeeder extends Seeder
             'first_name' => $first ?? $this->pick(self::ADULT_NAMES),
             'last_name' => $last ?? $this->pick(self::SURNAMES),
             'contact_number' => $phone ?? (mt_rand(1, 10) === 1 ? null : '09'.mt_rand(10, 99).'555'.str_pad((string) mt_rand(0, 9999), 4, '0', STR_PAD_LEFT)),
-            'address' => $address ?? mt_rand(1, 250).' '.$this->pick(self::STREETS).", Purok {$purok}",
+            'address' => $address ?? 'House '.mt_rand(1, 250).', '.$this->pick(self::LANDMARKS).", Purok {$purok}",
             'barangay_id' => $barangay->id,
         ]);
     }

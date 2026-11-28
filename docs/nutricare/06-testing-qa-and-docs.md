@@ -36,7 +36,7 @@ Point `phpunit.xml` at MySQL, not SQLite. SQLite can't run the function, trigger
 3. Dashboard → the child shows under Priority children with a next check-up in 30 days.
 4. Follow-ups: an overdue child → Measure now → saved → no longer overdue.
 5. Admin: add a health worker in the modal → they show as Pending → their login is refused with the verify notice → open the setup link from the log → set a password → log in works → admin deactivates them → login refused again.
-6. Admin: archive a barangay in use → the blocked dialog shows; archive San Roque → confirm → toast → Records: Archived shows it → Restore → confirm → back in the list.
+6. Admin: archive a barangay in use → the blocked dialog shows; archive Balaring → confirm → toast → Records: Archived shows it → Restore → confirm → back in the list.
 7. Children: filter Status = Wasted + Sex = Girl → only matching rows; ⋯ → Archive → confirm → row disappears; Records: Archived → Restore.
 8. Log out from the sidebar → the confirm dialog → Log out → login page.
 9. Reports: every chart renders and Export CSV downloads.

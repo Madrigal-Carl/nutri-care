@@ -72,8 +72,8 @@ export default function Profile() {
                                     id="email-help"
                                     className="text-sm text-muted-foreground"
                                 >
-                                    Your email is managed by your City Nutrition
-                                    Office administrator.
+                                    Your email is managed by your Municipal
+                                    Nutrition Office administrator.
                                 </p>
                             </div>
 

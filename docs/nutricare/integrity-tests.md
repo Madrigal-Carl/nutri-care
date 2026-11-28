@@ -23,7 +23,7 @@ Documentation sections 6.1–6.3. Every rule is enforced twice: in MySQL (constr
 |---|---|---|---|---|---|---|
 | 9 | Child code unique, archived included | `uq_children_code` | insert a second NC-2026-0001 | duplicate-key error | Pass | `Child::nextCode()` counts archived children too |
 | 10 | One measurement per child per day | `uq_measurements_child_date` | two rows, same child and date | duplicate-key error | Pass | `StoreMeasurementRequest` unique; an archived duplicate says "Restore it instead" |
-| 11 | Barangay names unique, archived included | `uq_barangays_name` | insert "Poblacion" twice | duplicate-key error | Pass | `BarangayRequest`: "A barangay named Poblacion already exists." (screenshot 29) |
+| 11 | Barangay names unique, archived included | `uq_barangays_name` | insert "Mercado" twice | duplicate-key error | Pass | `BarangayRequest`: "A barangay named Mercado already exists." (screenshot 29) |
 | 12 | User email unique | `uq_users_email` | two users with one email | duplicate-key error | Pass | `StoreUserRequest` unique |
 | 13 | Barangay with guardians can't be deleted | `fk_guardians_barangay_id` ON DELETE RESTRICT | `DELETE FROM barangays` | FK error | Pass | the app never hard-deletes; it archives |
 | 14 | Guardian with children can't be deleted | `fk_children_guardian_id` RESTRICT | `DELETE FROM guardians` | FK error | Pass | archive only |

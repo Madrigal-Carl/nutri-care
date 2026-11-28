@@ -113,5 +113,5 @@ export default function Login({ status, canResetPassword }: Props) {
 Login.layout = {
     title: 'Log in to NutriCare',
     description: 'Child nutrition monitoring for barangay health centers',
-    footer: 'No account? Ask your City Nutrition Office administrator.',
+    footer: 'No account? Ask your Municipal Nutrition Office administrator.',
 };

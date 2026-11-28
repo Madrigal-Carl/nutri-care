@@ -17,7 +17,7 @@
         <td style="padding:20px 32px 28px; font-size:15px; line-height:1.6;">
             <p style="margin:0 0 16px;">Hi {{ \Illuminate\Support\Str::before($invitee->name, ' ') }},</p>
             <p style="margin:0 0 16px;">
-                {{ $invitedBy?->name ?? 'Your administrator' }} from the City Nutrition Office created a
+                {{ $invitedBy?->name ?? 'Your administrator' }} from the Municipal Nutrition Office created a
                 <strong>health worker</strong> account for you in NutriCare{!! $invitee->barangay ? ', assigned to <strong>Brgy. '.e($invitee->barangay->name).'</strong>' : '' !!}.
             </p>
             <p style="margin:0 0 24px;">Click the button to verify your email address and set your password. You won’t be able to log in until you do.</p>
@@ -32,7 +32,7 @@
     </tr>
     <tr>
         <td style="padding:16px 32px; border-top:1px solid #f0f0f0; font-size:12px; color:#525252;">
-            NutriCare · City Nutrition Office. You received this because an administrator added your email.
+            NutriCare · Municipal Nutrition Office. You received this because an administrator added your email.
         </td>
     </tr>
 </table>

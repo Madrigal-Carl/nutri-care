@@ -19,22 +19,22 @@ it('creates the demo accounts with their roles, barangays and states', function 
     $admin = User::where('email', 'admin@nutricare.test')->first();
 
     expect($maria->hasRole('health_worker'))->toBeTrue()
-        ->and($maria->barangay->name)->toBe('San Isidro')
+        ->and($maria->barangay->name)->toBe('Murallon')
         ->and($admin->hasRole('admin'))->toBeTrue()
         ->and($admin->barangay_id)->toBeNull()
-        ->and(User::where('email', 'grace@nutricare.test')->first()->barangay->name)->toBe('Santa Cruz')
+        ->and(User::where('email', 'grace@nutricare.test')->first()->barangay->name)->toBe('Bantad')
         ->and(User::where('email', 'teresa@nutricare.test')->first()->is_active)->toBeFalse()
         ->and(User::where('email', 'liza@nutricare.test')->first()->email_verified_at)->toBeNull();
 });
 
-it('gives each active barangay 60 to 80 children and leaves San Roque unused', function () {
+it('gives each active barangay 60 to 80 children and leaves Balaring unused', function () {
     $counts = ChildLatestStatus::query()
         ->join('barangays', 'barangays.id', '=', 'vw_child_latest_status.barangay_id')
         ->groupBy('barangays.name')
         ->selectRaw('barangays.name, COUNT(*) AS n')
         ->pluck('n', 'name');
 
-    expect($counts->keys()->sort()->values()->all())->toBe(['Bagong Silang', 'Poblacion', 'San Isidro', 'Santa Cruz'])
+    expect($counts->keys()->sort()->values()->all())->toBe(['Bantad', 'Mercado', 'Murallon', 'Santol'])
         ->and($counts->every(fn ($n) => $n >= 60 && $n <= 80))->toBeTrue();
 });
 
@@ -64,7 +64,7 @@ it('seeds the named mockup children with their stories', function () {
         ->and(statusOf('Jasmine', 'Villanueva')->status_code)->toBe('SW')
         ->and(statusOf('Sofia', 'Lim')->status_code)->toBe('OW')
         ->and(statusOf('Joshua', 'Ramos')->is_overdue)->toBeTrue()
-        ->and(statusOf('Miguel', 'Santos')->guardian->barangay->name)->toBe('San Isidro');
+        ->and(statusOf('Miguel', 'Santos')->guardian->barangay->name)->toBe('Murallon');
 });
 
 it('archives Mark Dizon, Angela Cruz and their guardian Lorna Dizon', function () {
@@ -72,12 +72,12 @@ it('archives Mark Dizon, Angela Cruz and their guardian Lorna Dizon', function (
         ->and(Guardian::onlyTrashed()->pluck('first_name')->all())->toBe(['Lorna']);
 });
 
-it('keeps San Roque free so it can be archived in the demo', function () {
-    $sanRoque = Barangay::where('name', 'San Roque')->first();
+it('keeps Balaring free so it can be archived in the demo', function () {
+    $balaring = Barangay::where('name', 'Balaring')->first();
 
-    $sanRoque->delete();
+    $balaring->delete();
 
-    expect($sanRoque->fresh()->trashed())->toBeTrue();
+    expect($balaring->fresh()->trashed())->toBeTrue();
 });
 
 function statusOf(string $first, string $last): ChildLatestStatus

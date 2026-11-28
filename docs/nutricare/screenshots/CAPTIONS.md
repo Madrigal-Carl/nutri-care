@@ -1,6 +1,6 @@
 # Screenshot captions
 
-Captured with Playwright at 1440×900 (light mode) from a freshly seeded demo database on 2026-11-28. Health worker: Maria Dela Cruz (Barangay San Isidro). Administrator: Carmela Bautista. Names `NN-page-state.png`. A few are full-page captures of long pages (13, 21, 23, 34).
+Captured with Playwright at 1440×900 (light mode) from a freshly seeded demo database on 2026-11-28. Health worker: Maria Dela Cruz (Barangay Murallon). Administrator: Carmela Bautista. Names `NN-page-state.png`. A few are full-page captures of long pages (13, 21, 23, 34).
 
 | File | Page · state | What it shows |
 |---|---|---|

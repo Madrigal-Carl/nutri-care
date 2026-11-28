@@ -44,7 +44,7 @@ type Props = {
     };
 };
 
-const DEFAULT_MUNICIPALITY = 'City of San Pablo, Laguna';
+const DEFAULT_MUNICIPALITY = 'Boac, Marinduque';
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 

@@ -72,7 +72,7 @@ export function AppSidebar() {
                                 <AppLogo
                                     place={
                                         isAdmin
-                                            ? 'City Nutrition Office'
+                                            ? 'Municipal Nutrition Office'
                                             : `Brgy. ${auth.user.barangay?.name ?? ''} Health Center`
                                     }
                                 />

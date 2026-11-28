@@ -18,8 +18,8 @@ function remeasure(Child $child, float $bmi, int $daysAgo): void
 }
 
 beforeEach(function () {
-    $this->barangay = Barangay::factory()->create(['name' => 'San Isidro']);
-    $this->other = Barangay::factory()->create(['name' => 'Poblacion']);
+    $this->barangay = Barangay::factory()->create(['name' => 'Murallon']);
+    $this->other = Barangay::factory()->create(['name' => 'Mercado']);
     $this->worker = User::factory()->healthWorker($this->barangay)->create();
     $this->admin = User::factory()->admin()->create();
 });
@@ -32,7 +32,7 @@ it('scopes a health worker to their barangay and gives admins every barangay', f
     $this->actingAs($this->worker)->get('/reports')
         ->assertInertia(fn (Assert $page) => $page
             ->component('reports/index')
-            ->where('scope', 'Brgy. San Isidro')
+            ->where('scope', 'Brgy. Murallon')
             ->where('statuses', fn ($rows) => collect($rows)->sum('count') === 1)
             ->where('byBarangay', null));
 
@@ -48,7 +48,7 @@ it('scopes a health worker to their barangay and gives admins every barangay', f
 
     $this->actingAs($this->admin)->get("/reports?barangay={$this->other->id}")
         ->assertInertia(fn (Assert $page) => $page
-            ->where('scope', 'Brgy. Poblacion')
+            ->where('scope', 'Brgy. Mercado')
             ->where('statuses', fn ($rows) => collect($rows)->sum('count') === 2));
 });
 

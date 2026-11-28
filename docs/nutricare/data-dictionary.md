@@ -12,7 +12,7 @@ Key: PRI primary key, UNI unique, MUL indexed (usually a foreign key). Constrain
 |---|---|---|---|---|---|---|
 | `id` | bigint unsigned | NO | — | PRI | AUTO_INCREMENT | Primary key |
 | `name` | varchar(100) | NO | — | UNI | UNIQUE | Barangay name, unique across the city |
-| `municipality` | varchar(100) | NO | City of San Pablo, Laguna |  |  | City or municipality the barangay belongs to |
+| `municipality` | varchar(100) | NO | Boac, Marinduque |  |  | City or municipality the barangay belongs to |
 | `created_at` | timestamp | YES | NULL |  |  | When the row was created |
 | `updated_at` | timestamp | YES | NULL |  |  | When the row was last changed |
 | `deleted_at` | timestamp | YES | NULL |  |  | Archived when set; archived barangays are hidden but restorable |

@@ -82,7 +82,7 @@ Order: barangays → users columns → guardians → children → measurements �
 
 **Produces:** `fn_classify_bmi(p_sex, p_age_months, p_bmi) RETURNS CHAR(2)`, exactly the §4 body; triggers `trg_children_before_insert`, `trg_children_before_update`, `trg_guardians_before_update`, `trg_barangays_before_update`, `trg_measurements_before_insert`, `trg_measurements_before_update`, each `SIGNAL SQLSTATE '45000'` with the §5 messages. `down()` drops them.
 
-- [ ] Failing tests. Classification: for boy and girl at age 24 and at age 96, read the seeded row; `bmi = severe_low - 0.01 → SW`, `= severe_low → W`, `= low → N`, `= high → N`, `= high + 0.01 → OW`, `= very_high → OW`, `+0.01 → OB`; `age 145 → null`. Triggers: measurement in future / before birth / over 144 months rejected; **RF2** on birth date and at exactly 144 months accepted; child born tomorrow / 145 months old rejected; archive guardian with active child rejected, and allowed once the child is archived; archive barangay with active guardian rejected, with active user rejected; San Roque-style empty barangay archives.
+- [ ] Failing tests. Classification: for boy and girl at age 24 and at age 96, read the seeded row; `bmi = severe_low - 0.01 → SW`, `= severe_low → W`, `= low → N`, `= high → N`, `= high + 0.01 → OW`, `= very_high → OW`, `+0.01 → OB`; `age 145 → null`. Triggers: measurement in future / before birth / over 144 months rejected; **RF2** on birth date and at exactly 144 months accepted; child born tomorrow / 145 months old rejected; archive guardian with active child rejected, and allowed once the child is archived; archive barangay with active guardian rejected, with active user rejected; Balaring-style empty barangay archives.
 - [ ] Run → FAIL. Write migrations. Run → PASS. Commit.
 
 ### Task 1.4: Views + Eloquent models
@@ -102,7 +102,7 @@ Order: barangays → users columns → guardians → children → measurements �
 **Files:** `database/seeders/{RolePermissionSeeder,NutritionalStatusSeeder,BmiForAgeStandardSeeder,ReferenceDataSeeder,BarangaySeeder,DemoUserSeeder,DemoRecordSeeder,DatabaseSeeder}.php`, `tests/TestCase.php`; Test: `tests/Feature/Database/SeedersTest.php`
 
 - [ ] Roles `admin`, `health_worker`; the 10 permissions from 02 assigned per the matrix. Statuses: the 5 rows. Standards: `upsert(whoDefaults(), ['sex','age_months'])`, which is also what "Restore all" calls. `ReferenceDataSeeder` = these three; `TestCase` seeds it once.
-- [ ] Barangays (5, San Roque unused); users from `00-setup` + Jose Aquino, Ramon Ocampo, Ben Salazar, Liza Navarro (pending), Teresa Lopez (inactive), all `password`, verified except Liza.
+- [ ] Barangays (5, Balaring unused); users from `00-setup` + Jose Aquino, Ramon Ocampo, Ben Salazar, Liza Navarro (pending), Teresa Lopez (inactive), all `password`, verified except Liza.
 - [ ] Demo records, anchored to `today()`, deterministic (`mt_srand(42)`, `fake()->seed(42)`): 60–80 children per active barangay, 2–8 measurements 1–3 months apart. Heights from a simple age curve; each BMI is picked inside a target band read from that age's standards row (target mix 4/9/75/8/4; some improve over time); weight = BMI × (h/100)². Named children: Ana Reyes, Miguel Santos, Jasmine Villanueva, Joshua Ramos (overdue), Sofia Lim (OW). Plus a few never measured, a few whose status got worse, archived Mark Dizon and Angela Cruz, archived guardian Lorna Dizon.
 - [ ] Tests: `290 standards rows`, `admin has manage users but not manage children`, `demo seed gives SW/W/N/OW/OB all present and Ana Reyes now N with an earlier W`. Run `php artisan migrate:fresh --seed`, then PASS. Commit **"Phase 1: database"**.
 
@@ -179,7 +179,7 @@ Routes per 04: `index, store, update, PATCH {id}/archive, PATCH {id}/restore` (+
 
 **Files:** `app/Http/Controllers/Admin/{BarangayController,StatusController,StandardController}.php` + Form Requests, pages `admin/{barangays,statuses,standards}/index.tsx`; Test: `tests/Feature/Admin/{BarangaysTest,StatusesTest,StandardsTest}.php`
 
-- [ ] Tests: `archive barangay in use shows blocked error; San Roque archives and restores`, **RF5** `duplicate name of an archived barangay → validation message mentioning Restore`, `status edit: interval 7–365, codes immutable`, `standards edit requires a reason and increasing order`, `classification changes immediately after an edit`, `reset row restores CSV values and nulls updated_by/change_note`, `reset-all restores all 290 rows`.
+- [ ] Tests: `archive barangay in use shows blocked error; Balaring archives and restores`, **RF5** `duplicate name of an archived barangay → validation message mentioning Restore`, `status edit: interval 7–365, codes immutable`, `standards edit requires a reason and increasing order`, `classification changes immediately after an edit`, `reset row restores CSV values and nulls updated_by/change_note`, `reset-all restores all 290 rows`.
 - [ ] Implement per mockups. `/impeccable audit` → fix P0/P1, Playwright MCP walkthrough. Commit **"Phase 4: administrator features"**.
 
 ## Phase 5 — Reports

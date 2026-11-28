@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
-/** City Nutrition Office overview across all active barangays. */
+/** Municipal Nutrition Office overview across all active barangays. */
 class DashboardController extends Controller
 {
     public function __invoke(): Response

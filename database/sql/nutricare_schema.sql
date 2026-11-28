@@ -24,7 +24,7 @@
 CREATE TABLE `barangays` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT COMMENT 'Primary key',
   `name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'Barangay name, unique across the city',
-  `municipality` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'City of San Pablo, Laguna' COMMENT 'City or municipality the barangay belongs to',
+  `municipality` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Boac, Marinduque' COMMENT 'City or municipality the barangay belongs to',
   `created_at` timestamp NULL DEFAULT NULL COMMENT 'When the row was created',
   `updated_at` timestamp NULL DEFAULT NULL COMMENT 'When the row was last changed',
   `deleted_at` timestamp NULL DEFAULT NULL COMMENT 'Archived when set; archived barangays are hidden but restorable',

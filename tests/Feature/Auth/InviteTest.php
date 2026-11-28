@@ -10,7 +10,7 @@ use Inertia\Testing\AssertableInertia as Assert;
 
 function pendingWorker(): User
 {
-    $barangay = Barangay::factory()->create(['name' => 'San Isidro']);
+    $barangay = Barangay::factory()->create(['name' => 'Murallon']);
 
     return User::factory()->healthWorker($barangay)->unverified()->create([
         'name' => 'Liza Navarro',
@@ -33,7 +33,7 @@ describe('invite email', function () {
             expect($mail)->toBeInstanceOf(InviteMail::class);
             $mail->assertHasSubject('You’re invited to NutriCare: verify your email');
             $mail->assertSeeInHtml('Paolo Reyes');
-            $mail->assertSeeInHtml('Brgy. San Isidro');
+            $mail->assertSeeInHtml('Brgy. Murallon');
             $mail->assertSeeInHtml('/account/setup/'.$worker->id);
             $mail->assertSeeInHtml('expires in 72 hours');
 
@@ -62,7 +62,7 @@ describe('account setup page', function () {
                 ->where('expired', false)
                 ->where('name', 'Liza Navarro')
                 ->where('email', 'liza@nutricare.test')
-                ->where('barangay', 'San Isidro'));
+                ->where('barangay', 'Murallon'));
     });
 
     it('sets the password and verifies the email in one request, then the user can log in', function () {

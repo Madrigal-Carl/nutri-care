@@ -8,7 +8,7 @@ Every page has an approved mockup in `design/`. Build pages as Inertia React pag
 
 **Administrator:** Dashboard · Health workers · Barangays · Status settings · WHO reference · Reports
 
-The sidebar header shows "NutriCare" and the user's barangay ("City Nutrition Office" for admins). The footer shows the user's name and role, with a log-out icon button that opens a **ConfirmDialog** ("Log out of NutriCare?").
+The sidebar header shows "NutriCare" and the user's barangay ("Municipal Nutrition Office" for admins). The footer shows the user's name and role, with a log-out icon button that opens a **ConfirmDialog** ("Log out of NutriCare?").
 
 ## List pages (all use the shared components)
 

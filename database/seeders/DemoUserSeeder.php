@@ -17,19 +17,7 @@ class DemoUserSeeder extends Seeder
         $password = Hash::make('password');
         $barangays = Barangay::pluck('id', 'name');
 
-        // [name, email, role, barangay, verified, active, last login days ago]
-        $users = [
-            ['Carmela Bautista', 'admin@nutricare.test', 'admin', null, true, true, 0],
-            ['Maria Dela Cruz', 'maria@nutricare.test', 'health_worker', 'San Isidro', true, true, 0],
-            ['Jose Aquino', 'jose@nutricare.test', 'health_worker', 'San Isidro', true, true, 2],
-            ['Grace Valdez', 'grace@nutricare.test', 'health_worker', 'Santa Cruz', true, true, 1],
-            ['Ramon Ocampo', 'ramon@nutricare.test', 'health_worker', 'Poblacion', true, true, 3],
-            ['Ben Salazar', 'ben@nutricare.test', 'health_worker', 'Bagong Silang', true, true, 5],
-            ['Liza Navarro', 'liza@nutricare.test', 'health_worker', 'San Isidro', false, true, null],
-            ['Teresa Lopez', 'teresa@nutricare.test', 'health_worker', 'Poblacion', true, false, 120],
-        ];
-
-        foreach ($users as [$name, $email, $role, $barangay, $verified, $active, $lastLogin]) {
+        foreach ($this->accounts() as [$name, $email, $role, $barangay, $verified, $active, $lastLogin]) {
             $user = User::updateOrCreate(['email' => $email], [
                 'name' => $name,
                 'password' => $password,
@@ -45,5 +33,24 @@ class DemoUserSeeder extends Seeder
 
             $user->syncRoles([$role]);
         }
+    }
+
+    /**
+     * [name, email, role, barangay, verified, active, last login days ago]
+     *
+     * @return list<array{0: string, 1: string, 2: string, 3: string|null, 4: bool, 5: bool, 6: int|null}>
+     */
+    private function accounts(): array
+    {
+        return [
+            ['Carmela Bautista', 'admin@nutricare.test', 'admin', null, true, true, 0],
+            ['Maria Dela Cruz', 'maria@nutricare.test', 'health_worker', 'Murallon', true, true, 0],
+            ['Jose Aquino', 'jose@nutricare.test', 'health_worker', 'Murallon', true, true, 2],
+            ['Grace Valdez', 'grace@nutricare.test', 'health_worker', 'Bantad', true, true, 1],
+            ['Ramon Ocampo', 'ramon@nutricare.test', 'health_worker', 'Mercado', true, true, 3],
+            ['Ben Salazar', 'ben@nutricare.test', 'health_worker', 'Santol', true, true, 5],
+            ['Liza Navarro', 'liza@nutricare.test', 'health_worker', 'Murallon', false, true, null],
+            ['Teresa Lopez', 'teresa@nutricare.test', 'health_worker', 'Mercado', true, false, 120],
+        ];
     }
 }

@@ -99,7 +99,7 @@ All tables have `created_at` and `updated_at` unless noted. Name constraints exp
 |---|---|---|
 | id | BIGINT UNSIGNED | PK, auto-increment |
 | name | VARCHAR(100) | NOT NULL, `uq_barangays_name` |
-| municipality | VARCHAR(100) | NOT NULL, DEFAULT 'City of San Pablo, Laguna' |
+| municipality | VARCHAR(100) | NOT NULL, DEFAULT 'Boac, Marinduque' |
 | deleted_at | TIMESTAMP | NULL (archived when set) |
 
 ### users (starter kit table, add two columns)
@@ -327,8 +327,8 @@ Claude: generate the step-by-step tables (UNF → 1NF → 2NF → 3NF) with samp
    - Keep the raw files in `database/data/who/` (CSV) with a `SOURCES.md` listing URLs and download dates. The seeder reads those files.
    - If downloading fails, **stop and ask the user** to download the four files into that folder. Result: 290 rows (2 sexes × 145 months).
 2. **Statuses:** the 5 rows above.
-3. **Barangays:** San Isidro, Santa Cruz, Poblacion, Bagong Silang, San Roque (San Roque is unused, so archiving it succeeds in the demo).
-4. **Users:** the demo accounts in `00-setup-and-skills.md`, plus health workers Jose Aquino (San Isidro), Ramon Ocampo (Poblacion) and Ben Salazar (Bagong Silang). Teresa Lopez is inactive.
+3. **Barangays:** Murallon, Bantad, Mercado, Santol, Balaring (Balaring is unused, so archiving it succeeds in the demo).
+4. **Users:** the demo accounts in `00-setup-and-skills.md`, plus health workers Jose Aquino (Murallon), Ramon Ocampo (Mercado) and Ben Salazar (Santol). Teresa Lopez is inactive.
 5. **Demo records** (anchor all dates to `today()`, so the app always looks current):
    - About 60–80 children per active barangay, 2–8 measurements each, roughly every 1–3 months.
    - Generate realistic heights for age. Choose each measurement's BMI from inside a target status band by reading that age's cut-off row. Roughly 4% SW, 9% W, 75% N, 8% OW, 4% OB, with some children improving over time.
@@ -337,5 +337,5 @@ Claude: generate the step-by-step tables (UNF → 1NF → 2NF → 3NF) with samp
      - **Miguel Santos**: boy; currently wasted, in the queue
      - Plus Jasmine Villanueva, Joshua Ramos (overdue) and Sofia Lim (overweight)
    - A few children never measured, and a few whose latest status is worse than their previous one.
-   - **Liza Navarro** (San Isidro): a health worker invited but not yet verified (`email_verified_at` NULL), to demo the Pending state.
+   - **Liza Navarro** (Murallon): a health worker invited but not yet verified (`email_verified_at` NULL), to demo the Pending state.
    - Archived examples: 2 children (Mark Dizon, moved away; Angela Cruz, duplicate record), 1 guardian (Lorna Dizon), and 1 deactivated health worker (Teresa Lopez).

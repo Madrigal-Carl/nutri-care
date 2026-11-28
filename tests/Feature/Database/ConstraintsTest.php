@@ -77,9 +77,9 @@ describe('UNIQUE constraints', function () {
     });
 
     it('rejects a duplicate barangay name', function () {
-        insertBarangay('Poblacion');
+        insertBarangay('Mercado');
 
-        expect(fn () => insertBarangay('Poblacion'))->toThrow(QueryException::class, 'uq_barangays_name');
+        expect(fn () => insertBarangay('Mercado'))->toThrow(QueryException::class, 'uq_barangays_name');
     });
 
     it('rejects a duplicate user email', function () {

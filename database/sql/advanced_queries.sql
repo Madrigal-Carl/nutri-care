@@ -31,12 +31,12 @@ SELECT b.name                                                AS barangay,
  GROUP BY b.id, b.name
  ORDER BY pct_needs_assistance DESC;
 -- Sample output:
--- | barangay      | children | severely_wasted | wasted | normal | overweight | obese | pct_needs_assistance |
--- |---------------|----------|-----------------|--------|--------|------------|-------|----------------------|
--- | Bagong Silang | 65       | 2               | 10     | 45     | 2          | 2     | 18.5                 |
--- | Santa Cruz    | 73       | 3               | 8      | 49     | 6          | 3     | 15.1                 |
--- | San Isidro    | 67       | 2               | 8      | 50     | 2          | 2     | 14.9                 |
--- | Poblacion     | 79       | 2               | 7      | 60     | 6          | 2     | 11.4                 |
+-- | barangay | children | severely_wasted | wasted | normal | overweight | obese | pct_needs_assistance |
+-- |----------|----------|-----------------|--------|--------|------------|-------|----------------------|
+-- | Santol   | 65       | 2               | 10     | 45     | 2          | 2     | 18.5                 |
+-- | Bantad   | 73       | 3               | 8      | 49     | 6          | 3     | 15.1                 |
+-- | Murallon | 67       | 2               | 8      | 50     | 2          | 2     | 14.9                 |
+-- | Mercado  | 79       | 2               | 7      | 60     | 6          | 2     | 11.4                 |
 
 
 -- -------------------------------------------------------------------------------------
@@ -94,12 +94,12 @@ SELECT b.name                                               AS barangay,
 HAVING pct > 10
  ORDER BY pct DESC;
 -- Sample output:
--- | barangay      | children | need_assistance | pct  |
--- |---------------|----------|-----------------|------|
--- | Bagong Silang | 65       | 12              | 18.5 |
--- | Santa Cruz    | 73       | 11              | 15.1 |
--- | San Isidro    | 67       | 10              | 14.9 |
--- | Poblacion     | 79       | 9               | 11.4 |
+-- | barangay | children | need_assistance | pct  |
+-- |----------|----------|-----------------|------|
+-- | Santol   | 65       | 12              | 18.5 |
+-- | Bantad   | 73       | 11              | 15.1 |
+-- | Murallon | 67       | 10              | 14.9 |
+-- | Mercado  | 79       | 9               | 11.4 |
 
 
 -- -------------------------------------------------------------------------------------
@@ -117,18 +117,18 @@ SELECT c.child_code, CONCAT(c.first_name, ' ', c.last_name) AS child,
                     WHERE m.child_id = c.id AND m.deleted_at IS NULL)
  ORDER BY c.created_at DESC;
 -- Sample output:
--- | child_code   | child            | registered_on | registered_by   |
--- |--------------|------------------|---------------|-----------------|
--- | NC-2026-0196 | Miguel Domingo   | 2026-11-27    | Ben Salazar     |
--- | NC-2026-0191 | Elijah Cruz      | 2026-11-21    | Ben Salazar     |
--- | NC-2026-0086 | Josiah Navarro   | 2026-11-20    | Grace Valdez    |
--- | NC-2026-0030 | Andrea Tolentino | 2026-11-20    | Jose Aquino     |
--- | NC-2026-0040 | Nicole Mendoza   | 2026-11-20    | Jose Aquino     |
--- | NC-2026-0142 | Janelle Aguilar  | 2026-11-16    | Ramon Ocampo    |
--- | NC-2026-0033 | Ysabel Ocampo    | 2026-11-16    | Maria Dela Cruz |
--- | NC-2026-0169 | Josiah Torres    | 2026-11-15    | Ben Salazar     |
--- | NC-2026-0069 | Althea Cruz      | 2026-11-15    | Grace Valdez    |
--- | NC-2026-0129 | Jomar Gonzales   | 2026-11-12    | Ramon Ocampo    |
+-- | child_code   | child             | registered_on | registered_by   |
+-- |--------------|-------------------|---------------|-----------------|
+-- | NC-2026-0196 | Miguel Villanueva | 2026-11-27    | Ben Salazar     |
+-- | NC-2026-0191 | Elijah Cruz       | 2026-11-21    | Ben Salazar     |
+-- | NC-2026-0086 | Josiah Nepomuceno | 2026-11-20    | Grace Valdez    |
+-- | NC-2026-0040 | Nicole Mendoza    | 2026-11-20    | Jose Aquino     |
+-- | NC-2026-0030 | Andrea Aguilar    | 2026-11-20    | Jose Aquino     |
+-- | NC-2026-0142 | Janelle Torres    | 2026-11-16    | Ramon Ocampo    |
+-- | NC-2026-0033 | Ysabel Morales    | 2026-11-16    | Maria Dela Cruz |
+-- | NC-2026-0169 | Josiah Livelo     | 2026-11-15    | Ben Salazar     |
+-- | NC-2026-0069 | Althea Cruz       | 2026-11-15    | Grace Valdez    |
+-- | NC-2026-0129 | Jomar Monteagudo  | 2026-11-12    | Ramon Ocampo    |
 -- (13 rows; first 10 shown)
 
 
@@ -158,13 +158,13 @@ SELECT CONCAT(c.first_name, ' ', c.last_name) AS child,
 -- | Carlo Mendoza       | N        | W      | 2026-11-27  |
 -- | Janelle Del Rosario | N        | W      | 2026-11-25  |
 -- | Miguel Santos       | N        | W      | 2026-11-25  |
--- | Sofia Aguilar       | N        | W      | 2026-11-22  |
+-- | Sofia Torres        | N        | W      | 2026-11-22  |
 -- | Jasmine Santos      | N        | W      | 2026-11-21  |
 -- | Jasmine Villanueva  | W        | SW     | 2026-11-21  |
--- | Elijah Bautista     | N        | SW     | 2026-11-14  |
+-- | Elijah Lardizabal   | N        | SW     | 2026-11-14  |
 -- | Lucas Mendoza       | N        | SW     | 2026-11-13  |
--- | Vince Aguilar       | N        | W      | 2026-11-10  |
 -- | Carlo Mercado       | N        | W      | 2026-11-10  |
+-- | Vince Torres        | N        | W      | 2026-11-10  |
 -- (18 rows; first 10 shown)
 
 
@@ -268,15 +268,15 @@ SELECT u.name, b.name AS barangay, u.is_active, COUNT(m.id) AS measurements_this
  GROUP BY u.id, u.name, b.name, u.is_active
  ORDER BY measurements_this_month DESC, u.name;
 -- Sample output:
--- | name            | barangay      | is_active | measurements_this_month |
--- |-----------------|---------------|-----------|-------------------------|
--- | Ramon Ocampo    | Poblacion     | 1         | 32                      |
--- | Grace Valdez    | Santa Cruz    | 1         | 31                      |
--- | Ben Salazar     | Bagong Silang | 1         | 21                      |
--- | Maria Dela Cruz | San Isidro    | 1         | 12                      |
--- | Jose Aquino     | San Isidro    | 1         | 9                       |
--- | Liza Navarro    | San Isidro    | 1         | 0                       |
--- | Teresa Lopez    | Poblacion     | 0         | 0                       |
+-- | name            | barangay | is_active | measurements_this_month |
+-- |-----------------|----------|-----------|-------------------------|
+-- | Ramon Ocampo    | Mercado  | 1         | 32                      |
+-- | Grace Valdez    | Bantad   | 1         | 31                      |
+-- | Ben Salazar     | Santol   | 1         | 21                      |
+-- | Maria Dela Cruz | Murallon | 1         | 12                      |
+-- | Jose Aquino     | Murallon | 1         | 9                       |
+-- | Liza Navarro    | Murallon | 1         | 0                       |
+-- | Teresa Lopez    | Mercado  | 0         | 0                       |
 
 
 -- -------------------------------------------------------------------------------------
@@ -293,18 +293,18 @@ SELECT s.child_code, CONCAT(s.first_name, ' ', s.last_name) AS child, b.name AS 
  WHERE s.is_overdue = 1
  ORDER BY s.next_checkup_on, s.last_name;
 -- Sample output:
--- | child_code   | child           | barangay      | status_code | measured_on | next_checkup_on | days_late |
--- |--------------|-----------------|---------------|-------------|-------------|-----------------|-----------|
--- | NC-2026-0003 | Joshua Ramos    | San Isidro    | N           | 2026-08-06  | 2026-11-04      | 24        |
--- | NC-2026-0008 | Liza Fernandez  | San Isidro    | N           | 2026-08-11  | 2026-11-09      | 19        |
--- | NC-2026-0009 | Paolo Garcia    | San Isidro    | N           | 2026-08-21  | 2026-11-19      | 9         |
--- | NC-2026-0194 | Hannah Aquino   | Bagong Silang | N           | 2026-08-27  | 2026-11-25      | 3         |
--- | NC-2025-0078 | Ana Gonzales    | Bagong Silang | N           | 2026-08-27  | 2026-11-25      | 3         |
--- | NC-2025-0085 | Althea Mercado  | Bagong Silang | N           | 2026-08-27  | 2026-11-25      | 3         |
--- | NC-2026-0081 | Gabriel Navarro | Santa Cruz    | W           | 2026-10-26  | 2026-11-25      | 3         |
--- | NC-2026-0132 | Jacob Dela Cruz | Poblacion     | OB          | 2026-09-27  | 2026-11-26      | 2         |
--- | NC-2025-0072 | Renz Ramos      | Bagong Silang | N           | 2026-08-28  | 2026-11-26      | 2         |
--- | NC-2025-0051 | Faith Navarro   | Poblacion     | N           | 2026-08-29  | 2026-11-27      | 1         |
+-- | child_code   | child              | barangay | status_code | measured_on | next_checkup_on | days_late |
+-- |--------------|--------------------|----------|-------------|-------------|-----------------|-----------|
+-- | NC-2026-0003 | Joshua Ramos       | Murallon | N           | 2026-08-06  | 2026-11-04      | 24        |
+-- | NC-2026-0008 | Liza Fernandez     | Murallon | N           | 2026-08-11  | 2026-11-09      | 19        |
+-- | NC-2026-0009 | Paolo Garcia       | Murallon | N           | 2026-08-21  | 2026-11-19      | 9         |
+-- | NC-2026-0194 | Hannah Larracas    | Santol   | N           | 2026-08-27  | 2026-11-25      | 3         |
+-- | NC-2025-0085 | Althea Mercado     | Santol   | N           | 2026-08-27  | 2026-11-25      | 3         |
+-- | NC-2025-0078 | Ana Monteagudo     | Santol   | N           | 2026-08-27  | 2026-11-25      | 3         |
+-- | NC-2026-0081 | Gabriel Nepomuceno | Bantad   | W           | 2026-10-26  | 2026-11-25      | 3         |
+-- | NC-2026-0132 | Jacob Dela Cruz    | Mercado  | OB          | 2026-09-27  | 2026-11-26      | 2         |
+-- | NC-2025-0072 | Renz Ramos         | Santol   | N           | 2026-08-28  | 2026-11-26      | 2         |
+-- | NC-2025-0051 | Faith Nepomuceno   | Mercado  | N           | 2026-08-29  | 2026-11-27      | 1         |
 -- (13 rows; first 10 shown)
 
 

@@ -9,7 +9,7 @@ use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
     $this->admin = User::factory()->admin()->create();
-    $this->barangay = Barangay::factory()->create(['name' => 'San Isidro']);
+    $this->barangay = Barangay::factory()->create(['name' => 'Murallon']);
 });
 
 it('creates a health worker, sends exactly one invite, and the account cannot log in yet', function () {

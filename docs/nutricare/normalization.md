@@ -1,6 +1,6 @@
 # NutriCare normalization (UNF → 1NF → 2NF → 3NF)
 
-Documentation section 4. The sample rows are real rows from the seeded demo data: guardian Rosa Reyes of Barangay San Isidro and her two children, Ana and Elijah. Ana moved from Wasted to Normal during the period, which is what the last step depends on.
+Documentation section 4. The sample rows are real rows from the seeded demo data: guardian Rosa Reyes of Barangay Murallon and her two children, Ana and Elijah. Ana moved from Wasted to Normal during the period, which is what the last step depends on.
 
 ## UNF: the health centre's masterlist
 
@@ -8,8 +8,8 @@ Barangay health workers keep an "Operation Timbang masterlist" spreadsheet: one 
 
 | Child | Sex | Birth date | Guardian | Contact | Address | Barangay | Municipality | Weigh date 1 | Wt 1 | Ht 1 | Status 1 | Weigh date 2 | Wt 2 | Ht 2 | Status 2 | Weigh date 3 | Wt 3 | Ht 3 | Status 3 | Weighed by | Remarks |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Ana Reyes | F | 2019-01-20 | Rosa Reyes | 09175550142 | Blk 4 Lot 12, Purok 2 | San Isidro | City of San Pablo, Laguna | 2025-04-21 | 16.3 | 114.2 | Wasted | 2025-07-21 | 17.2 | 115.5 | Normal | 2026-10-21 | 21.4 | 122.0 | Normal | Maria Dela Cruz, Maria Dela Cruz, Jose Aquino | recovered |
-| Elijah Francisco Reyes | M | 2022-08-21 | Rosa Reyes | 09175550142 | Blk 4 Lot 12, Purok 2 | San Isidro | City of San Pablo, Laguna | 2025-11-06 | 16.05 | 98.8 | Normal | 2026-10-17 | 17.53 | 105.2 | Normal | | | | | Jose Aquino | |
+| Ana Reyes | F | 2019-01-20 | Rosa Reyes | 09175550142 | House 12, near the barangay hall, Purok 2 | Murallon | Boac, Marinduque | 2025-04-21 | 16.3 | 114.2 | Wasted | 2025-07-21 | 17.2 | 115.5 | Normal | 2026-10-21 | 21.4 | 122.0 | Normal | Maria Dela Cruz, Maria Dela Cruz, Jose Aquino | recovered |
+| Elijah Fernandez Reyes | M | 2022-08-21 | Rosa Reyes | 09175550142 | House 12, near the barangay hall, Purok 2 | Murallon | Boac, Marinduque | 2025-11-06 | 16.05 | 98.8 | Normal | 2026-10-17 | 17.53 | 105.2 | Normal | | | | | Jose Aquino | |
 
 Problems:
 
@@ -24,11 +24,11 @@ One row per child per weigh-in. Names are split into first, middle and last. Eac
 
 | child_code | measured_on | first | middle | last | sex | birth_date | g_first | g_last | contact | address | barangay | municipality | weight_kg | height_cm | bmi | age_months | status_code | status_label | recorded_by |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| NC-2025-0001 | 2025-04-21 | Ana | | Reyes | female | 2019-01-20 | Rosa | Reyes | 09175550142 | Blk 4 Lot 12, Purok 2 | San Isidro | City of San Pablo, Laguna | 16.30 | 114.2 | 12.50 | 75 | W | Wasted | Maria Dela Cruz |
-| NC-2025-0001 | 2025-07-21 | Ana | | Reyes | female | 2019-01-20 | Rosa | Reyes | 09175550142 | Blk 4 Lot 12, Purok 2 | San Isidro | City of San Pablo, Laguna | 17.20 | 115.5 | 12.89 | 78 | N | Normal | Maria Dela Cruz |
-| NC-2025-0001 | 2026-10-21 | Ana | | Reyes | female | 2019-01-20 | Rosa | Reyes | 09175550142 | Blk 4 Lot 12, Purok 2 | San Isidro | City of San Pablo, Laguna | 21.40 | 122.0 | 14.38 | 93 | N | Normal | Jose Aquino |
-| NC-2025-0002 | 2025-11-06 | Elijah | Francisco | Reyes | male | 2022-08-21 | Rosa | Reyes | 09175550142 | Blk 4 Lot 12, Purok 2 | San Isidro | City of San Pablo, Laguna | 16.05 | 98.8 | 16.44 | 38 | N | Normal | Jose Aquino |
-| NC-2025-0002 | 2026-10-17 | Elijah | Francisco | Reyes | male | 2022-08-21 | Rosa | Reyes | 09175550142 | Blk 4 Lot 12, Purok 2 | San Isidro | City of San Pablo, Laguna | 17.53 | 105.2 | 15.84 | 49 | N | Normal | Jose Aquino |
+| NC-2025-0001 | 2025-04-21 | Ana | | Reyes | female | 2019-01-20 | Rosa | Reyes | 09175550142 | House 12, near the barangay hall, Purok 2 | Murallon | Boac, Marinduque | 16.30 | 114.2 | 12.50 | 75 | W | Wasted | Maria Dela Cruz |
+| NC-2025-0001 | 2025-07-21 | Ana | | Reyes | female | 2019-01-20 | Rosa | Reyes | 09175550142 | House 12, near the barangay hall, Purok 2 | Murallon | Boac, Marinduque | 17.20 | 115.5 | 12.89 | 78 | N | Normal | Maria Dela Cruz |
+| NC-2025-0001 | 2026-10-21 | Ana | | Reyes | female | 2019-01-20 | Rosa | Reyes | 09175550142 | House 12, near the barangay hall, Purok 2 | Murallon | Boac, Marinduque | 21.40 | 122.0 | 14.38 | 93 | N | Normal | Jose Aquino |
+| NC-2025-0002 | 2025-11-06 | Elijah | Fernandez | Reyes | male | 2022-08-21 | Rosa | Reyes | 09175550142 | House 12, near the barangay hall, Purok 2 | Murallon | Boac, Marinduque | 16.05 | 98.8 | 16.44 | 38 | N | Normal | Jose Aquino |
+| NC-2025-0002 | 2026-10-17 | Elijah | Fernandez | Reyes | male | 2022-08-21 | Rosa | Reyes | 09175550142 | House 12, near the barangay hall, Purok 2 | Murallon | Boac, Marinduque | 17.53 | 105.2 | 15.84 | 49 | N | Normal | Jose Aquino |
 
 The table is in 1NF, but the child and guardian columns repeat on every weigh-in.
 
@@ -40,8 +40,8 @@ With the key (child_code, measured_on), every child and guardian column depends 
 
 | child_code | first | middle | last | sex | birth_date | g_first | g_last | contact | address | barangay | municipality |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| NC-2025-0001 | Ana | | Reyes | female | 2019-01-20 | Rosa | Reyes | 09175550142 | Blk 4 Lot 12, Purok 2 | San Isidro | City of San Pablo, Laguna |
-| NC-2025-0002 | Elijah | Francisco | Reyes | male | 2022-08-21 | Rosa | Reyes | 09175550142 | Blk 4 Lot 12, Purok 2 | San Isidro | City of San Pablo, Laguna |
+| NC-2025-0001 | Ana | | Reyes | female | 2019-01-20 | Rosa | Reyes | 09175550142 | House 12, near the barangay hall, Purok 2 | Murallon | Boac, Marinduque |
+| NC-2025-0002 | Elijah | Fernandez | Reyes | male | 2022-08-21 | Rosa | Reyes | 09175550142 | House 12, near the barangay hall, Purok 2 | Murallon | Boac, Marinduque |
 
 **MEASUREMENT** (key: child_code, measured_on)
 
@@ -77,7 +77,7 @@ Surrogate `id` keys replace the composite natural keys, so a corrected child cod
 
 | id | name | municipality |
 |---|---|---|
-| 1 | San Isidro | City of San Pablo, Laguna |
+| 1 | Murallon | Boac, Marinduque |
 
 **users** (health workers shown)
 
@@ -90,14 +90,14 @@ Surrogate `id` keys replace the composite natural keys, so a corrected child cod
 
 | id | first_name | last_name | contact_number | address | barangay_id |
 |---|---|---|---|---|---|
-| 1 | Rosa | Reyes | 09175550142 | Blk 4 Lot 12, Purok 2 | 1 |
+| 1 | Rosa | Reyes | 09175550142 | House 12, near the barangay hall, Purok 2 | 1 |
 
 **children**
 
 | id | child_code | guardian_id | first_name | middle_name | last_name | sex | birth_date | registered_by |
 |---|---|---|---|---|---|---|---|---|
 | 1 | NC-2025-0001 | 1 | Ana | NULL | Reyes | female | 2019-01-20 | 2 |
-| 2 | NC-2025-0002 | 1 | Elijah | Francisco | Reyes | male | 2022-08-21 | 2 |
+| 2 | NC-2025-0002 | 1 | Elijah | Fernandez | Reyes | male | 2022-08-21 | 2 |
 
 **measurements** (`bmi` is generated; no status, age or label column)
 
@@ -135,6 +135,6 @@ Surrogate `id` keys replace the composite natural keys, so a corrected child cod
 
 ### Design notes
 
-- **Purok** stays inside the free-text address ("Blk 4 Lot 12, Purok 2"). It is shown in lists by extracting it with `REGEXP_SUBSTR(address, 'Purok [0-9]+')`, not stored twice.
+- **Purok** stays inside the free-text address ("House 12, near the barangay hall, Purok 2"). It is shown in lists by extracting it with `REGEXP_SUBSTR(address, 'Purok [0-9]+')`, not stored twice.
 - **Remarks** from the masterlist become `measurements.notes`, an optional, non-key attribute of the weigh-in.
 - **Archiving** uses a nullable `deleted_at` on barangays, guardians, children and measurements. That is state on the row, not a new dependency, so 3NF is unchanged.

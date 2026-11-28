@@ -35,7 +35,7 @@ test('admin invites a health worker → pending → sets a password → logs in 
     await dialog.getByLabel('Full name').fill(name);
     await dialog.getByLabel('Email').fill(email);
     await dialog.getByRole('combobox', { name: 'Barangay' }).click();
-    await page.getByRole('option', { name: 'San Isidro' }).click();
+    await page.getByRole('option', { name: 'Murallon' }).click();
     await dialog.getByRole('button', { name: 'Send invite' }).click();
     await expect(dialog).toBeHidden();
     await expect(

@@ -53,7 +53,7 @@ expect()->extend('toBeOne', function () {
  * These tests write straight to the tables, bypassing the app, to prove the
  * rules hold in MySQL itself (CHECK, UNIQUE, FK, generated column).
  */
-function insertBarangay(string $name = 'San Isidro'): int
+function insertBarangay(string $name = 'Murallon'): int
 {
     return DB::table('barangays')->insertGetId(['name' => $name]);
 }

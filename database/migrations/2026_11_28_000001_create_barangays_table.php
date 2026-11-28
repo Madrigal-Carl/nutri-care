@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('barangays', function (Blueprint $table) {
             $table->id()->comment('Primary key');
             $table->string('name', 100)->comment('Barangay name, unique across the city');
-            $table->string('municipality', 100)->default('City of San Pablo, Laguna')->comment('City or municipality the barangay belongs to');
+            $table->string('municipality', 100)->default('Boac, Marinduque')->comment('City or municipality the barangay belongs to');
             $table->timestamp('created_at')->nullable()->comment('When the row was created');
             $table->timestamp('updated_at')->nullable()->comment('When the row was last changed');
             $table->softDeletes()->comment('Archived when set; archived barangays are hidden but restorable');

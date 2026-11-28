@@ -17,7 +17,7 @@ class BarangayFactory extends Factory
     {
         return [
             'name' => 'Barangay '.fake()->unique()->lastName(),
-            'municipality' => 'City of San Pablo, Laguna',
+            'municipality' => 'Boac, Marinduque',
         ];
     }
 }
