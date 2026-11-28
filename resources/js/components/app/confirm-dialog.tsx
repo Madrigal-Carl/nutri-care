@@ -14,23 +14,26 @@ type Props = {
     onOpenChange: (open: boolean) => void;
     title: string;
     description: string;
-    confirmLabel: string;
-    onConfirm: () => void;
-    /** Red confirm button for archive and deactivate. */
-    destructive?: boolean;
+    confirmLabel?: string;
+    onConfirm?: () => void;
+    /** danger (red) for archive and deactivate; primary (teal) for restore, reactivate, log out. */
+    tone?: 'danger' | 'primary';
+    /** A rule prevents the action: show only OK. */
+    blocked?: boolean;
 };
 
 /**
- * The one confirmation used before every archive, restore, deactivate and log-out.
+ * The one confirmation used before every archive, restore, deactivate, reactivate and log-out.
  */
 export function ConfirmDialog({
     open,
     onOpenChange,
     title,
     description,
-    confirmLabel,
+    confirmLabel = 'Confirm',
     onConfirm,
-    destructive = false,
+    tone = 'primary',
+    blocked = false,
 }: Props) {
     return (
         <AlertDialog open={open} onOpenChange={onOpenChange}>
@@ -42,14 +45,24 @@ export function ConfirmDialog({
                     </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                    <AlertDialogCancel>Cancel</AlertDialogCancel>
-                    <AlertDialogAction
-                        variant={destructive ? 'destructive' : 'default'}
-                        onClick={onConfirm}
-                        data-test="confirm-dialog-confirm"
-                    >
-                        {confirmLabel}
-                    </AlertDialogAction>
+                    {blocked ? (
+                        <AlertDialogAction>OK</AlertDialogAction>
+                    ) : (
+                        <>
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction
+                                variant={
+                                    tone === 'danger'
+                                        ? 'destructive'
+                                        : 'default'
+                                }
+                                onClick={onConfirm}
+                                data-test="confirm-dialog-confirm"
+                            >
+                                {confirmLabel}
+                            </AlertDialogAction>
+                        </>
+                    )}
                 </AlertDialogFooter>
             </AlertDialogContent>
         </AlertDialog>

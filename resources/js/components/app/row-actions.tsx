@@ -1,0 +1,81 @@
+import { Ellipsis } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+
+type Props = {
+    /** Used in the button's accessible name: "Actions for {name}". */
+    name: string;
+    archived?: boolean;
+    onView: () => void;
+    onEdit?: () => void;
+    /** Omit for rows that can't be archived (Status settings). */
+    onArchive?: () => void;
+    onRestore?: () => void;
+    archiveLabel?: string;
+    restoreLabel?: string;
+};
+
+/**
+ * Active rows: View · Edit · Archive (red). Archived rows: View · Restore.
+ * Health workers pass Deactivate / Reactivate as labels.
+ */
+export function RowActions({
+    name,
+    archived = false,
+    onView,
+    onEdit,
+    onArchive,
+    onRestore,
+    archiveLabel = 'Archive',
+    restoreLabel = 'Restore',
+}: Props) {
+    return (
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    className="size-9"
+                    aria-label={`Actions for ${name}`}
+                >
+                    <Ellipsis />
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="min-w-36">
+                <DropdownMenuItem onSelect={onView}>View</DropdownMenuItem>
+                {archived ? (
+                    onRestore && (
+                        <DropdownMenuItem onSelect={onRestore}>
+                            {restoreLabel}
+                        </DropdownMenuItem>
+                    )
+                ) : (
+                    <>
+                        {onEdit && (
+                            <DropdownMenuItem onSelect={onEdit}>
+                                Edit
+                            </DropdownMenuItem>
+                        )}
+                        {onArchive && (
+                            <>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem
+                                    variant="destructive"
+                                    onSelect={onArchive}
+                                >
+                                    {archiveLabel}
+                                </DropdownMenuItem>
+                            </>
+                        )}
+                    </>
+                )}
+            </DropdownMenuContent>
+        </DropdownMenu>
+    );
+}
