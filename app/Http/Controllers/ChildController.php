@@ -1,0 +1,203 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\StoreChildRequest;
+use App\Http\Requests\UpdateChildRequest;
+use App\Models\Child;
+use App\Models\Guardian;
+use App\Models\NutritionalStatus;
+use App\Models\User;
+use App\Support\SearchTerm;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/**
+ * Children of the health worker's barangay. Active rows come from vw_child_latest_status
+ * (status classified in MySQL); archived rows come from `children`, because the status
+ * views exclude archived records by design.
+ */
+class ChildController extends Controller
+{
+    /** Purok is the "Purok N" part of the guardian's free-text address. */
+    private const PUROK = "REGEXP_SUBSTR(g.address, 'Purok [0-9]+')";
+
+    public function index(Request $request): Response
+    {
+        Gate::authorize('viewAny', Child::class);
+        $user = $request->user();
+        $archived = $request->query('records') === 'archived';
+
+        $query = ($archived ? $this->archivedRows($user) : $this->activeRows($user))
+            ->when($request->query('sex'), fn (Builder $q, string $sex) => $q->where('c.sex', $sex))
+            ->when($request->query('purok'), fn (Builder $q, string $puroks) => $q->whereIn(DB::raw(self::PUROK), explode(',', $puroks)))
+            ->when(! $archived && $request->query('status'), fn (Builder $q) => $q->whereIn('c.status_code', explode(',', $request->query('status'))))
+            ->when($request->query('q'), function (Builder $q, string $term) {
+                $like = SearchTerm::contains($term);
+                $q->where(fn (Builder $w) => $w
+                    ->whereRaw("CONCAT_WS(' ', c.first_name, c.middle_name, c.last_name) LIKE ?", [$like])
+                    ->orWhere('c.child_code', 'like', $like)
+                    ->orWhereRaw("CONCAT_WS(' ', g.first_name, g.last_name) LIKE ?", [$like]));
+            })
+            ->orderBy('c.last_name')
+            ->orderBy('c.first_name');
+
+        return Inertia::render('children/index', [
+            'children' => $query->paginate(10)->withQueryString()->through(fn (object $row) => [
+                ...(array) $row,
+                'is_overdue' => (bool) $row->is_overdue,
+                'bmi' => $row->bmi === null ? null : (float) $row->bmi,
+            ]),
+            'facets' => $this->facets($user),
+            'guardians' => $this->guardianOptions($user),
+            'barangay' => $user->barangay->name,
+        ]);
+    }
+
+    public function store(StoreChildRequest $request): RedirectResponse
+    {
+        // A new guardian and the child are saved together or not at all.
+        $child = DB::transaction(function () use ($request) {
+            $guardianId = $request->validated('guardian_mode') === 'new'
+                ? Guardian::create([...$request->validated('guardian'), 'barangay_id' => $request->user()->barangay_id])->id
+                : $request->validated('guardian_id');
+
+            return Child::create([
+                ...$request->safe()->only(['first_name', 'middle_name', 'last_name', 'sex', 'birth_date']),
+                'guardian_id' => $guardianId,
+                'child_code' => Child::nextCode(),
+                'registered_by' => $request->user()->id,
+            ]);
+        });
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => "{$child->first_name} {$child->last_name} registered."]);
+
+        return $request->boolean('and_measure')
+            ? redirect('/measurements/create?child='.$child->id)
+            : to_route('children.index');
+    }
+
+    public function show(Child $child): Response
+    {
+        Gate::authorize('view', $child);
+
+        return Inertia::render('children/show', ['child' => $child->only(['id', 'child_code', 'first_name', 'middle_name', 'last_name'])]);
+    }
+
+    public function update(UpdateChildRequest $request, Child $child): RedirectResponse
+    {
+        $child->update($request->validated());
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Child details updated.']);
+
+        return back();
+    }
+
+    public function archive(Child $child): RedirectResponse
+    {
+        Gate::authorize('delete', $child);
+        $child->delete();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => "{$child->first_name} {$child->last_name} archived."]);
+
+        return back();
+    }
+
+    public function restore(Child $child): RedirectResponse
+    {
+        Gate::authorize('restore', $child);
+
+        if ($child->guardian()->withTrashed()->value('deleted_at') !== null) {
+            return back()->withErrors(['restore' => 'Restore the guardian first, then the child.']);
+        }
+
+        $child->restore();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => "{$child->first_name} {$child->last_name} restored."]);
+
+        return back();
+    }
+
+    /**
+     * Columns shared by active and archived rows, so the page renders one shape.
+     *
+     * @return list<mixed>
+     */
+    private function rowColumns(): array
+    {
+        return [
+            'c.child_code', 'c.first_name', 'c.middle_name', 'c.last_name', 'c.sex', 'c.birth_date',
+            DB::raw('TIMESTAMPDIFF(MONTH, c.birth_date, CURDATE()) AS age_months_now'),
+            'g.id as guardian_id',
+            DB::raw("CONCAT(g.first_name, ' ', g.last_name) AS guardian_name"),
+            DB::raw(self::PUROK.' AS purok'),
+        ];
+    }
+
+    private function activeRows(User $user): Builder
+    {
+        return DB::table('vw_child_latest_status', 'c')
+            ->join('guardians as g', 'g.id', '=', 'c.guardian_id')
+            ->where('c.barangay_id', $user->barangay_id)
+            ->select(['c.child_id as id', ...$this->rowColumns(), 'c.bmi', 'c.status_code', 'c.status_label',
+                'c.next_checkup_on', 'c.is_overdue', DB::raw('NULL AS archived_at')]);
+    }
+
+    private function archivedRows(User $user): Builder
+    {
+        return DB::table('children', 'c')
+            ->join('guardians as g', 'g.id', '=', 'c.guardian_id')
+            ->whereNotNull('c.deleted_at')
+            ->where('g.barangay_id', $user->barangay_id)
+            ->select(['c.id', ...$this->rowColumns(), DB::raw('NULL AS bmi'), DB::raw('NULL AS status_code'),
+                DB::raw('NULL AS status_label'), DB::raw('NULL AS next_checkup_on'), DB::raw('0 AS is_overdue'),
+                'c.deleted_at as archived_at']);
+    }
+
+    /**
+     * Option counts for the filter dropdowns (active children unless noted).
+     *
+     * @return array{statuses: list<array{value: string, label: string, count: int}>, puroks: list<array{value: string, count: int}>, sexes: array<string, int>, records: array{active: int, archived: int}}
+     */
+    private function facets(User $user): array
+    {
+        $active = DB::table('vw_child_latest_status')->where('barangay_id', $user->barangay_id);
+        $statusCounts = (clone $active)->groupBy('status_code')->pluck(DB::raw('COUNT(*)'), 'status_code');
+
+        return [
+            'statuses' => NutritionalStatus::orderBy('sort_order')->get(['code', 'label'])
+                ->map(fn (NutritionalStatus $s) => ['value' => $s->code, 'label' => $s->label, 'count' => (int) ($statusCounts[$s->code] ?? 0)])
+                ->all(),
+            'puroks' => $this->activeRows($user)->reorder()
+                ->select(DB::raw(self::PUROK.' AS value'), DB::raw('COUNT(*) AS count'))
+                ->groupBy('value')->havingNotNull('value')->orderBy('value')->get()
+                ->map(fn (object $p) => ['value' => $p->value, 'count' => (int) $p->count])->all(),
+            'sexes' => (clone $active)->groupBy('sex')->pluck(DB::raw('COUNT(*)'), 'sex')->map(fn ($n) => (int) $n)->all(),
+            'records' => [
+                'active' => (clone $active)->count(),
+                'archived' => $this->archivedRows($user)->count(),
+            ],
+        ];
+    }
+
+    /**
+     * Guardians for the Register / Edit combobox: name, contact and purok.
+     *
+     * @return list<array{id: int, name: string, contact_number: string|null, purok: string|null}>
+     */
+    private function guardianOptions(User $user): array
+    {
+        return DB::table('guardians', 'g')
+            ->where('g.barangay_id', $user->barangay_id)
+            ->whereNull('g.deleted_at')
+            ->orderBy('g.last_name')->orderBy('g.first_name')
+            ->get(['g.id', DB::raw("CONCAT(g.first_name, ' ', g.last_name) AS name"), 'g.contact_number', DB::raw(self::PUROK.' AS purok')])
+            ->map(fn (object $g) => (array) $g)
+            ->all();
+    }
+}

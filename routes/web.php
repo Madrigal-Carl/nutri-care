@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\AccountSetupController;
+use App\Http\Controllers\ChildController;
+use App\Http\Controllers\GuardianController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
@@ -14,6 +16,24 @@ Route::middleware('guest')->controller(AccountSetupController::class)->group(fun
 // Health worker area: scoped to the user's barangay.
 Route::middleware(['auth', 'verified', 'role:health_worker'])->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');
+
+    // No DELETE routes: records are archived and restored, never deleted.
+    Route::middleware('permission:manage children')->controller(ChildController::class)->group(function () {
+        Route::get('children', 'index')->name('children.index');
+        Route::post('children', 'store')->name('children.store');
+        Route::get('children/{child}', 'show')->withTrashed()->name('children.show');
+        Route::put('children/{child}', 'update')->name('children.update');
+        Route::patch('children/{child}/archive', 'archive')->name('children.archive');
+        Route::patch('children/{child}/restore', 'restore')->withTrashed()->name('children.restore');
+    });
+
+    Route::middleware('permission:manage guardians')->controller(GuardianController::class)->group(function () {
+        Route::get('guardians', 'index')->name('guardians.index');
+        Route::post('guardians', 'store')->name('guardians.store');
+        Route::put('guardians/{guardian}', 'update')->name('guardians.update');
+        Route::patch('guardians/{guardian}/archive', 'archive')->name('guardians.archive');
+        Route::patch('guardians/{guardian}/restore', 'restore')->withTrashed()->name('guardians.restore');
+    });
 });
 
 // Administrator area.
