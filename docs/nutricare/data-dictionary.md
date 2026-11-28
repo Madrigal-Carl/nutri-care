@@ -38,23 +38,6 @@ Key: PRI primary key, UNI unique, MUL indexed (usually a foreign key). Constrain
 - `uq_barangays_municipality_name`: UNIQUE (municipality_id, name)
 - `trg_barangays_before_update`: trigger BEFORE UPDATE
 
-### `puroks`
-
-| Column | Type | Null | Default | Key | Constraint | Description |
-|---|---|---|---|---|---|---|
-| `id` | bigint unsigned | NO | — | PRI | AUTO_INCREMENT | Primary key |
-| `barangay_id` | bigint unsigned | NO | — | MUL | FK → barangays.id | Barangay the purok belongs to |
-| `name` | varchar(60) | NO | — |  |  | Purok name, e.g. "Purok 2"; unique within its barangay |
-| `created_at` | timestamp | YES | NULL |  |  | When the row was created |
-| `updated_at` | timestamp | YES | NULL |  |  | When the row was last changed |
-| `deleted_at` | timestamp | YES | NULL |  |  | Archived when set; blocked by trigger while guardians live there |
-
-**Constraints and triggers**
-
-- `fk_puroks_barangay_id`: FOREIGN KEY (barangay_id) REFERENCES barangays(id) ON DELETE RESTRICT ON UPDATE NO ACTION
-- `uq_puroks_barangay_name`: UNIQUE (barangay_id, name)
-- `trg_puroks_before_update`: trigger BEFORE UPDATE
-
 ### `users`
 
 | Column | Type | Null | Default | Key | Constraint | Description |
@@ -84,7 +67,7 @@ Key: PRI primary key, UNI unique, MUL indexed (usually a foreign key). Constrain
 | `first_name` | varchar(60) | NO | — |  |  | Guardian first name |
 | `last_name` | varchar(60) | NO | — | MUL |  | Guardian last name |
 | `contact_number` | varchar(11) | YES | NULL |  |  | Mobile number, format 09XXXXXXXXX |
-| `purok_id` | bigint unsigned | NO | — | MUL | FK → puroks.id | Purok the guardian lives in; gives the barangay and municipality |
+| `residence_barangay_id` | bigint unsigned | NO | — | MUL | FK → barangays.id | Barangay the guardian lives in; gives the municipality |
 | `address_line` | varchar(120) | YES | NULL |  |  | House no., street or landmark (optional) |
 | `barangay_id` | bigint unsigned | NO | — | MUL | FK → barangays.id | Barangay whose health workers manage this record (may differ from where the guardian lives) |
 | `created_at` | timestamp | YES | NULL |  |  | When the row was created |
@@ -94,7 +77,7 @@ Key: PRI primary key, UNI unique, MUL indexed (usually a foreign key). Constrain
 **Constraints and triggers**
 
 - `fk_guardians_barangay_id`: FOREIGN KEY (barangay_id) REFERENCES barangays(id) ON DELETE RESTRICT ON UPDATE NO ACTION
-- `fk_guardians_purok_id`: FOREIGN KEY (purok_id) REFERENCES puroks(id) ON DELETE RESTRICT ON UPDATE NO ACTION
+- `fk_guardians_residence_barangay_id`: FOREIGN KEY (residence_barangay_id) REFERENCES barangays(id) ON DELETE RESTRICT ON UPDATE NO ACTION
 - `chk_guardians_contact`: CHECK regexp_like(contact_number,'^09[0-9]{9}$')
 - `trg_guardians_before_insert`: trigger BEFORE INSERT
 - `trg_guardians_before_update`: trigger BEFORE UPDATE

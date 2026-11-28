@@ -7,8 +7,8 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Guardian field rules, used both for a standalone guardian and a new guardian inside
- * the Register child form. Mirrors chk_guardians_contact, fk_guardians_purok_id and the
- * column lengths. Only the purok is posted: it gives the barangay and municipality.
+ * the Register child form. Mirrors chk_guardians_contact, fk_guardians_residence_barangay_id
+ * and the column lengths. Only the barangay is posted: it gives the municipality.
  */
 class GuardianRules
 {
@@ -21,7 +21,7 @@ class GuardianRules
             $prefix.'first_name' => ['required', 'string', 'max:60'],
             $prefix.'last_name' => ['required', 'string', 'max:60'],
             $prefix.'contact_number' => ['nullable', 'regex:/^09[0-9]{9}$/'],
-            $prefix.'purok_id' => ['required', 'integer', self::activePurok(...)],
+            $prefix.'residence_barangay_id' => ['required', 'integer', self::activeBarangay(...)],
             $prefix.'address_line' => ['nullable', 'string', 'max:120'],
         ];
     }
@@ -32,28 +32,27 @@ class GuardianRules
     public static function messages(string $prefix = ''): array
     {
         return [
-            $prefix.'purok_id.required' => 'Select the purok.',
+            $prefix.'residence_barangay_id.required' => 'Select the barangay.',
             $prefix.'contact_number.regex' => 'Use a mobile number like 09171234567.',
         ];
     }
 
     /**
-     * The purok, its barangay and its municipality must all be active (the trigger
-     * checks the purok; archived parents hide it from the pickers).
+     * The barangay and its municipality must both be active (the trigger checks the
+     * barangay; an archived municipality hides its barangays from the pickers).
      *
      * @param  Closure(string): void  $fail
      */
-    private static function activePurok(string $attribute, mixed $value, Closure $fail): void
+    private static function activeBarangay(string $attribute, mixed $value, Closure $fail): void
     {
-        $active = DB::table('puroks', 'p')
-            ->join('barangays as b', 'b.id', '=', 'p.barangay_id')
+        $active = DB::table('barangays', 'b')
             ->join('municipalities as m', 'm.id', '=', 'b.municipality_id')
-            ->where('p.id', $value)
-            ->whereNull(['p.deleted_at', 'b.deleted_at', 'm.deleted_at'])
+            ->where('b.id', $value)
+            ->whereNull(['b.deleted_at', 'm.deleted_at'])
             ->exists();
 
         if (! $active) {
-            $fail('Choose an active purok.');
+            $fail('Choose an active barangay.');
         }
     }
 }

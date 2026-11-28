@@ -31,10 +31,9 @@ type GuardianRow = {
     first_name: string;
     last_name: string;
     contact_number: string | null;
-    purok_id: number;
+    residence_barangay_id: number;
     address_line: string | null;
     address: string;
-    purok: string;
     active_children: number;
     archived_at: string | null;
 };
@@ -42,7 +41,6 @@ type GuardianRow = {
 type Props = {
     guardians: Paginator<GuardianRow>;
     facets: {
-        puroks: { value: string; label: string; count: number }[];
         children: { has: number; none: number };
         records: { active: number; archived: number };
     };
@@ -71,7 +69,6 @@ const columns: Column<GuardianRow>[] = [
         ),
     },
     { key: 'address', header: 'Address', cell: (row) => row.address },
-    { key: 'purok', header: 'Purok', cell: (row) => row.purok },
     {
         key: 'children',
         header: 'Children',
@@ -84,7 +81,7 @@ const emptyGuardian: GuardianFieldValues = {
     first_name: '',
     last_name: '',
     contact_number: '',
-    purok_id: '',
+    residence_barangay_id: '',
     address_line: '',
 };
 
@@ -104,18 +101,21 @@ export default function GuardiansIndex({
     } | null>(null);
     const form = useForm<GuardianFieldValues>(emptyGuardian);
     const showingArchived = query.records === 'archived';
-    const anyFilter = ['q', 'purok', 'children'].some((key) => query[key]);
+    const anyFilter = ['q', 'children'].some((key) => query[key]);
 
     const openForm = (row: GuardianRow | 'new') => {
         form.clearErrors();
         form.setData(
             row === 'new'
-                ? emptyGuardian
+                ? {
+                      ...emptyGuardian,
+                      residence_barangay_id: String(homeBarangayId),
+                  }
                 : {
                       first_name: row.first_name,
                       last_name: row.last_name,
                       contact_number: row.contact_number ?? '',
-                      purok_id: String(row.purok_id),
+                      residence_barangay_id: String(row.residence_barangay_id),
                       address_line: row.address_line ?? '',
                   },
         );
@@ -179,14 +179,8 @@ export default function GuardiansIndex({
                     toolbar={
                         <DataTableToolbar
                             searchPlaceholder="Search by name or contact number"
-                            filterKeys={['purok', 'children', 'records']}
+                            filterKeys={['children', 'records']}
                         >
-                            <FilterDropdown
-                                label="Purok"
-                                param="purok"
-                                multiple
-                                options={facets.puroks}
-                            />
                             <FilterDropdown
                                 label="Children"
                                 param="children"

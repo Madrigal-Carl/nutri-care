@@ -8,15 +8,13 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * @property int $id
  * @property string $name
  * @property int $municipality_id
- * @property-read int|null $residents_count Active guardians living in its puroks, when loaded via withCount('residents').
- * @property-read int|null $puroks_count Active puroks, when loaded via withCount('puroks').
+ * @property-read int|null $residents_count Active guardians living there, when loaded via withCount('residents').
  * @property-read int|null $health_workers_count Active health workers, when loaded via withCount('users as health_workers_count').
  */
 #[Fillable(['municipality_id', 'name'])]
@@ -31,12 +29,6 @@ class Barangay extends Model
         return $this->belongsTo(Municipality::class)->withTrashed();
     }
 
-    /** @return HasMany<Purok, $this> */
-    public function puroks(): HasMany
-    {
-        return $this->hasMany(Purok::class);
-    }
-
     /** "Malbog, Boac": names repeat across towns, so pickers show the municipality too. */
     public function label(): string
     {
@@ -44,13 +36,13 @@ class Barangay extends Model
     }
 
     /**
-     * Active guardians living in this barangay's puroks (their record may belong to another barangay).
+     * Active guardians living in this barangay (their record may belong to another barangay).
      *
-     * @return HasManyThrough<Guardian, Purok, $this>
+     * @return HasMany<Guardian, $this>
      */
-    public function residents(): HasManyThrough
+    public function residents(): HasMany
     {
-        return $this->hasManyThrough(Guardian::class, Purok::class);
+        return $this->hasMany(Guardian::class, 'residence_barangay_id');
     }
 
     /** @return HasMany<Guardian, $this> */

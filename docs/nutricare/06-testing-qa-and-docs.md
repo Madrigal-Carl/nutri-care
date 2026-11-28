@@ -22,7 +22,7 @@ Point `phpunit.xml` at MySQL, not SQLite. SQLite can't run the function, trigger
 - Barangay scoping: health worker A can't view, edit or measure a child in barangay B.
 - CRUD happy path + validation errors for children, guardians, measurements, health workers, barangays, status settings.
 - Archive and restore endpoints for children, guardians, barangays and measurements; there is no hard-delete route.
-- Index filters (`status`, `sex`, `purok`, `records=archived`, `q`) return the right rows.
+- Index filters (`status`, `sex`, `records=archived`, `q`) return the right rows.
 - WHO cut-offs: editing needs a reason and keeps increasing order (CHECK); classification changes immediately after an edit; Reset to WHO default restores the CSV values and clears `updated_by`; Restore all resets all 290 rows.
 - The preview endpoint returns the same status as the view for the same inputs.
 - Registering a child with a new guardian is one transaction: if the child insert fails, no guardian is left behind.

@@ -34,7 +34,7 @@ type FormData = ChildFieldValues & {
         first_name: string;
         last_name: string;
         contact_number: string;
-        purok_id: string;
+        residence_barangay_id: string;
         address_line: string;
     };
     and_measure: boolean;
@@ -60,7 +60,7 @@ export function RegisterChildDialog({
             first_name: '',
             last_name: '',
             contact_number: '',
-            purok_id: '',
+            residence_barangay_id: String(homeBarangayId),
             address_line: '',
         },
         and_measure: false,

@@ -6,7 +6,6 @@ use App\Models\Barangay;
 use App\Models\BmiForAgeStandard;
 use App\Models\Child;
 use App\Models\Guardian;
-use App\Models\Purok;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
@@ -83,7 +82,7 @@ class DemoRecordSeeder extends Seeder
         $guardian = fn (string $first, string $last, int $purok, ?string $phone = null, ?string $address = null) => $this->createGuardian($barangay, $first, $last, $purok, $phone, $address);
 
         // Ana Reyes: wasted at 6 years, back to Normal six months later (exact mockup values).
-        $rosa = $guardian('Rosa', 'Reyes', 2, '09175550142', 'House 12, near the barangay hall');
+        $rosa = $guardian('Rosa', 'Reyes', 2, '09175550142', 'House 12, Purok 2, near the barangay hall');
         $this->createChild($rosa, $workers, 'Ana', 'Reyes', 'female', $this->birthDate(94, 8), [
             [677, 15.7, 113.0], [586, 16.3, 114.2], [495, 17.2, 115.5], [404, 18.1, 116.8],
             [312, 18.9, 118.0], [222, 19.8, 119.4], [131, 20.7, 120.7], [38, 21.4, 122.0],
@@ -292,14 +291,14 @@ class DemoRecordSeeder extends Seeder
 
     private function createGuardian(Barangay $barangay, ?string $first = null, ?string $last = null, ?int $purok = null, ?string $phone = null, ?string $address = null): Guardian
     {
-        $purok ??= mt_rand(1, BarangaySeeder::DEMO_PUROKS);
+        $purok ??= mt_rand(1, 7);
 
         return Guardian::create([
             'first_name' => $first ?? $this->pick(self::ADULT_NAMES),
             'last_name' => $last ?? $this->pick(self::SURNAMES),
             'contact_number' => $phone ?? (mt_rand(1, 10) === 1 ? null : '09'.mt_rand(10, 99).'555'.str_pad((string) mt_rand(0, 9999), 4, '0', STR_PAD_LEFT)),
-            'purok_id' => Purok::where(['barangay_id' => $barangay->id, 'name' => "Purok {$purok}"])->value('id'),
-            'address_line' => $address ?? 'House '.mt_rand(1, 250).', '.$this->pick(self::LANDMARKS),
+            'residence_barangay_id' => $barangay->id,
+            'address_line' => $address ?? 'House '.mt_rand(1, 250).', Purok '.$purok.', '.$this->pick(self::LANDMARKS),
             'barangay_id' => $barangay->id,
         ]);
     }

@@ -27,7 +27,6 @@ type Props = {
     children: Paginator<ChildRow>;
     facets: {
         statuses: { value: StatusCode; label: string; count: number }[];
-        puroks: { value: string; label: string; count: number }[];
         sexes: Partial<Record<'male' | 'female', number>>;
         records: { active: number; archived: number };
     };
@@ -56,7 +55,7 @@ const columns: Column<ChildRow>[] = [
     },
     { key: 'age', header: 'Age', cell: (row) => formatAge(row.age_months_now) },
     { key: 'guardian', header: 'Guardian', cell: (row) => row.guardian_name },
-    { key: 'purok', header: 'Purok', cell: (row) => row.purok ?? '—' },
+    { key: 'address', header: 'Address', cell: (row) => row.address ?? '—' },
     {
         key: 'bmi',
         header: 'BMI',
@@ -105,7 +104,7 @@ export default function ChildrenIndex({
         action: 'archive' | 'restore';
     } | null>(null);
     const showingArchived = query.records === 'archived';
-    const anyFilter = ['q', 'status', 'sex', 'purok'].some((key) => query[key]);
+    const anyFilter = ['q', 'status', 'sex'].some((key) => query[key]);
 
     const runConfirmed = () => {
         if (!confirming) {
@@ -155,7 +154,7 @@ export default function ChildrenIndex({
                     toolbar={
                         <DataTableToolbar
                             searchPlaceholder="Search by name, code or guardian"
-                            filterKeys={['status', 'sex', 'purok', 'records']}
+                            filterKeys={['status', 'sex', 'records']}
                         >
                             {!showingArchived && (
                                 <FilterDropdown
@@ -183,12 +182,6 @@ export default function ChildrenIndex({
                                         count: facets.sexes.female ?? 0,
                                     },
                                 ]}
-                            />
-                            <FilterDropdown
-                                label="Purok"
-                                param="purok"
-                                multiple
-                                options={facets.puroks}
                             />
                             <FilterDropdown
                                 label="Records"

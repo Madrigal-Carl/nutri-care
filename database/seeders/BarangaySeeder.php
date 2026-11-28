@@ -4,13 +4,11 @@ namespace Database\Seeders;
 
 use App\Models\Barangay;
 use App\Models\Municipality;
-use App\Models\Purok;
 use Illuminate\Database\Seeder;
 
 /**
  * Address reference data: the six municipalities of Marinduque and their 218 barangays
- * (PSA PSGC list, via philatlas.com), plus Purok 1-7 in the five demo barangays of Boac.
- * Other barangays start without puroks; the admin adds them on the Puroks page.
+ * (PSA PSGC list, via philatlas.com).
  */
 class BarangaySeeder extends Seeder
 {
@@ -29,9 +27,6 @@ class BarangaySeeder extends Seeder
         'Torrijos' => ['Bangwayin', 'Bayakbakin', 'Bolo', 'Bonliw', 'Buangan', 'Cabuyo', 'Cagpo', 'Dampulan', 'Kay Duke', 'Mabuhay', 'Makawayan', 'Malibago', 'Malinao', 'Maranlig', 'Marlangga', 'Matuyatuya', 'Nangka', 'Pakaskasan', 'Payanas', 'Poblacion', 'Poctoy', 'Sibuyao', 'Suha', 'Talawan', 'Tigwi'],
     ];
 
-    /** Demo puroks per demo barangay; the demo guardians live in Purok 1-7. */
-    public const DEMO_PUROKS = 7;
-
     public function run(): void
     {
         foreach (self::MARINDUQUE as $municipalityName => $barangays) {
@@ -39,12 +34,6 @@ class BarangaySeeder extends Seeder
 
             foreach ($barangays as $name) {
                 Barangay::firstOrCreate(['municipality_id' => $municipality->id, 'name' => $name]);
-            }
-        }
-
-        foreach (self::demoBarangays() as $barangay) {
-            foreach (range(1, self::DEMO_PUROKS) as $number) {
-                Purok::firstOrCreate(['barangay_id' => $barangay->id, 'name' => "Purok {$number}"]);
             }
         }
     }

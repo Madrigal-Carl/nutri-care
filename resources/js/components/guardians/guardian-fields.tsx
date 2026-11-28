@@ -9,7 +9,7 @@ export type GuardianFieldValues = {
     first_name: string;
     last_name: string;
     contact_number: string;
-    purok_id: string;
+    residence_barangay_id: string;
     address_line: string;
 };
 
@@ -35,13 +35,8 @@ export function GuardianFields({
 }: Props) {
     const findBarangay = (id: string) =>
         address.barangays.find((b) => String(b.id) === id);
-    const startPurok = address.puroks.find(
-        (p) => String(p.id) === values.purok_id,
-    );
-    // Only the purok is saved; municipality and barangay narrow the lists.
-    const [barangayId, setBarangayId] = useState(
-        String(startPurok?.barangay_id ?? homeBarangayId),
-    );
+    const barangayId = values.residence_barangay_id;
+    // Only the barangay is saved; the municipality narrows the barangay list.
     const [municipalityId, setMunicipalityId] = useState(
         String(findBarangay(barangayId)?.municipality_id ?? ''),
     );
@@ -77,8 +72,8 @@ export function GuardianFields({
                 })}
             </div>
 
-            <div className="grid gap-4 sm:col-span-2 sm:grid-cols-3">
-                <p className="text-sm font-medium sm:col-span-3">
+            <div className="grid gap-4 sm:col-span-2 sm:grid-cols-2">
+                <p className="text-sm font-medium sm:col-span-2">
                     Address{' '}
                     <span className="font-normal text-muted-foreground">
                         · Marinduque
@@ -95,8 +90,7 @@ export function GuardianFields({
                         value={municipalityId}
                         onChange={(value) => {
                             setMunicipalityId(value);
-                            setBarangayId('');
-                            onChange('purok_id', '');
+                            onChange('residence_barangay_id', '');
                         }}
                         placeholder="Select municipality"
                         searchLabel="Search municipalities"
@@ -104,9 +98,11 @@ export function GuardianFields({
                     />
                 </div>
                 <div className="grid content-start gap-2">
-                    <Label htmlFor="guardian_barangay">Barangay</Label>
+                    <Label htmlFor="guardian_residence_barangay_id">
+                        Barangay
+                    </Label>
                     <Combobox
-                        id="guardian_barangay"
+                        id="guardian_residence_barangay_id"
                         options={address.barangays
                             .filter(
                                 (b) =>
@@ -118,44 +114,32 @@ export function GuardianFields({
                                 label: b.name,
                             }))}
                         value={barangayId}
-                        onChange={(value) => {
-                            setBarangayId(value);
-                            onChange('purok_id', '');
-                        }}
+                        onChange={(value) =>
+                            onChange('residence_barangay_id', value)
+                        }
                         placeholder="Select barangay"
                         searchLabel="Search barangays"
-                        emptyText="No barangay found."
-                    />
-                </div>
-                <div className="grid content-start gap-2">
-                    <Label htmlFor="guardian_purok_id">Purok</Label>
-                    <Combobox
-                        id="guardian_purok_id"
-                        options={address.puroks
-                            .filter((p) => String(p.barangay_id) === barangayId)
-                            .map((p) => ({
-                                value: String(p.id),
-                                label: p.name,
-                            }))}
-                        value={values.purok_id}
-                        onChange={(value) => onChange('purok_id', value)}
-                        placeholder="Select purok"
-                        searchLabel="Search puroks"
                         emptyText={
-                            barangayId
-                                ? 'No puroks yet. Ask the administrator to add them.'
-                                : 'Select a barangay first.'
+                            municipalityId
+                                ? 'No barangay found.'
+                                : 'Select a municipality first.'
                         }
-                        invalid={Boolean(errors[errorPrefix + 'purok_id'])}
+                        invalid={Boolean(
+                            errors[errorPrefix + 'residence_barangay_id'],
+                        )}
                     />
-                    <InputError message={errors[errorPrefix + 'purok_id']} />
+                    <InputError
+                        message={errors[errorPrefix + 'residence_barangay_id']}
+                    />
                 </div>
-                {barangayId !== String(homeBarangayId) && home && (
-                    <p className="text-xs text-muted-foreground sm:col-span-3">
-                        Lives outside Brgy. {home.name}; the record stays with
-                        Brgy. {home.name}.
-                    </p>
-                )}
+                {barangayId !== '' &&
+                    barangayId !== String(homeBarangayId) &&
+                    home && (
+                        <p className="text-xs text-muted-foreground sm:col-span-2">
+                            Lives outside Brgy. {home.name}; the record stays
+                            with Brgy. {home.name}.
+                        </p>
+                    )}
             </div>
 
             <div className="sm:col-span-2">

@@ -17,11 +17,11 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string $first_name
  * @property string $last_name
  * @property string|null $contact_number
- * @property int $purok_id
+ * @property int $residence_barangay_id
  * @property string|null $address_line
  * @property int $barangay_id
  */
-#[Fillable(['first_name', 'last_name', 'contact_number', 'purok_id', 'address_line', 'barangay_id'])]
+#[Fillable(['first_name', 'last_name', 'contact_number', 'residence_barangay_id', 'address_line', 'barangay_id'])]
 class Guardian extends Model
 {
     /** @use HasFactory<GuardianFactory> */
@@ -46,18 +46,22 @@ class Guardian extends Model
         return $this->belongsTo(Barangay::class);
     }
 
-    /** @return BelongsTo<Purok, $this> */
-    public function purok(): BelongsTo
+    /**
+     * The barangay the guardian lives in (may differ from the one managing the record).
+     *
+     * @return BelongsTo<Barangay, $this>
+     */
+    public function residenceBarangay(): BelongsTo
     {
-        return $this->belongsTo(Purok::class)->withTrashed();
+        return $this->belongsTo(Barangay::class, 'residence_barangay_id')->withTrashed();
     }
 
-    /** "House 12, Purok 2, Brgy. Murallon, Boac": built from the purok, never stored as text. */
+    /** "House 12, Brgy. Murallon, Boac": barangay and municipality come from the barangay row. */
     public function address(): string
     {
-        $purok = $this->purok;
+        $barangay = $this->residenceBarangay;
 
-        return collect([$this->address_line, $purok->name, "Brgy. {$purok->barangay->name}", $purok->barangay->municipality->name])
+        return collect([$this->address_line, "Brgy. {$barangay->name}", $barangay->municipality->name])
             ->filter()->join(', ');
     }
 

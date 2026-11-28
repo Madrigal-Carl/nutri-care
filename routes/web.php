@@ -4,7 +4,6 @@ use App\Http\Controllers\AccountSetupController;
 use App\Http\Controllers\Admin\BarangayController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\MunicipalityController;
-use App\Http\Controllers\Admin\PurokController;
 use App\Http\Controllers\Admin\StandardController;
 use App\Http\Controllers\Admin\StatusController;
 use App\Http\Controllers\Admin\UserController;
@@ -85,21 +84,13 @@ Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('ad
         Route::patch('barangays/{barangay}/restore', 'restore')->withTrashed()->name('barangays.restore');
     });
 
-    // Address reference data (Marinduque only): municipality > barangay > purok.
+    // Address reference data (Marinduque only): municipality > barangay.
     Route::middleware('permission:manage barangays')->controller(MunicipalityController::class)->group(function () {
         Route::get('municipalities', 'index')->name('municipalities.index');
         Route::post('municipalities', 'store')->name('municipalities.store');
         Route::put('municipalities/{municipality}', 'update')->name('municipalities.update');
         Route::patch('municipalities/{municipality}/archive', 'archive')->name('municipalities.archive');
         Route::patch('municipalities/{municipality}/restore', 'restore')->withTrashed()->name('municipalities.restore');
-    });
-
-    Route::middleware('permission:manage barangays')->controller(PurokController::class)->group(function () {
-        Route::get('puroks', 'index')->name('puroks.index');
-        Route::post('puroks', 'store')->name('puroks.store');
-        Route::put('puroks/{purok}', 'update')->name('puroks.update');
-        Route::patch('puroks/{purok}/archive', 'archive')->name('puroks.archive');
-        Route::patch('puroks/{purok}/restore', 'restore')->withTrashed()->name('puroks.restore');
     });
 
     // The five status codes are fixed: view and edit only.

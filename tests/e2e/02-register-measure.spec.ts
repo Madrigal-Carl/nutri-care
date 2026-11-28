@@ -25,11 +25,12 @@ test('register a child with a new guardian, measure, see Wasted on the profile a
     await dialog.locator('#guardian_first_name').fill('Lorna');
     await dialog.locator('#guardian_last_name').fill('Dimaculangan');
     await dialog.locator('#guardian_contact_number').fill('09171234567');
-    // Municipality and barangay default to the worker's own (Boac > Murallon); pick the purok.
-    await expect(dialog.locator('#guardian_barangay')).toHaveText('Murallon');
-    await dialog.locator('#guardian_purok_id').click();
-    await page.getByRole('option', { name: 'Purok 3', exact: true }).click();
-    await dialog.locator('#guardian_address_line').fill('Blk 2');
+    // Municipality and barangay default to the worker's own (Boac > Murallon).
+    await expect(dialog.locator('#guardian_municipality')).toHaveText('Boac');
+    await expect(dialog.locator('#guardian_residence_barangay_id')).toHaveText(
+        'Murallon',
+    );
+    await dialog.locator('#guardian_address_line').fill('Blk 2, Purok 3');
     await dialog.locator('#first_name').fill('Paulo');
     await dialog.locator('#last_name').fill('Dimaculangan');
     await dialog.getByRole('radio', { name: 'Boy' }).click();

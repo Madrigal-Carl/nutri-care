@@ -4,7 +4,6 @@ use App\Models\Barangay;
 use App\Models\Child;
 use App\Models\Guardian;
 use App\Models\Measurement;
-use App\Models\Purok;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Testing\TestResponse;
@@ -13,10 +12,8 @@ use Inertia\Testing\AssertableInertia as Assert;
 beforeEach(function () {
     $this->barangay = Barangay::factory()->create();
     $this->worker = User::factory()->healthWorker($this->barangay)->create();
-    $this->purok = Purok::factory()->create(['barangay_id' => $this->barangay->id, 'name' => 'Purok 2']);
     $this->guardian = Guardian::factory()->create([
         'barangay_id' => $this->barangay->id,
-        'purok_id' => $this->purok->id,
         'first_name' => 'Rosa',
         'last_name' => 'Reyes',
     ]);
@@ -79,7 +76,7 @@ describe('register', function () {
     it('stores a child with a new guardian in the worker\'s barangay', function () {
         $this->actingAs($this->worker)->post('/children', validChild([
             'guardian_mode' => 'new',
-            'guardian' => ['first_name' => 'Joy', 'last_name' => 'Cruz', 'contact_number' => '09171234567', 'purok_id' => $this->purok->id],
+            'guardian' => ['first_name' => 'Joy', 'last_name' => 'Cruz', 'contact_number' => '09171234567', 'residence_barangay_id' => $this->barangay->id],
         ]))->assertSessionHasNoErrors();
 
         $guardian = Guardian::where('first_name', 'Joy')->sole();
@@ -92,7 +89,7 @@ describe('register', function () {
 
         $this->actingAs($this->worker)->post('/children', validChild([
             'guardian_mode' => 'new',
-            'guardian' => ['first_name' => 'Joy', 'last_name' => 'Cruz', 'contact_number' => null, 'purok_id' => $this->purok->id],
+            'guardian' => ['first_name' => 'Joy', 'last_name' => 'Cruz', 'contact_number' => null, 'residence_barangay_id' => $this->barangay->id],
         ]));
 
         expect(Guardian::where('first_name', 'Joy')->exists())->toBeFalse();
@@ -114,8 +111,8 @@ describe('register', function () {
     })->with([
         'future birth date' => [['birth_date' => now()->addDay()->toDateString()], 'birth_date'],
         'older than 144 months' => [['birth_date' => now()->subMonths(145)->toDateString()], 'birth_date'],
-        'bad guardian contact' => [['guardian_mode' => 'new', 'guardian' => ['first_name' => 'J', 'last_name' => 'C', 'contact_number' => '0817123456', 'purok_id' => 1]], 'guardian.contact_number'],
-        'new guardian without a purok' => [['guardian_mode' => 'new', 'guardian' => ['first_name' => 'J', 'last_name' => 'C']], 'guardian.purok_id'],
+        'bad guardian contact' => [['guardian_mode' => 'new', 'guardian' => ['first_name' => 'J', 'last_name' => 'C', 'contact_number' => '0817123456', 'residence_barangay_id' => 1]], 'guardian.contact_number'],
+        'new guardian without a barangay' => [['guardian_mode' => 'new', 'guardian' => ['first_name' => 'J', 'last_name' => 'C']], 'guardian.residence_barangay_id'],
         'unknown sex' => [['sex' => 'other'], 'sex'],
     ]);
 
@@ -129,19 +126,17 @@ describe('register', function () {
 });
 
 describe('list', function () {
-    it('filters by status, sex, purok, records and search', function () {
+    it('filters by status, sex, records and search', function () {
         $wasted = boyWithBmi($this->guardian, $this->worker, 12.0, ['first_name' => 'Miguel', 'last_name' => 'Santos']);
         $normal = boyWithBmi($this->guardian, $this->worker, 16.0, ['first_name' => 'Paolo']);
-        $purok5 = Purok::factory()->create(['barangay_id' => $this->barangay->id, 'name' => 'Purok 5']);
-        $otherPurok = Guardian::factory()->create(['barangay_id' => $this->barangay->id, 'purok_id' => $purok5->id]);
-        $girl = Child::factory()->create(['guardian_id' => $otherPurok->id, 'registered_by' => $this->worker->id, 'sex' => 'female']);
+        $otherGuardian = Guardian::factory()->create(['barangay_id' => $this->barangay->id]);
+        $girl = Child::factory()->create(['guardian_id' => $otherGuardian->id, 'registered_by' => $this->worker->id, 'sex' => 'female']);
         $archived = Child::factory()->create(['guardian_id' => $this->guardian->id, 'registered_by' => $this->worker->id]);
         $archived->delete();
         $this->actingAs($this->worker);
 
         expect(listedCodes($this->get('/children?status=SW')))->toBe([$wasted->child_code])
             ->and(listedCodes($this->get('/children?sex=female')))->toBe([$girl->child_code])
-            ->and(listedCodes($this->get("/children?purok={$purok5->id}")))->toBe([$girl->child_code])
             ->and(listedCodes($this->get('/children?records=archived')))->toBe([$archived->child_code])
             ->and(listedCodes($this->get('/children?q=santos')))->toBe([$wasted->child_code])
             ->and(listedCodes($this->get('/children?q=rosa')))->toEqualCanonicalizing([$wasted->child_code, $normal->child_code])

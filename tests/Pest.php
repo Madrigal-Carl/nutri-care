@@ -64,12 +64,6 @@ function insertBarangay(string $name = 'Murallon', ?int $municipalityId = null):
     return DB::table('barangays')->insertGetId(['name' => $name, 'municipality_id' => $municipalityId ?? insertMunicipality()]);
 }
 
-function insertPurok(int $barangayId, string $name = 'Purok 2'): int
-{
-    return DB::table('puroks')->where(['barangay_id' => $barangayId, 'name' => $name])->value('id')
-        ?? DB::table('puroks')->insertGetId(['barangay_id' => $barangayId, 'name' => $name]);
-}
-
 function insertUser(?int $barangayId = null, string $email = 'hw@nutricare.test'): int
 {
     return DB::table('users')->insertGetId([
@@ -86,7 +80,7 @@ function insertGuardian(int $barangayId, array $overrides = []): int
         'first_name' => 'Rosa',
         'last_name' => 'Reyes',
         'contact_number' => '09171234567',
-        'purok_id' => $overrides['purok_id'] ?? insertPurok($barangayId),
+        'residence_barangay_id' => $barangayId,
         'address_line' => 'House 12, near the chapel',
         'barangay_id' => $barangayId,
     ]);

@@ -317,8 +317,8 @@ SELECT s.child_code, CONCAT(s.first_name, ' ', s.last_name) AS child, b.name AS 
 
 -- Success path: both rows are committed together.
 --   START TRANSACTION;
---   INSERT INTO guardians (first_name, last_name, contact_number, purok_id, address_line, barangay_id, created_at, updated_at)
---   VALUES ('Lorna', 'Dimaculangan', '09171234567', 3, 'Blk 2', 41, NOW(), NOW());  -- Purok 3, Brgy. Murallon (id 41), Boac
+--   INSERT INTO guardians (first_name, last_name, contact_number, residence_barangay_id, address_line, barangay_id, created_at, updated_at)
+--   VALUES ('Lorna', 'Dimaculangan', '09171234567', 41, 'Blk 2, Purok 3', 41, NOW(), NOW());  -- lives in and managed by Brgy. Murallon (id 41), Boac
 --   INSERT INTO children (child_code, guardian_id, first_name, last_name, sex, birth_date, registered_by, created_at, updated_at)
 --   VALUES ('NC-2026-0300', LAST_INSERT_ID(), 'Paulo', 'Dimaculangan', 'male', '2020-03-15', 2, NOW(), NOW());
 --   COMMIT;
@@ -326,8 +326,8 @@ SELECT s.child_code, CONCAT(s.first_name, ' ', s.last_name) AS child, b.name AS 
 -- Failure path (run below): trg_children_before_insert rejects a future birth date, the
 -- application sees the error and rolls back, and the guardian is gone with it.
 START TRANSACTION;
-INSERT INTO guardians (first_name, last_name, contact_number, purok_id, address_line, barangay_id, created_at, updated_at)
-VALUES ('Rollback', 'Example', '09170000000', 1, NULL, 41, NOW(), NOW());
+INSERT INTO guardians (first_name, last_name, contact_number, residence_barangay_id, address_line, barangay_id, created_at, updated_at)
+VALUES ('Rollback', 'Example', '09170000000', 41, NULL, 41, NOW(), NOW());
 -- Fails with: ERROR 1644 (45000): Birth date cannot be in the future.
 INSERT INTO children (child_code, guardian_id, first_name, last_name, sex, birth_date, registered_by, created_at, updated_at)
 VALUES ('NC-2099-0001', LAST_INSERT_ID(), 'Never', 'Saved', 'female', CURDATE() + INTERVAL 1 DAY, 2, NOW(), NOW());

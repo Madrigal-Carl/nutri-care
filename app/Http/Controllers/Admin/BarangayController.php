@@ -17,7 +17,7 @@ use Inertia\Response;
 
 /**
  * Barangays (reference data). A barangay is "in use" while it has active guardians,
- * active health workers or guardians living in its puroks; trg_barangays_before_update
+ * active health workers or guardians living there; trg_barangays_before_update
  * blocks archiving those, and this controller explains it before the trigger has to.
  */
 class BarangayController extends Controller
@@ -28,7 +28,7 @@ class BarangayController extends Controller
 
         $barangays = ($archived ? Barangay::onlyTrashed() : Barangay::query())
             ->with('municipality')
-            ->withCount(['guardians', 'residents', 'puroks', 'users as health_workers_count' => fn (Builder $q) => $q->where('is_active', true)])
+            ->withCount(['guardians', 'residents', 'users as health_workers_count' => fn (Builder $q) => $q->where('is_active', true)])
             ->when($request->integer('municipality'), fn (Builder $q, int $id) => $q->where('municipality_id', $id))
             ->when($request->query('usage') === 'in_use', fn (Builder $q) => $this->inUse($q))
             ->when($request->query('usage') === 'unused', fn (Builder $q) => $q->whereNot(fn (Builder $w) => $this->inUse($w)))
@@ -51,7 +51,6 @@ class BarangayController extends Controller
                 'health_workers' => $b->health_workers_count,
                 'guardians' => $b->guardians_count,
                 'residents' => $b->residents_count,
-                'puroks' => $b->puroks_count,
                 'children' => (int) ($children[$b->id] ?? 0),
                 'archived_at' => $b->deleted_at?->toDateString(),
             ]),
@@ -98,7 +97,7 @@ class BarangayController extends Controller
                 $guardians ? $guardians.' active '.Str::plural('guardian', $guardians) : null,
                 $workers ? $workers.' '.Str::plural('health worker', $workers) : null,
                 // Residents are usually the same guardians; mention them only when nothing else blocks.
-                ! $guardians && ! $workers ? $residents.' '.Str::plural('guardian', $residents).' living in its puroks' : null,
+                ! $guardians && ! $workers ? $residents.' '.Str::plural('guardian', $residents).' living there' : null,
             ])->filter()->join(' and ');
             $message = "{$barangay->name} still has {$inUse}. Move or archive them first.";
             Inertia::flash('toast', ['type' => 'error', 'message' => $message]);

@@ -6,7 +6,6 @@ import {
     ClipboardPlus,
     Landmark,
     LayoutGrid,
-    MapPin,
     MapPinned,
     SlidersHorizontal,
     Smile,
@@ -51,7 +50,6 @@ const adminItems: NavItem[] = [
     { title: 'Health workers', href: '/admin/users', icon: UserCog },
     { title: 'Municipalities', href: '/admin/municipalities', icon: Landmark },
     { title: 'Barangays', href: '/admin/barangays', icon: MapPinned },
-    { title: 'Puroks', href: '/admin/puroks', icon: MapPin },
     {
         title: 'Status settings',
         href: '/admin/statuses',

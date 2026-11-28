@@ -49,7 +49,7 @@ const columns: Column<FollowUpRow>[] = [
                 </Link>
                 <span className="block text-xs text-muted-foreground">
                     {SEX_LABEL[row.sex]} · {formatAge(row.age_months_now)} ·{' '}
-                    {row.purok ?? 'No purok'}
+                    {row.address ?? 'No address'}
                 </span>
             </>
         ),

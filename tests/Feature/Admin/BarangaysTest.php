@@ -3,7 +3,6 @@
 use App\Models\Barangay;
 use App\Models\Guardian;
 use App\Models\Municipality;
-use App\Models\Purok;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -65,10 +64,10 @@ it('blocks archiving a barangay in use and explains why', function () {
 
 it('blocks archiving a barangay where guardians of another barangay live', function () {
     $barangay = Barangay::factory()->create(['name' => 'Tabi']);
-    Guardian::factory()->create(['purok_id' => Purok::factory()->create(['barangay_id' => $barangay->id])->id]);
+    Guardian::factory()->create(['residence_barangay_id' => $barangay->id]);
 
     $this->actingAs($this->admin)->patch("/admin/barangays/{$barangay->id}/archive")
-        ->assertSessionHasErrors(['archive' => 'Tabi still has 1 guardian living in its puroks. Move or archive them first.']);
+        ->assertSessionHasErrors(['archive' => 'Tabi still has 1 guardian living there. Move or archive them first.']);
 });
 
 it('archives and restores an empty barangay like Balaring', function () {
@@ -115,6 +114,5 @@ it('lists barangays with usage counts and filters by municipality, usage and rec
             ->component('admin/barangays/index')
             ->where('barangays.data.1.municipality', 'Boac')
             ->where('barangays.data.1.guardians', 1)
-            ->where('barangays.data.1.puroks', 1)
             ->where('barangays.data.1.health_workers', 0));
 });

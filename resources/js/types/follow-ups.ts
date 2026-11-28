@@ -17,7 +17,7 @@ export type FollowUpRow = {
     days_until: number;
     guardian_name: string;
     contact_number: string | null;
-    purok: string | null;
+    address: string | null;
 };
 
 /** "10 days late", "today", "tomorrow", "in 5 days". */

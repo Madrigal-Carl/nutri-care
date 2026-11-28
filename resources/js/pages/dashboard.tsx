@@ -269,8 +269,8 @@ export default function Dashboard({
                                                 {row.first_name} {row.last_name}
                                             </span>
                                             <span className="text-xs text-muted-foreground">
-                                                {row.purok ?? 'No purok'} · last
-                                                measured{' '}
+                                                {row.address ?? 'No address'} ·
+                                                last measured{' '}
                                                 {formatDate(row.measured_on)}
                                             </span>
                                         </div>

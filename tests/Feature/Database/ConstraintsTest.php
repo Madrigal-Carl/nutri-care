@@ -83,13 +83,10 @@ describe('UNIQUE constraints', function () {
         expect(fn () => insertBarangay('Malbog', insertMunicipality('Boac')))->toThrow(QueryException::class, 'uq_barangays_municipality_name');
     });
 
-    it('rejects a duplicate municipality name and a duplicate purok name within a barangay', function () {
+    it('rejects a duplicate municipality name', function () {
         insertMunicipality('Gasan');
-        $barangay = insertBarangay();
-        DB::table('puroks')->insert(['barangay_id' => $barangay, 'name' => 'Purok 1']);
 
-        expect(fn () => DB::table('municipalities')->insert(['name' => 'Gasan']))->toThrow(QueryException::class, 'uq_municipalities_name')
-            ->and(fn () => DB::table('puroks')->insert(['barangay_id' => $barangay, 'name' => 'Purok 1']))->toThrow(QueryException::class, 'uq_puroks_barangay_name');
+        expect(fn () => DB::table('municipalities')->insert(['name' => 'Gasan']))->toThrow(QueryException::class, 'uq_municipalities_name');
     });
 
     it('rejects a duplicate user email', function () {
@@ -118,12 +115,12 @@ describe('FK RESTRICT', function () {
             ->toThrow(QueryException::class, 'fk_guardians_barangay_id');
     });
 
-    it('blocks hard-deleting a purok that a guardian lives in, and a municipality with barangays', function () {
-        $barangay = insertBarangay();
-        insertGuardian($barangay);
+    it('blocks hard-deleting a barangay that a guardian lives in, and a municipality with barangays', function () {
+        $lives = insertBarangay('Tabi');
+        insertGuardian(insertBarangay(), ['residence_barangay_id' => $lives]);
 
-        expect(fn () => DB::table('puroks')->where('barangay_id', $barangay)->delete())
-            ->toThrow(QueryException::class, 'fk_guardians_purok_id')
+        expect(fn () => DB::table('barangays')->where('id', $lives)->delete())
+            ->toThrow(QueryException::class, 'fk_guardians_residence_barangay_id')
             ->and(fn () => DB::table('municipalities')->delete())
             ->toThrow(QueryException::class, 'fk_barangays_municipality_id');
     });

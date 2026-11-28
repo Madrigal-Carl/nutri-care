@@ -35,7 +35,6 @@ class ChildController extends Controller
 
         $query = ($archived ? $this->archivedRows($user) : $this->activeRows($user))
             ->when($request->string('sex')->toString(), fn (Builder $q, string $sex) => $q->where('c.sex', $sex))
-            ->when($request->string('purok')->toString(), fn (Builder $q, string $puroks) => $q->whereIn('g.purok_id', explode(',', $puroks)))
             ->when(! $archived ? $request->string('status')->toString() : '', fn (Builder $q, string $codes) => $q->whereIn('c.status_code', explode(',', $codes)))
             ->when($request->string('q')->toString(), function (Builder $q, string $term): void {
                 $like = SearchTerm::contains($term);
@@ -194,7 +193,7 @@ class ChildController extends Controller
             DB::raw('TIMESTAMPDIFF(MONTH, c.birth_date, CURDATE()) AS age_months_now'),
             'g.id as guardian_id',
             DB::raw("CONCAT(g.first_name, ' ', g.last_name) AS guardian_name"),
-            DB::raw(GuardianAddress::PUROK.' AS purok'),
+            DB::raw(GuardianAddress::SHORT.' AS address'),
         ];
     }
 
@@ -221,7 +220,7 @@ class ChildController extends Controller
     /**
      * Option counts for the filter dropdowns (active children unless noted).
      *
-     * @return array{statuses: list<array{value: string, label: string, count: int}>, puroks: list<array{value: string, label: string, count: int}>, sexes: array<string, int>, records: array{active: int, archived: int}}
+     * @return array{statuses: list<array{value: string, label: string, count: int}>, sexes: array<string, int>, records: array{active: int, archived: int}}
      */
     private function facets(User $user): array
     {
@@ -232,10 +231,6 @@ class ChildController extends Controller
             'statuses' => array_values(NutritionalStatus::orderBy('sort_order')->get(['code', 'label'])
                 ->map(fn (NutritionalStatus $s) => ['value' => $s->code, 'label' => $s->label, 'count' => (int) ($statusCounts[$s->code] ?? 0)])
                 ->all()),
-            'puroks' => array_values($this->activeRows($user)->reorder()
-                ->select('g.purok_id as value', DB::raw(GuardianAddress::PUROK.' AS label'), DB::raw('COUNT(*) AS count'))
-                ->groupBy('value', 'label')->orderByRaw('LENGTH(label), label')->get()
-                ->map(fn (stdClass $p) => ['value' => (string) $p->value, 'label' => (string) $p->label, 'count' => (int) $p->count])->all()),
             'sexes' => (clone $active)->groupBy('sex')->pluck(DB::raw('COUNT(*)'), 'sex')->map(fn ($n) => (int) $n)->all(),
             'records' => [
                 'active' => (clone $active)->count(),
@@ -245,9 +240,9 @@ class ChildController extends Controller
     }
 
     /**
-     * Guardians for the Register / Edit combobox: name, contact and purok.
+     * Guardians for the Register / Edit combobox: name, contact and house line.
      *
-     * @return list<array{id: int, name: string, contact_number: string|null, purok: string|null}>
+     * @return list<array{id: int, name: string, contact_number: string|null, address: string|null}>
      */
     private function guardianOptions(User $user): array
     {
@@ -255,8 +250,8 @@ class ChildController extends Controller
             ->where('g.barangay_id', $user->barangay_id)
             ->whereNull('g.deleted_at')
             ->orderBy('g.last_name')->orderBy('g.first_name')
-            ->get(['g.id', DB::raw("CONCAT(g.first_name, ' ', g.last_name) AS name"), 'g.contact_number', DB::raw(GuardianAddress::PUROK.' AS purok')])
-            ->map(fn (stdClass $g) => ['id' => (int) $g->id, 'name' => (string) $g->name, 'contact_number' => $g->contact_number, 'purok' => $g->purok])
+            ->get(['g.id', DB::raw("CONCAT(g.first_name, ' ', g.last_name) AS name"), 'g.contact_number', DB::raw(GuardianAddress::SHORT.' AS address')])
+            ->map(fn (stdClass $g) => ['id' => (int) $g->id, 'name' => (string) $g->name, 'contact_number' => $g->contact_number, 'address' => $g->address])
             ->all());
     }
 }

@@ -36,43 +36,29 @@ test('archiving a barangay in use is blocked; Balaring archives and restores', a
     await expect(page.getByRole('row', { name: /Balaring/ })).toBeVisible();
 });
 
-test('the admin adds a purok, and a health worker can pick it in a guardian address', async ({
+test('the admin adds a barangay, and a health worker can pick it in a guardian address', async ({
     page,
     browser,
 }) => {
     await logInAs(page, ADMIN);
-    await page.goto('/admin/barangays?q=Murallon');
-    await page.getByRole('button', { name: 'Actions for Murallon' }).click();
-    await page.getByRole('menuitem', { name: 'Manage puroks' }).click();
-    await expect(page).toHaveURL(/\/admin\/puroks\?/);
-    await expect(page.getByRole('row', { name: /Purok 7/ })).toBeVisible();
-
-    await page.getByRole('button', { name: 'Add purok' }).click();
-    const dialog = page.getByRole('dialog', { name: 'Add purok' });
-    await expect(dialog.locator('#purok_barangay')).toHaveText('Murallon');
-    await dialog.getByLabel('Purok name').fill('Purok 8');
+    await page.goto('/admin/barangays');
+    await page.getByRole('button', { name: 'Add barangay' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Add barangay' });
+    await dialog.locator('#barangay_municipality').click();
+    await page.getByRole('option', { name: 'Gasan', exact: true }).click();
+    await dialog.getByLabel('Barangay name').fill('Bagong Pag-asa');
     await dialog.getByRole('button', { name: 'Save' }).click();
-    await expect(page.getByText('Purok 8, Murallon added.')).toBeVisible();
-
-    // In-use puroks explain why they can't be archived.
-    await page
-        .getByRole('button', { name: 'Actions for Purok 2, Murallon' })
-        .click();
-    await page.getByRole('menuitem', { name: 'Archive' }).click();
-    await expect(page.getByRole('alertdialog')).toContainText(
-        'Can’t archive Purok 2, Murallon yet',
-    );
-    await page.keyboard.press('Escape');
+    await expect(page.getByText('Bagong Pag-asa added.')).toBeVisible();
 
     const worker = await (await browser.newContext()).newPage();
     await logInAs(worker, MARIA);
     await worker.goto('/guardians');
     await worker.getByRole('button', { name: 'Add guardian' }).click();
-    await worker
-        .getByRole('dialog', { name: 'Add guardian' })
-        .locator('#guardian_purok_id')
-        .click();
+    const form = worker.getByRole('dialog', { name: 'Add guardian' });
+    await form.locator('#guardian_municipality').click();
+    await worker.getByRole('option', { name: 'Gasan', exact: true }).click();
+    await form.locator('#guardian_residence_barangay_id').click();
     await expect(
-        worker.getByRole('option', { name: 'Purok 8', exact: true }),
+        worker.getByRole('option', { name: 'Bagong Pag-asa', exact: true }),
     ).toBeVisible();
 });

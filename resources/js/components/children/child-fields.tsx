@@ -96,7 +96,7 @@ export function ChildFields({ data, setData, errors }: Props) {
     );
 }
 
-/** Guardian Combobox with name, contact and purok on each option. */
+/** Guardian Combobox with name, contact and house line on each option. */
 export function GuardianPicker({
     guardians,
     value,
@@ -116,7 +116,7 @@ export function GuardianPicker({
                 options={guardians.map((g) => ({
                     value: String(g.id),
                     label: g.name,
-                    description: [g.contact_number, g.purok]
+                    description: [g.contact_number, g.address]
                         .filter(Boolean)
                         .join(' · '),
                 }))}

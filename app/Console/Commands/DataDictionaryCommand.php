@@ -40,7 +40,7 @@ class DataDictionaryCommand extends Command
     ];
 
     /** The domain tables in reading order (parents before children). */
-    private const TABLE_ORDER = ['municipalities', 'barangays', 'puroks', 'users', 'guardians', 'children', 'measurements', 'nutritional_statuses', 'bmi_for_age_standards'];
+    private const TABLE_ORDER = ['municipalities', 'barangays', 'users', 'guardians', 'children', 'measurements', 'nutritional_statuses', 'bmi_for_age_standards'];
 
     private string $schema;
 

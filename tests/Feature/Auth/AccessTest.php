@@ -57,10 +57,10 @@ describe('login rules', function () {
     it('still returns to an intended page the role can open', function () {
         $admin = User::factory()->admin()->create();
 
-        $response = $this->withSession(['url.intended' => url('/admin/puroks')])
+        $response = $this->withSession(['url.intended' => url('/admin/municipalities')])
             ->post(route('login.store'), ['email' => $admin->email, 'password' => 'password']);
 
-        $response->assertRedirect(url('/admin/puroks'));
+        $response->assertRedirect(url('/admin/municipalities'));
     });
 
     it('sends a health worker to /dashboard after login and records the login time', function () {

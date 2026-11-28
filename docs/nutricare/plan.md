@@ -32,7 +32,7 @@
 |---|---|
 | `users.last_login_at` | **Added** (nullable TIMESTAMP, set by a `Login` event listener). The Health workers table needs "last login"; the spec lists no column for it. Noted as a deviation. |
 | Never-measured children | `vw_child_latest_status` LEFT JOINs the latest measurement, so they appear with NULL status. `is_overdue` = 0 for them. |
-| Purok | A row in `puroks` (barangay → municipality), picked in the guardian form. Replaced the earlier `REGEXP_SUBSTR(address, 'Purok [0-9]+')` parsing of a free-text address. |
+| Address | `guardians.residence_barangay_id` (barangay → municipality, picked from dropdowns) plus a free-text house line. Replaced the earlier `REGEXP_SUBSTR(address, 'Purok [0-9]+')` parsing; puroks are no longer a column or filter. |
 | Trigger errors in the UI | `bootstrap/app.php` renders any `QueryException` with SQLSTATE `45000` as a `ValidationException` under key `db` (redirect back). `MeasurementController` catches it and rethrows it under `measured_on`. Archive actions pre-check counts so the UI shows the blocked dialog; the trigger is the safety net. |
 | Login refusal keys | Inactive → error on `email`: "Your account is deactivated. Contact your administrator." Unverified → error on `unverified` (rendered as the amber notice). |
 | Role redirect | Bind `Laravel\Fortify\Contracts\LoginResponse` to `App\Http\Responses\LoginResponse`: admin → `/admin`, health worker → `/dashboard`. |
@@ -145,9 +145,9 @@ Order: barangays → users columns → guardians → children → measurements �
 
 **Files:** `app/Http/Controllers/{ChildController,GuardianController}.php`, `app/Http/Requests/{StoreChildRequest,UpdateChildRequest,StoreGuardianRequest,UpdateGuardianRequest}.php`, `routes/web.php`, `resources/js/pages/children/{index,show}.tsx`, `resources/js/pages/guardians/index.tsx`; Test: `tests/Feature/{ChildrenTest,GuardiansTest}.php`
 
-Routes per 04: `index, store, update, PATCH {id}/archive, PATCH {id}/restore` (+ `children.show`), behind `permission:manage children|manage guardians`. Index filters `q` (escaped, **RF5**), `status[]`, `sex`, `purok[]`, `records=archived`, `children=has|none`. Store-child-with-new-guardian runs inside `DB::transaction()`.
+Routes per 04: `index, store, update, PATCH {id}/archive, PATCH {id}/restore` (+ `children.show`), behind `permission:manage children|manage guardians`. Index filters `q` (escaped, **RF5**), `status[]`, `sex`, `records=archived`, `children=has|none`. Store-child-with-new-guardian runs inside `DB::transaction()`.
 
-- [ ] Tests: `store with existing guardian`, `store with new guardian is atomic: forced child failure leaves no guardian`, `validation: future birth date, 145 months, bad contact`, `filters status/sex/purok/records/q`, `archive/restore child`, `archive guardian blocked while active children` (redirects with error, row unchanged), `no DELETE routes exist`, **RF5** `q = "%" returns no rows when no name contains a percent sign`.
+- [ ] Tests: `store with existing guardian`, `store with new guardian is atomic: forced child failure leaves no guardian`, `validation: future birth date, 145 months, bad contact`, `filters status/sex/records/q`, `archive/restore child`, `archive guardian blocked while active children` (redirects with error, row unchanged), `no DELETE routes exist`, **RF5** `q = "%" returns no rows when no name contains a percent sign`.
 - [ ] Implement; build pages from `Children.dc.html`, `ChildProfile.dc.html` (GrowthChart with WHO bands + shaded priority periods; history from `vw_measurement_assessments` + archived greyed), `Guardians.dc.html`. PASS, commit.
 
 ### Task 3.3: Record measurement + live preview

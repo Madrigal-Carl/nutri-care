@@ -4,7 +4,6 @@ namespace Database\Factories;
 
 use App\Models\Barangay;
 use App\Models\Guardian;
-use App\Models\Purok;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -22,8 +21,8 @@ class GuardianFactory extends Factory
             'last_name' => fake()->lastName(),
             'contact_number' => '09'.fake()->numerify('#########'),
             'barangay_id' => Barangay::factory(),
-            // Lives in a purok of the barangay that manages the record, unless a test says otherwise.
-            'purok_id' => fn (array $attributes) => Purok::factory()->create(['barangay_id' => $attributes['barangay_id']])->id,
+            // Lives in the barangay that manages the record, unless a test says otherwise.
+            'residence_barangay_id' => fn (array $attributes) => $attributes['barangay_id'],
             'address_line' => 'House '.fake()->buildingNumber(),
         ];
     }

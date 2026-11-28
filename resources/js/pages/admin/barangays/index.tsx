@@ -2,7 +2,6 @@ import { Head, router, useForm } from '@inertiajs/react';
 import { Plus, SearchX } from 'lucide-react';
 import { useState } from 'react';
 import BarangayController from '@/actions/App/Http/Controllers/Admin/BarangayController';
-import PurokController from '@/actions/App/Http/Controllers/Admin/PurokController';
 import { Combobox } from '@/components/app/combobox';
 import { ConfirmDialog } from '@/components/app/confirm-dialog';
 import { DataPagination } from '@/components/app/data-pagination';
@@ -37,7 +36,6 @@ type BarangayRow = {
     health_workers: number;
     guardians: number;
     residents: number;
-    puroks: number;
     children: number;
     archived_at: string | null;
 };
@@ -63,7 +61,7 @@ function inUse(row: BarangayRow): string | null {
             : null,
         // Residents are usually the same guardians; mention them only when nothing else blocks.
         row.guardians === 0 && row.health_workers === 0 && row.residents > 0
-            ? `${plural(row.residents, 'guardian')} living in its puroks`
+            ? `${plural(row.residents, 'guardian')} living there`
             : null,
     ].filter(Boolean);
 
@@ -84,12 +82,6 @@ const columns: Column<BarangayRow>[] = [
                 </span>
             </>
         ),
-    },
-    {
-        key: 'puroks',
-        header: 'Puroks',
-        className: 'text-right tabular-nums',
-        cell: (row) => row.puroks,
     },
     {
         key: 'workers',
@@ -174,19 +166,6 @@ export default function AdminBarangays({
                             onRestore={() =>
                                 setConfirming({ row, action: 'restore' })
                             }
-                            extra={{
-                                label: 'Manage puroks',
-                                onSelect: () =>
-                                    router.visit(
-                                        PurokController.index({
-                                            query: {
-                                                municipality:
-                                                    row.municipality_id,
-                                                barangay: row.id,
-                                            },
-                                        }),
-                                    ),
-                            }}
                         />
                     )}
                     toolbar={
@@ -367,8 +346,6 @@ export default function AdminBarangays({
                                 Health workers
                             </dt>
                             <dd>{viewing.health_workers} active</dd>
-                            <dt className="text-muted-foreground">Puroks</dt>
-                            <dd>{viewing.puroks} active</dd>
                             <dt className="text-muted-foreground">Guardians</dt>
                             <dd>{viewing.guardians} active</dd>
                             <dt className="text-muted-foreground">Children</dt>

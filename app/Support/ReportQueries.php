@@ -394,7 +394,7 @@ class ReportQueries
     }
 
     /**
-     * Children with a follow-up date, with the guardian and purok, and the days until
+     * Children with a follow-up date, with the guardian and house line, and the days until
      * the next check-up (negative = late).
      */
     public function followUps(): Builder
@@ -407,7 +407,7 @@ class ReportQueries
                 's.bmi', 's.status_code', 's.status_label', 's.measured_on', 's.next_checkup_on',
                 DB::raw('DATEDIFF(s.next_checkup_on, CURDATE()) AS days_until'),
                 DB::raw("CONCAT(g.first_name, ' ', g.last_name) AS guardian_name"), 'g.contact_number',
-                DB::raw(GuardianAddress::PUROK.' AS purok'),
+                DB::raw(GuardianAddress::SHORT.' AS address'),
             ]);
     }
 }

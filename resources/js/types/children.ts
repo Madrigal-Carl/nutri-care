@@ -14,7 +14,8 @@ export type ChildRow = {
     age_months_now: number;
     guardian_id: number;
     guardian_name: string;
-    purok: string | null;
+    /** House line, plus the barangay when the guardian lives outside the record's barangay. */
+    address: string | null;
     bmi: number | null;
     status_code: StatusCode | null;
     status_label: string | null;
@@ -28,5 +29,5 @@ export type GuardianOption = {
     id: number;
     name: string;
     contact_number: string | null;
-    purok: string | null;
+    address: string | null;
 };

@@ -20,15 +20,15 @@ Problems:
 
 ## 1NF: atomic values, no repeating groups
 
-One row per child per weigh-in. Names are split into first, middle and last, and the address into the house/landmark line and the purok. The municipality drops "Marinduque": the system covers one province. Each row is identified by the composite key **(child_code, measured_on)**, using the child code the health centre already assigns.
+One row per child per weigh-in. Names are split into first, middle and last, and the address into the house line (house no., purok, landmark) and the barangay. The municipality drops "Marinduque": the system covers one province. Each row is identified by the composite key **(child_code, measured_on)**, using the child code the health centre already assigns.
 
-| child_code | measured_on | first | middle | last | sex | birth_date | g_first | g_last | contact | address_line | purok | barangay | municipality | weight_kg | height_cm | bmi | age_months | status_code | status_label | recorded_by |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| NC-2025-0001 | 2025-04-21 | Ana | | Reyes | female | 2019-01-20 | Rosa | Reyes | 09175550142 | House 12, near the barangay hall | Purok 2 | Murallon | Boac | 16.30 | 114.2 | 12.50 | 75 | W | Wasted | Maria Dela Cruz |
-| NC-2025-0001 | 2025-07-21 | Ana | | Reyes | female | 2019-01-20 | Rosa | Reyes | 09175550142 | House 12, near the barangay hall | Purok 2 | Murallon | Boac | 17.20 | 115.5 | 12.89 | 78 | N | Normal | Maria Dela Cruz |
-| NC-2025-0001 | 2026-10-21 | Ana | | Reyes | female | 2019-01-20 | Rosa | Reyes | 09175550142 | House 12, near the barangay hall | Purok 2 | Murallon | Boac | 21.40 | 122.0 | 14.38 | 93 | N | Normal | Jose Aquino |
-| NC-2025-0002 | 2025-11-06 | Elijah | Fernandez | Reyes | male | 2022-08-21 | Rosa | Reyes | 09175550142 | House 12, near the barangay hall | Purok 2 | Murallon | Boac | 16.05 | 98.8 | 16.44 | 38 | N | Normal | Jose Aquino |
-| NC-2025-0002 | 2026-10-17 | Elijah | Fernandez | Reyes | male | 2022-08-21 | Rosa | Reyes | 09175550142 | House 12, near the barangay hall | Purok 2 | Murallon | Boac | 17.53 | 105.2 | 15.84 | 49 | N | Normal | Jose Aquino |
+| child_code | measured_on | first | middle | last | sex | birth_date | g_first | g_last | contact | address_line | barangay | municipality | weight_kg | height_cm | bmi | age_months | status_code | status_label | recorded_by |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| NC-2025-0001 | 2025-04-21 | Ana | | Reyes | female | 2019-01-20 | Rosa | Reyes | 09175550142 | House 12, Purok 2, near the barangay hall | Murallon | Boac | 16.30 | 114.2 | 12.50 | 75 | W | Wasted | Maria Dela Cruz |
+| NC-2025-0001 | 2025-07-21 | Ana | | Reyes | female | 2019-01-20 | Rosa | Reyes | 09175550142 | House 12, Purok 2, near the barangay hall | Murallon | Boac | 17.20 | 115.5 | 12.89 | 78 | N | Normal | Maria Dela Cruz |
+| NC-2025-0001 | 2026-10-21 | Ana | | Reyes | female | 2019-01-20 | Rosa | Reyes | 09175550142 | House 12, Purok 2, near the barangay hall | Murallon | Boac | 21.40 | 122.0 | 14.38 | 93 | N | Normal | Jose Aquino |
+| NC-2025-0002 | 2025-11-06 | Elijah | Fernandez | Reyes | male | 2022-08-21 | Rosa | Reyes | 09175550142 | House 12, Purok 2, near the barangay hall | Murallon | Boac | 16.05 | 98.8 | 16.44 | 38 | N | Normal | Jose Aquino |
+| NC-2025-0002 | 2026-10-17 | Elijah | Fernandez | Reyes | male | 2022-08-21 | Rosa | Reyes | 09175550142 | House 12, Purok 2, near the barangay hall | Murallon | Boac | 17.53 | 105.2 | 15.84 | 49 | N | Normal | Jose Aquino |
 
 The table is in 1NF, but the child and guardian columns repeat on every weigh-in.
 
@@ -38,10 +38,10 @@ With the key (child_code, measured_on), every child and guardian column depends 
 
 **CHILD** (key: child_code)
 
-| child_code | first | middle | last | sex | birth_date | g_first | g_last | contact | address_line | purok | barangay | municipality |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| NC-2025-0001 | Ana | | Reyes | female | 2019-01-20 | Rosa | Reyes | 09175550142 | House 12, near the barangay hall | Purok 2 | Murallon | Boac |
-| NC-2025-0002 | Elijah | Fernandez | Reyes | male | 2022-08-21 | Rosa | Reyes | 09175550142 | House 12, near the barangay hall | Purok 2 | Murallon | Boac |
+| child_code | first | middle | last | sex | birth_date | g_first | g_last | contact | address_line | barangay | municipality |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| NC-2025-0001 | Ana | | Reyes | female | 2019-01-20 | Rosa | Reyes | 09175550142 | House 12, Purok 2, near the barangay hall | Murallon | Boac |
+| NC-2025-0002 | Elijah | Fernandez | Reyes | male | 2022-08-21 | Rosa | Reyes | 09175550142 | House 12, Purok 2, near the barangay hall | Murallon | Boac |
 
 **MEASUREMENT** (key: child_code, measured_on)
 
@@ -61,9 +61,8 @@ Each transitive dependency moves to its own table, and every derived value leave
 
 | Transitive dependency | Resolution |
 |---|---|
-| child → guardian → contact, address_line, purok | **guardians** table; `children.guardian_id` FK |
-| guardian → purok → barangay | **puroks** table; `guardians.purok_id` FK (the purok names are picked from a list, not typed) |
-| purok → barangay → municipality | **barangays** and **municipalities** tables; `puroks.barangay_id`, `barangays.municipality_id` FKs |
+| child → guardian → contact, address_line, barangay | **guardians** table; `children.guardian_id` FK |
+| guardian → barangay → municipality | **barangays** and **municipalities** tables; `guardians.residence_barangay_id`, `barangays.municipality_id` FKs (picked from lists, not typed) |
 | measurement → recorded_by (name) → the person's other details | **users** table; `measurements.recorded_by` FK (and `children.registered_by`) |
 | status_code → label, needs_assistance, check-up interval | **nutritional_statuses** lookup table |
 | (weight, height) → bmi | not stored as input: `measurements.bmi` is a **generated column** |
@@ -86,12 +85,6 @@ Surrogate `id` keys replace the composite natural keys, so a corrected child cod
 |---|---|---|
 | 41 | 1 | Murallon |
 
-**puroks**
-
-| id | barangay_id | name |
-|---|---|---|
-| 2 | 41 | Purok 2 |
-
 **users** (health workers shown)
 
 | id | name | barangay_id |
@@ -101,9 +94,9 @@ Surrogate `id` keys replace the composite natural keys, so a corrected child cod
 
 **guardians**
 
-| id | first_name | last_name | contact_number | purok_id | address_line | barangay_id |
+| id | first_name | last_name | contact_number | residence_barangay_id | address_line | barangay_id |
 |---|---|---|---|---|---|---|
-| 1 | Rosa | Reyes | 09175550142 | 2 | House 12, near the barangay hall | 41 |
+| 1 | Rosa | Reyes | 09175550142 | 41 | House 12, Purok 2, near the barangay hall | 41 |
 
 **children**
 
@@ -148,8 +141,8 @@ Surrogate `id` keys replace the composite natural keys, so a corrected child cod
 
 ### Design notes
 
-- **Address.** A guardian points to a purok; the purok gives the barangay and the barangay gives the municipality, so none of them is retyped (or misspelled) per guardian. Only the optional house/landmark line is free text. The admin maintains the three lists.
-- **`guardians.barangay_id`** is not the address. It is the barangay whose health workers manage the record, which can differ from where the guardian lives (a family registered in Murallon may live in a purok of Tabi). It depends on the guardian alone, so 3NF holds.
+- **Address.** A guardian points to the barangay they live in, and the barangay gives the municipality, so neither is retyped (or misspelled) per guardian. Only the optional house line (house no., street, purok or landmark) is free text. The admin maintains both lists.
+- **`guardians.barangay_id`** is not the address. It is the barangay whose health workers manage the record, which can differ from where the guardian lives (a family registered in Murallon may live in Tabi). It depends on the guardian alone, so 3NF holds.
 - **Province** is not stored: NutriCare covers Marinduque only.
 - **Remarks** from the masterlist become `measurements.notes`, an optional, non-key attribute of the weigh-in.
-- **Archiving** uses a nullable `deleted_at` on municipalities, barangays, puroks, guardians, children and measurements. That is state on the row, not a new dependency, so 3NF is unchanged.
+- **Archiving** uses a nullable `deleted_at` on municipalities, barangays, guardians, children and measurements. That is state on the row, not a new dependency, so 3NF is unchanged.

@@ -31,7 +31,6 @@ class GuardianController extends Controller
 
         $query = $this->rows($user)
             ->{$archived ? 'whereNotNull' : 'whereNull'}('g.deleted_at')
-            ->when($request->string('purok')->toString(), fn (Builder $q, string $puroks) => $q->whereIn('g.purok_id', explode(',', $puroks)))
             ->when($request->query('children') === 'has', fn (Builder $q) => $q->having('active_children', '>', 0))
             ->when($request->query('children') === 'none', fn (Builder $q) => $q->having('active_children', '=', 0))
             ->when($request->string('q')->toString(), function (Builder $q, string $term): void {
@@ -110,25 +109,21 @@ class GuardianController extends Controller
             ->where('g.barangay_id', $user->barangay_id)
             ->groupBy('g.id')
             ->select([
-                'g.id', 'g.first_name', 'g.last_name', 'g.contact_number', 'g.purok_id', 'g.address_line',
+                'g.id', 'g.first_name', 'g.last_name', 'g.contact_number', 'g.residence_barangay_id', 'g.address_line',
                 DB::raw(GuardianAddress::FULL.' AS address'),
-                DB::raw(GuardianAddress::PUROK.' AS purok'),
                 DB::raw('COUNT(c.id) AS active_children'),
                 'g.deleted_at as archived_at',
             ]);
     }
 
     /**
-     * @return array{puroks: list<array{value: string, label: string, count: int}>, children: array{has: int, none: int}, records: array{active: int, archived: int}}
+     * @return array{children: array{has: int, none: int}, records: array{active: int, archived: int}}
      */
     private function facets(User $user): array
     {
         $active = DB::query()->fromSub($this->rows($user)->whereNull('g.deleted_at'), 'r');
 
         return [
-            'puroks' => array_values((clone $active)->select('purok_id as value', 'purok as label', DB::raw('COUNT(*) AS count'))
-                ->groupBy('purok_id', 'purok')->orderByRaw('LENGTH(purok), purok')->get()
-                ->map(fn (stdClass $p) => ['value' => (string) $p->value, 'label' => (string) $p->label, 'count' => (int) $p->count])->all()),
             'children' => [
                 'has' => (clone $active)->where('active_children', '>', 0)->count(),
                 'none' => (clone $active)->where('active_children', 0)->count(),

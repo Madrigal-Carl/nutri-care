@@ -19,7 +19,7 @@ import { cn } from '@/lib/utils';
 export type ComboboxOption = {
     value: string;
     label: string;
-    /** Secondary line, e.g. "0917 555 0142 · Purok 2". */
+    /** Secondary line, e.g. "0917 555 0142 · House 12, near the chapel". */
     description?: string;
 };
 
