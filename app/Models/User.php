@@ -37,6 +37,13 @@ class User extends Authenticatable implements MustVerifyEmail
     use HasFactory, HasRoles, Notifiable;
 
     /**
+     * Mirrors the column default so a freshly created model is active in memory too.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = ['is_active' => true];
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>

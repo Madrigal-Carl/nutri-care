@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Barangay;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -31,6 +32,23 @@ class UserFactory extends Factory
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
         ];
+    }
+
+    /**
+     * A city administrator: role admin, no barangay.
+     */
+    public function admin(): static
+    {
+        return $this->afterCreating(fn (User $user) => $user->assignRole('admin'));
+    }
+
+    /**
+     * A health worker assigned to a barangay (a new one unless given).
+     */
+    public function healthWorker(?Barangay $barangay = null): static
+    {
+        return $this->state(fn () => ['barangay_id' => $barangay?->id ?? Barangay::factory()])
+            ->afterCreating(fn (User $user) => $user->assignRole('health_worker'));
     }
 
     /**
