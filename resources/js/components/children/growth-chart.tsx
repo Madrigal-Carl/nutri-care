@@ -116,8 +116,8 @@ export function GrowthChart({
                             dataKey={key}
                             stackId="bands"
                             stroke="none"
-                            fill={STATUS[code].badgeBg}
-                            fillOpacity={0.9}
+                            fill={STATUS[code].fill}
+                            fillOpacity={0.16}
                             isAnimationActive={false}
                             activeDot={false}
                         />
@@ -195,7 +195,7 @@ export function GrowthChart({
                         <span
                             className="size-2.5 rounded-sm"
                             style={{
-                                background: STATUS[code].badgeBg,
+                                background: `color-mix(in srgb, ${STATUS[code].fill} 25%, transparent)`,
                                 outline: `1px solid ${STATUS[code].fill}`,
                             }}
                             aria-hidden

@@ -6,7 +6,7 @@ import { EmptyState } from '@/components/app/empty-state';
 import { PageHeader } from '@/components/app/page-header';
 import { StatusBadge } from '@/components/app/status-badge';
 import { Button } from '@/components/ui/button';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { formatAge, formatDate, SEX_LABEL } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { dueText } from '@/types/follow-ups';
@@ -157,35 +157,43 @@ export default function FollowUps({ tab, counts, rows, barangay }: Props) {
                             </TabsTrigger>
                         ))}
                     </TabsList>
-                </Tabs>
-                <h2 className="hidden text-lg font-semibold print:block">
-                    {current.label} ({counts[tab]})
-                </h2>
+                    <h2 className="hidden text-lg font-semibold print:block">
+                        {current.label} ({counts[tab]})
+                    </h2>
 
-                <DataTable
-                    columns={columns}
-                    rows={rows}
-                    getRowKey={(row) => row.id}
-                    getRowActions={(row) => (
-                        <Button
-                            variant={row.days_until < 0 ? 'default' : 'outline'}
-                            size="sm"
-                            asChild
-                            className="print:hidden"
-                        >
-                            <Link href={`/measurements/create?child=${row.id}`}>
-                                Measure now
-                            </Link>
-                        </Button>
-                    )}
-                    emptyState={
-                        <EmptyState
-                            icon={CalendarCheck}
-                            title="Nothing here"
-                            text={current.empty}
+                    <TabsContent value={tab}>
+                        <DataTable
+                            columns={columns}
+                            rows={rows}
+                            getRowKey={(row) => row.id}
+                            getRowActions={(row) => (
+                                <Button
+                                    variant={
+                                        row.days_until < 0
+                                            ? 'default'
+                                            : 'outline'
+                                    }
+                                    size="sm"
+                                    asChild
+                                    className="print:hidden"
+                                >
+                                    <Link
+                                        href={`/measurements/create?child=${row.id}`}
+                                    >
+                                        Measure now
+                                    </Link>
+                                </Button>
+                            )}
+                            emptyState={
+                                <EmptyState
+                                    icon={CalendarCheck}
+                                    title="Nothing here"
+                                    text={current.empty}
+                                />
+                            }
                         />
-                    }
-                />
+                    </TabsContent>
+                </Tabs>
 
                 <p className="text-sm text-muted-foreground">
                     Each status has its own check-up interval (priority children
