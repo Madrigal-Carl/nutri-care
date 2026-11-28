@@ -15,6 +15,8 @@ type Props = {
     /** Omit where the row is already on its own page (measurement history). */
     onView?: () => void;
     onEdit?: () => void;
+    /** One extra item for active rows, after Edit (e.g. Resend invite). */
+    extra?: { label: string; onSelect: () => void };
     /** Omit for rows that can't be archived (Status settings). */
     onArchive?: () => void;
     onRestore?: () => void;
@@ -31,6 +33,7 @@ export function RowActions({
     archived = false,
     onView,
     onEdit,
+    extra,
     onArchive,
     onRestore,
     archiveLabel = 'Archive',
@@ -63,6 +66,11 @@ export function RowActions({
                         {onEdit && (
                             <DropdownMenuItem onSelect={onEdit}>
                                 Edit
+                            </DropdownMenuItem>
+                        )}
+                        {extra && (
+                            <DropdownMenuItem onSelect={extra.onSelect}>
+                                {extra.label}
                             </DropdownMenuItem>
                         )}
                         {onArchive && (

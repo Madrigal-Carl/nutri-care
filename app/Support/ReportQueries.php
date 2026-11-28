@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\NutritionalStatus;
+use App\Models\User;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -16,12 +17,14 @@ class ReportQueries
     /** Purok is the "Purok N" part of the guardian's free-text address. */
     public const PUROK = "REGEXP_SUBSTR(g.address, 'Purok [0-9]+')";
 
-    public function __construct(private int $barangayId) {}
+    /** @param  int|null  $barangayId  null = city-wide (administrator) */
+    public function __construct(private ?int $barangayId = null) {}
 
-    /** Active children of the barangay with their latest status (one row each). */
+    /** Active children (of the barangay, or city-wide) with their latest status, one row each. */
     public function latest(): Builder
     {
-        return DB::table('vw_child_latest_status', 's')->where('s.barangay_id', $this->barangayId);
+        return DB::table('vw_child_latest_status', 's')
+            ->when($this->barangayId !== null, fn (Builder $q) => $q->where('s.barangay_id', $this->barangayId));
     }
 
     /**
@@ -85,7 +88,7 @@ class ReportQueries
                   JOIN vw_measurement_assessments a ON a.measured_on <= mo.month_end
                   JOIN children c  ON c.id = a.child_id AND c.deleted_at IS NULL
                   JOIN guardians g ON g.id = c.guardian_id
-                 WHERE g.barangay_id = ?
+                 WHERE (? IS NULL OR g.barangay_id = ?)
             )
             SELECT DATE_FORMAT(mo.month_end, '%Y-%m') AS month,
                    COUNT(r.month_end)                AS count
@@ -93,9 +96,60 @@ class ReportQueries
               LEFT JOIN ranked r ON r.month_end = mo.month_end AND r.rn = 1 AND r.needs_assistance = 1
              GROUP BY mo.month_end
              ORDER BY mo.month_end
-            SQL, [$months - 1, $months, $this->barangayId]);
+            SQL, [$months - 1, $months, $this->barangayId, $this->barangayId]);
 
         return array_map(fn (object $r) => ['month' => $r->month, 'count' => (int) $r->count], $rows);
+    }
+
+    /**
+     * Check-ups in the last 30 days that were on time: measured on or before the date the
+     * previous measurement set (LAG over each child's measurements).
+     *
+     * @return array{checkups: int, on_time: int}
+     */
+    public function onTimeCheckups(): array
+    {
+        $row = DB::selectOne(<<<'SQL'
+            WITH seq AS (
+                SELECT a.measured_on,
+                       LAG(a.measured_on)           OVER w AS previous_on,
+                       LAG(a.checkup_interval_days) OVER w AS previous_interval
+                  FROM vw_measurement_assessments a
+                  JOIN children c  ON c.id = a.child_id
+                  JOIN guardians g ON g.id = c.guardian_id
+                 WHERE (? IS NULL OR g.barangay_id = ?)
+                WINDOW w AS (PARTITION BY a.child_id ORDER BY a.measured_on)
+            )
+            SELECT COUNT(*)                                                         AS checkups,
+                   COALESCE(SUM(measured_on <= previous_on + INTERVAL previous_interval DAY), 0) AS on_time
+              FROM seq
+             WHERE previous_interval IS NOT NULL
+               AND measured_on >= CURDATE() - INTERVAL 30 DAY
+            SQL, [$this->barangayId, $this->barangayId]);
+
+        return ['checkups' => (int) $row->checkups, 'on_time' => (int) $row->on_time];
+    }
+
+    /**
+     * Active measurements recorded this month per health worker (inactive accounts included, with 0).
+     *
+     * @return list<array{id: int, name: string, barangay: string|null, is_active: bool, measurements: int}>
+     */
+    public function healthWorkerActivity(): array
+    {
+        return DB::table('users', 'u')
+            ->join('model_has_roles as mr', fn ($j) => $j->on('mr.model_id', '=', 'u.id')->where('mr.model_type', User::class))
+            ->join('roles as r', fn ($j) => $j->on('r.id', '=', 'mr.role_id')->where('r.name', 'health_worker'))
+            ->leftJoin('barangays as b', 'b.id', '=', 'u.barangay_id')
+            ->leftJoin('measurements as m', fn ($j) => $j->on('m.recorded_by', '=', 'u.id')
+                ->whereNull('m.deleted_at')
+                ->whereRaw("m.measured_on >= DATE_FORMAT(CURDATE(), '%Y-%m-01')"))
+            ->when($this->barangayId !== null, fn (Builder $q) => $q->where('u.barangay_id', $this->barangayId))
+            ->groupBy('u.id', 'u.name', 'b.name', 'u.is_active')
+            ->orderByDesc(DB::raw('COUNT(m.id)'))->orderBy('u.name')
+            ->get(['u.id', 'u.name', 'b.name as barangay', 'u.is_active', DB::raw('COUNT(m.id) AS measurements')])
+            ->map(fn (object $r) => ['id' => $r->id, 'name' => $r->name, 'barangay' => $r->barangay, 'is_active' => (bool) $r->is_active, 'measurements' => (int) $r->measurements])
+            ->all();
     }
 
     /**

@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\AccountSetupController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\ChildController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FollowUpController;
@@ -50,7 +52,17 @@ Route::middleware(['auth', 'verified', 'role:health_worker'])->group(function ()
 
 // Administrator area.
 Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::inertia('/', 'admin/dashboard')->name('dashboard');
+    Route::get('/', AdminDashboardController::class)->name('dashboard');
+
+    // Health worker accounts: deactivated and reactivated, never deleted.
+    Route::middleware('permission:manage users')->controller(UserController::class)->group(function () {
+        Route::get('users', 'index')->name('users.index');
+        Route::post('users', 'store')->name('users.store');
+        Route::put('users/{user}', 'update')->name('users.update');
+        Route::post('users/{user}/invite', 'resendInvite')->name('users.invite');
+        Route::patch('users/{user}/deactivate', 'deactivate')->name('users.deactivate');
+        Route::patch('users/{user}/reactivate', 'reactivate')->name('users.reactivate');
+    });
 });
 
 require __DIR__.'/settings.php';
