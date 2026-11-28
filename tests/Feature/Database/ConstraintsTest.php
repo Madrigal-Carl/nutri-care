@@ -85,7 +85,7 @@ describe('UNIQUE constraints', function () {
     it('rejects a duplicate user email', function () {
         insertUser(null, 'same@nutricare.test');
 
-        expect(fn () => insertUser(null, 'same@nutricare.test'))->toThrow(QueryException::class, 'users_email_unique');
+        expect(fn () => insertUser(null, 'same@nutricare.test'))->toThrow(QueryException::class, 'uq_users_email');
     });
 });
 

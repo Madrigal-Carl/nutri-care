@@ -12,13 +12,14 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('users', function (Blueprint $table) {
-            $table->id();
-            $table->string('name');
-            $table->string('email')->unique();
-            $table->timestamp('email_verified_at')->nullable();
-            $table->string('password');
-            $table->rememberToken();
-            $table->timestamps();
+            $table->id()->comment('Primary key');
+            $table->string('name')->comment('Full name shown on records the user created');
+            $table->string('email')->unique('uq_users_email')->comment('Login email, unique');
+            $table->timestamp('email_verified_at')->nullable()->comment('Set when the invite link is used; NULL = pending');
+            $table->string('password')->comment('Bcrypt hash; random until the invite is accepted');
+            $table->string('remember_token', 100)->nullable()->comment('"Remember me" session token');
+            $table->timestamp('created_at')->nullable()->comment('When the account was created');
+            $table->timestamp('updated_at')->nullable()->comment('When the account was last changed');
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {

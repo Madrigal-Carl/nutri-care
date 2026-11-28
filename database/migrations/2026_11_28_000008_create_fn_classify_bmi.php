@@ -16,8 +16,14 @@ return new class extends Migration
         DB::unprepared(<<<'SQL'
             -- Returns SW / W / N / OW / OB for a BMI at a given sex and age in months,
             -- using the WHO cut-off row stored in bmi_for_age_standards. NULL if out of range.
-            CREATE FUNCTION fn_classify_bmi(p_sex ENUM('male','female'), p_age_months INT, p_bmi DECIMAL(5,2))
-            RETURNS CHAR(2)
+            -- Parameter and result collations are pinned to the tables' collation, so the function
+            -- also works in a database created with MySQL 8's default (utf8mb4_0900_ai_ci).
+            CREATE FUNCTION fn_classify_bmi(
+                p_sex ENUM('male','female') CHARSET utf8mb4 COLLATE utf8mb4_unicode_ci,
+                p_age_months INT,
+                p_bmi DECIMAL(5,2)
+            )
+            RETURNS CHAR(2) CHARSET utf8mb4 COLLATE utf8mb4_unicode_ci
             READS SQL DATA DETERMINISTIC
             BEGIN
               DECLARE v_severe_low, v_low, v_high, v_very_high DECIMAL(5,2);

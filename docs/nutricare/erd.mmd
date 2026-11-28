@@ -1,0 +1,81 @@
+%% NutriCare ERD (crow's foot), drawn from the migrated schema. Render: npx @mermaid-js/mermaid-cli -i erd.mmd -o erd.png
+%% Spatie's permission tables attach to USERS and are left out for readability (see data-dictionary.md).
+%% NUTRITIONAL_STATUSES and BMI_FOR_AGE_STANDARDS have no FK from MEASUREMENTS: fn_classify_bmi joins
+%% them at query time, so a child's status is derived and never stored.
+erDiagram
+    BARANGAYS ||--o{ GUARDIANS : "is home to"
+    BARANGAYS |o--o{ USERS : "is served by"
+    GUARDIANS ||--|{ CHILDREN : "cares for"
+    USERS ||--o{ CHILDREN : "registers"
+    CHILDREN ||--o{ MEASUREMENTS : "is measured in"
+    USERS ||--o{ MEASUREMENTS : "records"
+    USERS |o--o{ BMI_FOR_AGE_STANDARDS : "last edited"
+
+    BARANGAYS {
+        bigint id PK
+        varchar name UK "uq_barangays_name"
+        varchar municipality "default City of San Pablo, Laguna"
+        timestamp deleted_at "archived when set"
+    }
+    USERS {
+        bigint id PK
+        varchar name
+        varchar email UK "uq_users_email"
+        bigint barangay_id FK "NULL for administrators; RESTRICT"
+        boolean is_active "0 = deactivated"
+        timestamp email_verified_at "NULL = invite pending"
+        varchar password
+        timestamp last_login_at
+    }
+    GUARDIANS {
+        bigint id PK
+        varchar first_name
+        varchar last_name
+        varchar contact_number "chk: 09 + 9 digits"
+        varchar address
+        bigint barangay_id FK "RESTRICT"
+        timestamp deleted_at "archived when set"
+    }
+    CHILDREN {
+        bigint id PK
+        varchar child_code UK "uq_children_code"
+        bigint guardian_id FK "RESTRICT"
+        varchar first_name
+        varchar middle_name "nullable"
+        varchar last_name
+        enum sex "male | female"
+        date birth_date "trigger: not future, 12 y or younger"
+        bigint registered_by FK "RESTRICT"
+        timestamp deleted_at "archived when set"
+    }
+    MEASUREMENTS {
+        bigint id PK
+        bigint child_id FK "CASCADE; uq with measured_on"
+        bigint recorded_by FK "RESTRICT"
+        date measured_on "trigger: not future, after birth, child 12 y or younger"
+        decimal weight_kg "chk 1-150"
+        decimal height_cm "chk 40-200"
+        decimal bmi "GENERATED STORED"
+        varchar notes "nullable"
+        timestamp deleted_at "archived when set"
+    }
+    NUTRITIONAL_STATUSES {
+        tinyint id PK
+        char code UK "SW W N OW OB"
+        varchar label
+        boolean needs_assistance
+        smallint checkup_interval_days "chk 7-365"
+        tinyint sort_order
+    }
+    BMI_FOR_AGE_STANDARDS {
+        bigint id PK
+        enum sex UK "uq with age_months"
+        smallint age_months "chk 0-144"
+        decimal severe_low "-3 SD; chk ascending, 5-40"
+        decimal low "below -2 SD"
+        decimal high "+1 SD (+2 SD under 5)"
+        decimal very_high "+2 SD (+3 SD under 5)"
+        varchar source "WHO 2006 or WHO 2007"
+        bigint updated_by FK "NULL = WHO default; RESTRICT"
+        varchar change_note "nullable"
+    }
