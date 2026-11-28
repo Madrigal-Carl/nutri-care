@@ -28,7 +28,7 @@ Resume rule: read this file, pick up at the next unticked step.
 | impeccable skill | installed now |
 | design-taste-frontend skill | installed now |
 
-Next: Phase 6, Task 6.1 (see plan.md; ledger in .superpowers/sdd/plan/progress.md).
+Next: Phase 7, Task 7.1 (see plan.md; ledger in .superpowers/sdd/plan/progress.md).
 
 ## Build (tasks from plan.md)
 - [x] Phase 1: 1.1 · 1.2 · 1.3 · 1.4 · 1.5 (98 tests green)
@@ -36,7 +36,7 @@ Next: Phase 6, Task 6.1 (see plan.md; ledger in .superpowers/sdd/plan/progress.m
 - [x] Phase 3: 3.1 · 3.2 · 3.3 · 3.4 (176 tests green; impeccable audit 18/20, P1 fixed; all six pages checked in browser, light + dark, 375 px)
 - [x] Phase 4: 4.1 · 4.2 (203 tests green; detector 0 findings; all admin pages checked in browser)
 - [x] Phase 5: 5.1 (211 tests green; both roles checked in browser, light + dark, 375 px, print)
-- [ ] Phase 6: 6.1
+- [x] Phase 6: 6.1 (215 tests green; landing at 1440/390, light + dark; login states checked in browser)
 - [ ] Phase 7: 7.1 · 7.2
 
 ## Notes

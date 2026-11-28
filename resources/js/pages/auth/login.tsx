@@ -15,6 +15,7 @@ type Props = {
     canResetPassword: boolean;
 };
 
+// design/Login.dc.html. No sign-up link: accounts come from the administrator's invite.
 export default function Login({ status, canResetPassword }: Props) {
     return (
         <>
@@ -23,84 +24,94 @@ export default function Login({ status, canResetPassword }: Props) {
             <Form
                 {...store.form()}
                 resetOnSuccess={['password']}
-                className="flex flex-col gap-6"
+                className="flex flex-col gap-4"
             >
                 {({ processing, errors }) => (
                     <>
-                        <div className="grid gap-6">
-                            <div className="grid gap-2">
-                                <Label htmlFor="email">Email address</Label>
-                                <Input
-                                    id="email"
-                                    type="email"
-                                    name="email"
-                                    required
-                                    autoFocus
-                                    tabIndex={1}
-                                    autoComplete="email"
-                                    placeholder="email@example.com"
-                                />
-                                <InputError message={errors.email} />
-                            </div>
-
-                            <div className="grid gap-2">
-                                <div className="flex items-center">
-                                    <Label htmlFor="password">Password</Label>
-                                    {canResetPassword && (
-                                        <TextLink
-                                            href={request()}
-                                            className="ml-auto text-sm"
-                                            tabIndex={5}
-                                        >
-                                            Forgot your password?
-                                        </TextLink>
-                                    )}
-                                </div>
-                                <PasswordInput
-                                    id="password"
-                                    name="password"
-                                    required
-                                    tabIndex={2}
-                                    autoComplete="current-password"
-                                    placeholder="Password"
-                                />
-                                <InputError message={errors.password} />
-                            </div>
-
-                            <div className="flex items-center space-x-3">
-                                <Checkbox
-                                    id="remember"
-                                    name="remember"
-                                    tabIndex={3}
-                                />
-                                <Label htmlFor="remember">Remember me</Label>
-                            </div>
-
-                            <Button
-                                type="submit"
-                                className="mt-4 w-full"
-                                tabIndex={4}
-                                disabled={processing}
-                                data-test="login-button"
+                        {status && (
+                            <div
+                                role="status"
+                                className="rounded-lg border border-green-200 bg-green-50 px-3.5 py-3 text-sm text-green-900 dark:border-green-900 dark:bg-green-950/40 dark:text-green-100"
                             >
-                                {processing && <Spinner />}
-                                Log in
-                            </Button>
+                                {status}
+                            </div>
+                        )}
+                        {/* Set by FortifyServiceProvider when the password is right but the invite isn't done. */}
+                        {errors.unverified && (
+                            <div
+                                role="alert"
+                                className="rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-3 text-sm/relaxed text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100"
+                            >
+                                {errors.unverified}
+                            </div>
+                        )}
+
+                        <div className="grid gap-2">
+                            <Label htmlFor="email">Email address</Label>
+                            <Input
+                                id="email"
+                                type="email"
+                                name="email"
+                                required
+                                autoFocus
+                                autoComplete="email"
+                                placeholder="email@example.com"
+                                aria-invalid={
+                                    Boolean(errors.email) || undefined
+                                }
+                            />
+                            <InputError message={errors.email} />
                         </div>
+
+                        <div className="grid gap-2">
+                            <div className="flex items-center">
+                                <Label htmlFor="password">Password</Label>
+                                {canResetPassword && (
+                                    <TextLink
+                                        href={request()}
+                                        className="ml-auto text-sm"
+                                    >
+                                        Forgot password?
+                                    </TextLink>
+                                )}
+                            </div>
+                            <PasswordInput
+                                id="password"
+                                name="password"
+                                required
+                                autoComplete="current-password"
+                                aria-invalid={
+                                    Boolean(errors.password) || undefined
+                                }
+                            />
+                            <InputError message={errors.password} />
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                            <Checkbox id="remember" name="remember" />
+                            <Label htmlFor="remember" className="font-normal">
+                                Remember me
+                            </Label>
+                        </div>
+
+                        <Button
+                            type="submit"
+                            className="w-full"
+                            disabled={processing}
+                            data-test="login-button"
+                        >
+                            {processing && <Spinner />}
+                            Log in
+                        </Button>
                     </>
                 )}
             </Form>
-
-            {status && (
-                <div className="mb-4 text-center text-sm font-medium text-green-600">
-                    {status}
-                </div>
-            )}
         </>
     );
 }
 
 Login.layout = {
-    title: 'Log in to your account',
-    description: 'Enter your email and password below to log in',
+    title: 'Log in to NutriCare',
+    description: 'Child nutrition monitoring for barangay health centers',
+    footer: 'No account? Ask your City Nutrition Office administrator.',
 };

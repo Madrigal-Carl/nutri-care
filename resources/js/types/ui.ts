@@ -18,4 +18,6 @@ export type AuthLayoutProps = {
     name?: string;
     title?: string;
     description?: string;
+    /** A line under the card, e.g. "No account? Ask your administrator." */
+    footer?: string;
 };

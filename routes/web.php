@@ -12,9 +12,10 @@ use App\Http\Controllers\FollowUpController;
 use App\Http\Controllers\GuardianController;
 use App\Http\Controllers\MeasurementController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\WelcomeController;
 use Illuminate\Support\Facades\Route;
 
-Route::inertia('/', 'welcome')->name('home');
+Route::get('/', WelcomeController::class)->name('home');
 
 // Invite link: verify email + set password (signature checked in the controller).
 Route::middleware('guest')->controller(AccountSetupController::class)->group(function () {
