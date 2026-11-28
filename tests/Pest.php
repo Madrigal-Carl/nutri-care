@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /*
@@ -44,7 +45,85 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
+/**
+ * These tests write straight to the tables, bypassing the app, to prove the
+ * rules hold in MySQL itself (CHECK, UNIQUE, FK, generated column).
+ */
+function insertBarangay(string $name = 'San Isidro'): int
 {
-    // ..
+    return DB::table('barangays')->insertGetId(['name' => $name]);
+}
+
+function insertUser(?int $barangayId = null, string $email = 'hw@nutricare.test'): int
+{
+    return DB::table('users')->insertGetId([
+        'name' => 'Health Worker',
+        'email' => $email,
+        'password' => 'x',
+        'barangay_id' => $barangayId,
+    ]);
+}
+
+function insertGuardian(int $barangayId, array $overrides = []): int
+{
+    return DB::table('guardians')->insertGetId($overrides + [
+        'first_name' => 'Rosa',
+        'last_name' => 'Reyes',
+        'contact_number' => '09171234567',
+        'address' => '12 Rizal St., Purok 2',
+        'barangay_id' => $barangayId,
+    ]);
+}
+
+function insertChild(int $guardianId, int $userId, string $code = 'NC-2026-0001', array $overrides = []): int
+{
+    return DB::table('children')->insertGetId($overrides + [
+        'child_code' => $code,
+        'guardian_id' => $guardianId,
+        'first_name' => 'Ana',
+        'last_name' => 'Reyes',
+        'sex' => 'female',
+        'birth_date' => now()->subYears(6)->toDateString(),
+        'registered_by' => $userId,
+    ]);
+}
+
+function insertMeasurement(int $childId, int $userId, array $overrides = []): int
+{
+    return DB::table('measurements')->insertGetId($overrides + [
+        'child_id' => $childId,
+        'recorded_by' => $userId,
+        'measured_on' => now()->toDateString(),
+        'weight_kg' => 17.2,
+        'height_cm' => 116,
+    ]);
+}
+
+/** @return array{barangay: int, user: int, guardian: int, child: int} */
+function seedChildGraph(): array
+{
+    $barangay = insertBarangay();
+    $user = insertUser($barangay);
+    $guardian = insertGuardian($barangay);
+
+    return ['barangay' => $barangay, 'user' => $user, 'guardian' => $guardian, 'child' => insertChild($guardian, $user)];
+}
+
+/**
+ * Upserts one WHO cut-off row (defaults: boys, 24 months, official 2006 values).
+ *
+ * @param  array{0: float, 1: float, 2: float, 3: float}  $cutoffs  severe_low, low, high, very_high
+ */
+function upsertStandardRow(string $sex = 'male', int $ageMonths = 24, array $cutoffs = [12.9, 13.8, 18.9, 20.6]): void
+{
+    DB::table('bmi_for_age_standards')->updateOrInsert(
+        ['sex' => $sex, 'age_months' => $ageMonths],
+        [
+            'severe_low' => $cutoffs[0],
+            'low' => $cutoffs[1],
+            'high' => $cutoffs[2],
+            'very_high' => $cutoffs[3],
+            'source' => $ageMonths <= 60 ? 'WHO 2006 Child Growth Standards' : 'WHO 2007 Growth Reference',
+        ],
+    );
 }
