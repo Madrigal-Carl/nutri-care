@@ -2,6 +2,8 @@ import { Head, router, useForm } from '@inertiajs/react';
 import { Plus, SearchX } from 'lucide-react';
 import { useState } from 'react';
 import BarangayController from '@/actions/App/Http/Controllers/Admin/BarangayController';
+import PurokController from '@/actions/App/Http/Controllers/Admin/PurokController';
+import { Combobox } from '@/components/app/combobox';
 import { ConfirmDialog } from '@/components/app/confirm-dialog';
 import { DataPagination } from '@/components/app/data-pagination';
 import type { Paginator } from '@/components/app/data-pagination';
@@ -10,6 +12,7 @@ import type { Column } from '@/components/app/data-table';
 import { DataTableToolbar } from '@/components/app/data-table-toolbar';
 import { EmptyState } from '@/components/app/empty-state';
 import { FilterDropdown } from '@/components/app/filter-dropdown';
+import type { FilterOption } from '@/components/app/filter-dropdown';
 import { PageHeader } from '@/components/app/page-header';
 import { RowActions } from '@/components/app/row-actions';
 import InputError from '@/components/input-error';
@@ -29,22 +32,25 @@ import { useQueryFilters } from '@/hooks/use-query-filters';
 type BarangayRow = {
     id: number;
     name: string;
+    municipality_id: number;
     municipality: string;
     health_workers: number;
     guardians: number;
+    residents: number;
+    puroks: number;
     children: number;
     archived_at: string | null;
 };
 
 type Props = {
     barangays: Paginator<BarangayRow>;
+    municipalities: { id: number; name: string }[];
     facets: {
+        municipalities: FilterOption[];
         usage: { in_use: number; unused: number };
         records: { active: number; archived: number };
     };
 };
-
-const DEFAULT_MUNICIPALITY = 'Boac, Marinduque';
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
@@ -54,6 +60,10 @@ function inUse(row: BarangayRow): string | null {
         row.guardians > 0 ? plural(row.guardians, 'active guardian') : null,
         row.health_workers > 0
             ? plural(row.health_workers, 'health worker')
+            : null,
+        // Residents are usually the same guardians; mention them only when nothing else blocks.
+        row.guardians === 0 && row.health_workers === 0 && row.residents > 0
+            ? `${plural(row.residents, 'guardian')} living in its puroks`
             : null,
     ].filter(Boolean);
 
@@ -76,6 +86,12 @@ const columns: Column<BarangayRow>[] = [
         ),
     },
     {
+        key: 'puroks',
+        header: 'Puroks',
+        className: 'text-right tabular-nums',
+        cell: (row) => row.puroks,
+    },
+    {
         key: 'workers',
         header: 'Health workers',
         className: 'text-right tabular-nums',
@@ -95,7 +111,11 @@ const columns: Column<BarangayRow>[] = [
     },
 ];
 
-export default function AdminBarangays({ barangays, facets }: Props) {
+export default function AdminBarangays({
+    barangays,
+    municipalities,
+    facets,
+}: Props) {
     const { query } = useQueryFilters();
     const [editing, setEditing] = useState<BarangayRow | 'new' | null>(null);
     const [viewing, setViewing] = useState<BarangayRow | null>(null);
@@ -103,8 +123,8 @@ export default function AdminBarangays({ barangays, facets }: Props) {
         row: BarangayRow;
         action: 'archive' | 'restore';
     } | null>(null);
-    const form = useForm({ name: '', municipality: DEFAULT_MUNICIPALITY });
-    const anyFilter = ['q', 'usage'].some((key) => query[key]);
+    const form = useForm({ name: '', municipality_id: '' });
+    const anyFilter = ['q', 'municipality', 'usage'].some((key) => query[key]);
     const blockedBy =
         confirming?.action === 'archive' ? inUse(confirming.row) : null;
 
@@ -112,8 +132,11 @@ export default function AdminBarangays({ barangays, facets }: Props) {
         form.clearErrors();
         form.setData(
             row === 'new'
-                ? { name: '', municipality: DEFAULT_MUNICIPALITY }
-                : { name: row.name, municipality: row.municipality },
+                ? { name: '', municipality_id: query.municipality ?? '' }
+                : {
+                      name: row.name,
+                      municipality_id: String(row.municipality_id),
+                  },
         );
         setViewing(null);
         setEditing(row);
@@ -151,13 +174,31 @@ export default function AdminBarangays({ barangays, facets }: Props) {
                             onRestore={() =>
                                 setConfirming({ row, action: 'restore' })
                             }
+                            extra={{
+                                label: 'Manage puroks',
+                                onSelect: () =>
+                                    router.visit(
+                                        PurokController.index({
+                                            query: {
+                                                municipality:
+                                                    row.municipality_id,
+                                                barangay: row.id,
+                                            },
+                                        }),
+                                    ),
+                            }}
                         />
                     )}
                     toolbar={
                         <DataTableToolbar
                             searchPlaceholder="Search barangays"
-                            filterKeys={['usage', 'records']}
+                            filterKeys={['municipality', 'usage', 'records']}
                         >
+                            <FilterDropdown
+                                label="Municipality"
+                                param="municipality"
+                                options={facets.municipalities}
+                            />
                             <FilterDropdown
                                 label="Usage"
                                 param="usage"
@@ -236,7 +277,7 @@ export default function AdminBarangays({ barangays, facets }: Props) {
                         </DialogTitle>
                         <DialogDescription>
                             {editing === 'new'
-                                ? 'Barangay names must be unique.'
+                                ? 'Barangay names must be unique within the municipality.'
                                 : 'Renaming updates every record that uses it.'}
                         </DialogDescription>
                     </DialogHeader>
@@ -259,6 +300,27 @@ export default function AdminBarangays({ barangays, facets }: Props) {
                         }}
                     >
                         <div className="grid gap-2">
+                            <Label htmlFor="barangay_municipality">
+                                Municipality
+                            </Label>
+                            <Combobox
+                                id="barangay_municipality"
+                                options={municipalities.map((m) => ({
+                                    value: String(m.id),
+                                    label: m.name,
+                                }))}
+                                value={form.data.municipality_id}
+                                onChange={(value) =>
+                                    form.setData('municipality_id', value)
+                                }
+                                placeholder="Select municipality"
+                                searchLabel="Search municipalities"
+                                emptyText="No municipality found."
+                                invalid={Boolean(form.errors.municipality_id)}
+                            />
+                            <InputError message={form.errors.municipality_id} />
+                        </div>
+                        <div className="grid gap-2">
                             <Label htmlFor="barangay_name">Barangay name</Label>
                             <Input
                                 id="barangay_name"
@@ -271,23 +333,6 @@ export default function AdminBarangays({ barangays, facets }: Props) {
                                 }
                             />
                             <InputError message={form.errors.name} />
-                        </div>
-                        <div className="grid gap-2">
-                            <Label htmlFor="barangay_municipality">
-                                City / municipality
-                            </Label>
-                            <Input
-                                id="barangay_municipality"
-                                value={form.data.municipality}
-                                onChange={(e) =>
-                                    form.setData('municipality', e.target.value)
-                                }
-                                aria-invalid={
-                                    Boolean(form.errors.municipality) ||
-                                    undefined
-                                }
-                            />
-                            <InputError message={form.errors.municipality} />
                         </div>
                         <DialogFooter className="gap-2">
                             <Button
@@ -322,6 +367,8 @@ export default function AdminBarangays({ barangays, facets }: Props) {
                                 Health workers
                             </dt>
                             <dd>{viewing.health_workers} active</dd>
+                            <dt className="text-muted-foreground">Puroks</dt>
+                            <dd>{viewing.puroks} active</dd>
                             <dt className="text-muted-foreground">Guardians</dt>
                             <dd>{viewing.guardians} active</dd>
                             <dt className="text-muted-foreground">Children</dt>

@@ -13,8 +13,11 @@ return new class extends Migration
     private array $triggers = [
         'trg_children_before_insert',
         'trg_children_before_update',
+        'trg_guardians_before_insert',
         'trg_guardians_before_update',
+        'trg_municipalities_before_update',
         'trg_barangays_before_update',
+        'trg_puroks_before_update',
         'trg_measurements_before_insert',
         'trg_measurements_before_update',
     ];
@@ -47,7 +50,19 @@ return new class extends Migration
             END
             SQL);
 
+        // A new guardian's address must be an active purok.
+        DB::unprepared(<<<'SQL'
+            CREATE TRIGGER trg_guardians_before_insert
+            BEFORE INSERT ON guardians FOR EACH ROW
+            BEGIN
+              IF EXISTS (SELECT 1 FROM puroks WHERE id = NEW.purok_id AND deleted_at IS NOT NULL) THEN
+                SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Purok is archived. Choose an active purok.';
+              END IF;
+            END
+            SQL);
+
         // Archive guard: a guardian stays active while any of their children is active.
+        // Moving to (or restoring onto) an archived purok is refused, like on insert.
         DB::unprepared(<<<'SQL'
             CREATE TRIGGER trg_guardians_before_update
             BEFORE UPDATE ON guardians FOR EACH ROW
@@ -55,19 +70,60 @@ return new class extends Migration
               IF OLD.deleted_at IS NULL AND NEW.deleted_at IS NOT NULL
                  AND EXISTS (SELECT 1 FROM children WHERE guardian_id = NEW.id AND deleted_at IS NULL) THEN
                 SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Guardian has active children and cannot be archived.';
+              ELSEIF NEW.deleted_at IS NULL
+                 AND (NEW.purok_id <> OLD.purok_id OR OLD.deleted_at IS NOT NULL)
+                 AND EXISTS (SELECT 1 FROM puroks WHERE id = NEW.purok_id AND deleted_at IS NOT NULL) THEN
+                SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Purok is archived. Choose an active purok.';
               END IF;
             END
             SQL);
 
-        // Archive guard: a barangay stays active while active guardians or active users belong to it.
+        // Archive guard: a municipality stays active while any of its barangays is active.
+        DB::unprepared(<<<'SQL'
+            CREATE TRIGGER trg_municipalities_before_update
+            BEFORE UPDATE ON municipalities FOR EACH ROW
+            BEGIN
+              IF OLD.deleted_at IS NULL AND NEW.deleted_at IS NOT NULL
+                 AND EXISTS (SELECT 1 FROM barangays WHERE municipality_id = NEW.id AND deleted_at IS NULL) THEN
+                SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Municipality has active barangays and cannot be archived.';
+              END IF;
+            END
+            SQL);
+
+        // Archive guard: a purok stays active while active guardians live there.
+        // An active purok must sit in an active barangay (restore the barangay first).
+        DB::unprepared(<<<'SQL'
+            CREATE TRIGGER trg_puroks_before_update
+            BEFORE UPDATE ON puroks FOR EACH ROW
+            BEGIN
+              IF OLD.deleted_at IS NULL AND NEW.deleted_at IS NOT NULL
+                 AND EXISTS (SELECT 1 FROM guardians WHERE purok_id = NEW.id AND deleted_at IS NULL) THEN
+                SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Purok has active guardians and cannot be archived.';
+              ELSEIF NEW.deleted_at IS NULL
+                 AND (OLD.deleted_at IS NOT NULL OR NEW.barangay_id <> OLD.barangay_id)
+                 AND EXISTS (SELECT 1 FROM barangays WHERE id = NEW.barangay_id AND deleted_at IS NOT NULL) THEN
+                SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Barangay is archived. Restore the barangay first.';
+              END IF;
+            END
+            SQL);
+
+        // Archive guard: a barangay stays active while active guardians or active users belong to it,
+        // or active guardians live in one of its puroks. An active barangay must sit in an active
+        // municipality (restore the municipality first).
         DB::unprepared(<<<'SQL'
             CREATE TRIGGER trg_barangays_before_update
             BEFORE UPDATE ON barangays FOR EACH ROW
             BEGIN
               IF OLD.deleted_at IS NULL AND NEW.deleted_at IS NOT NULL
                  AND (EXISTS (SELECT 1 FROM guardians WHERE barangay_id = NEW.id AND deleted_at IS NULL)
-                   OR EXISTS (SELECT 1 FROM users WHERE barangay_id = NEW.id AND is_active = 1)) THEN
+                   OR EXISTS (SELECT 1 FROM users WHERE barangay_id = NEW.id AND is_active = 1)
+                   OR EXISTS (SELECT 1 FROM guardians g JOIN puroks p ON p.id = g.purok_id
+                               WHERE p.barangay_id = NEW.id AND g.deleted_at IS NULL)) THEN
                 SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Barangay is in use by active guardians or users and cannot be archived.';
+              ELSEIF NEW.deleted_at IS NULL
+                 AND (OLD.deleted_at IS NOT NULL OR NEW.municipality_id <> OLD.municipality_id)
+                 AND EXISTS (SELECT 1 FROM municipalities WHERE id = NEW.municipality_id AND deleted_at IS NOT NULL) THEN
+                SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Municipality is archived. Restore the municipality first.';
               END IF;
             END
             SQL);

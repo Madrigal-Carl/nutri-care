@@ -31,7 +31,8 @@ test('admin invites a health worker → pending → sets a password → logs in 
     await logInAs(page, ADMIN);
     await page.goto('/admin/users');
     await page.getByRole('button', { name: 'Add health worker' }).click();
-    const dialog = page.getByRole('dialog');
+    // Named: the Barangay combobox's popover is a dialog too.
+    const dialog = page.getByRole('dialog', { name: 'Add health worker' });
     await dialog.getByLabel('Full name').fill(name);
     await dialog.getByLabel('Email').fill(email);
     await dialog.getByRole('combobox', { name: 'Barangay' }).click();

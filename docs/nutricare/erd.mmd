@@ -3,7 +3,10 @@
 %% NUTRITIONAL_STATUSES and BMI_FOR_AGE_STANDARDS have no FK from MEASUREMENTS: fn_classify_bmi joins
 %% them at query time, so a child's status is derived and never stored.
 erDiagram
-    BARANGAYS ||--o{ GUARDIANS : "is home to"
+    MUNICIPALITIES ||--|{ BARANGAYS : "contains"
+    BARANGAYS ||--o{ PUROKS : "is divided into"
+    PUROKS ||--o{ GUARDIANS : "is home to"
+    BARANGAYS ||--o{ GUARDIANS : "manages the record of"
     BARANGAYS |o--o{ USERS : "is served by"
     GUARDIANS ||--|{ CHILDREN : "cares for"
     USERS ||--o{ CHILDREN : "registers"
@@ -11,10 +14,21 @@ erDiagram
     USERS ||--o{ MEASUREMENTS : "records"
     USERS |o--o{ BMI_FOR_AGE_STANDARDS : "last edited"
 
+    MUNICIPALITIES {
+        bigint id PK
+        varchar name UK "uq_municipalities_name; Marinduque only"
+        timestamp deleted_at "archived when set"
+    }
     BARANGAYS {
         bigint id PK
-        varchar name UK "uq_barangays_name"
-        varchar municipality "default Boac, Marinduque"
+        bigint municipality_id FK "RESTRICT"
+        varchar name UK "uq_barangays_municipality_name (with municipality_id)"
+        timestamp deleted_at "archived when set"
+    }
+    PUROKS {
+        bigint id PK
+        bigint barangay_id FK "RESTRICT"
+        varchar name UK "uq_puroks_barangay_name (with barangay_id)"
         timestamp deleted_at "archived when set"
     }
     USERS {
@@ -32,8 +46,9 @@ erDiagram
         varchar first_name
         varchar last_name
         varchar contact_number "chk: 09 + 9 digits"
-        varchar address
-        bigint barangay_id FK "RESTRICT"
+        bigint purok_id FK "address; RESTRICT"
+        varchar address_line "nullable: house no. or landmark"
+        bigint barangay_id FK "record owner; RESTRICT"
         timestamp deleted_at "archived when set"
     }
     CHILDREN {

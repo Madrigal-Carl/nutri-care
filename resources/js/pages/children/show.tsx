@@ -428,10 +428,7 @@ export default function ChildProfile({
                                 <dt className="text-muted-foreground">
                                     Address
                                 </dt>
-                                <dd>
-                                    {guardian.address}, Brgy.{' '}
-                                    {guardian.barangay}
-                                </dd>
+                                <dd>{guardian.address}</dd>
                                 <dt className="text-muted-foreground">
                                     Children
                                 </dt>

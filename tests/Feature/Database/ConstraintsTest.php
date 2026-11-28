@@ -76,10 +76,20 @@ describe('UNIQUE constraints', function () {
             ->toThrow(QueryException::class, 'uq_measurements_child_date');
     });
 
-    it('rejects a duplicate barangay name', function () {
-        insertBarangay('Mercado');
+    it('rejects a duplicate barangay name within a municipality but allows it in another', function () {
+        insertBarangay('Malbog', insertMunicipality('Boac'));
+        insertBarangay('Malbog', insertMunicipality('Buenavista'));
 
-        expect(fn () => insertBarangay('Mercado'))->toThrow(QueryException::class, 'uq_barangays_name');
+        expect(fn () => insertBarangay('Malbog', insertMunicipality('Boac')))->toThrow(QueryException::class, 'uq_barangays_municipality_name');
+    });
+
+    it('rejects a duplicate municipality name and a duplicate purok name within a barangay', function () {
+        insertMunicipality('Gasan');
+        $barangay = insertBarangay();
+        DB::table('puroks')->insert(['barangay_id' => $barangay, 'name' => 'Purok 1']);
+
+        expect(fn () => DB::table('municipalities')->insert(['name' => 'Gasan']))->toThrow(QueryException::class, 'uq_municipalities_name')
+            ->and(fn () => DB::table('puroks')->insert(['barangay_id' => $barangay, 'name' => 'Purok 1']))->toThrow(QueryException::class, 'uq_puroks_barangay_name');
     });
 
     it('rejects a duplicate user email', function () {
@@ -106,6 +116,16 @@ describe('FK RESTRICT', function () {
 
         expect(fn () => DB::table('barangays')->where('id', $barangay)->delete())
             ->toThrow(QueryException::class, 'fk_guardians_barangay_id');
+    });
+
+    it('blocks hard-deleting a purok that a guardian lives in, and a municipality with barangays', function () {
+        $barangay = insertBarangay();
+        insertGuardian($barangay);
+
+        expect(fn () => DB::table('puroks')->where('barangay_id', $barangay)->delete())
+            ->toThrow(QueryException::class, 'fk_guardians_purok_id')
+            ->and(fn () => DB::table('municipalities')->delete())
+            ->toThrow(QueryException::class, 'fk_barangays_municipality_id');
     });
 
     it('blocks hard-deleting a guardian who has children', function () {

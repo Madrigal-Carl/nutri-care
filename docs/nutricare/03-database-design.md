@@ -28,10 +28,23 @@ erDiagram
     CHILDREN ||--o{ MEASUREMENTS : "has"
     USERS ||--o{ MEASUREMENTS : "records"
 
-    BARANGAYS {
+    MUNICIPALITIES ||--|{ BARANGAYS : "contains"
+    BARANGAYS ||--o{ PUROKS : "is divided into"
+    PUROKS ||--o{ GUARDIANS : "is home to"
+
+    MUNICIPALITIES {
         bigint id PK
         varchar name UK
-        varchar municipality
+    }
+    BARANGAYS {
+        bigint id PK
+        bigint municipality_id FK
+        varchar name UK
+    }
+    PUROKS {
+        bigint id PK
+        bigint barangay_id FK
+        varchar name UK
     }
     USERS {
         bigint id PK
@@ -45,7 +58,8 @@ erDiagram
         varchar first_name
         varchar last_name
         varchar contact_number
-        varchar address
+        bigint purok_id FK
+        varchar address_line
         bigint barangay_id FK
     }
     CHILDREN {
@@ -94,13 +108,28 @@ erDiagram
 
 All tables have `created_at` and `updated_at` unless noted. Name constraints explicitly, using the conventions in `PROMPT.md`.
 
-### barangays
+### municipalities (Marinduque only; seeded with its six towns)
 | Column | Type | Constraints |
 |---|---|---|
 | id | BIGINT UNSIGNED | PK, auto-increment |
-| name | VARCHAR(100) | NOT NULL, `uq_barangays_name` |
-| municipality | VARCHAR(100) | NOT NULL, DEFAULT 'Boac, Marinduque' |
+| name | VARCHAR(100) | NOT NULL, `uq_municipalities_name` |
+| deleted_at | TIMESTAMP | NULL (archived when set; blocked while it has active barangays) |
+
+### barangays (seeded with Marinduque's 218)
+| Column | Type | Constraints |
+|---|---|---|
+| id | BIGINT UNSIGNED | PK, auto-increment |
+| municipality_id | BIGINT UNSIGNED | NOT NULL, FK → municipalities ON DELETE RESTRICT |
+| name | VARCHAR(100) | NOT NULL, `uq_barangays_municipality_name` (municipality_id, name): names repeat across towns |
 | deleted_at | TIMESTAMP | NULL (archived when set) |
+
+### puroks
+| Column | Type | Constraints |
+|---|---|---|
+| id | BIGINT UNSIGNED | PK, auto-increment |
+| barangay_id | BIGINT UNSIGNED | NOT NULL, FK → barangays ON DELETE RESTRICT |
+| name | VARCHAR(60) | NOT NULL, `uq_puroks_barangay_name` (barangay_id, name) |
+| deleted_at | TIMESTAMP | NULL (archived when set; blocked while active guardians live there) |
 
 ### users (starter kit table, add two columns)
 | Column | Type | Constraints |
@@ -117,8 +146,9 @@ The invite link is a signed URL, so it needs no extra table. Expiry and tamper-p
 | id | BIGINT UNSIGNED | PK |
 | first_name, last_name | VARCHAR(60) | NOT NULL |
 | contact_number | VARCHAR(11) | NULL, `chk_guardians_contact` REGEXP '^09[0-9]{9}$' |
-| address | VARCHAR(255) | NOT NULL (house no., street, purok) |
-| barangay_id | BIGINT UNSIGNED | NOT NULL, FK → barangays ON DELETE RESTRICT |
+| purok_id | BIGINT UNSIGNED | NOT NULL, FK → puroks ON DELETE RESTRICT (the address; gives barangay and municipality) |
+| address_line | VARCHAR(120) | NULL (house no., street or landmark) |
+| barangay_id | BIGINT UNSIGNED | NOT NULL, FK → barangays ON DELETE RESTRICT (the barangay whose health workers manage the record) |
 | deleted_at | TIMESTAMP | NULL (archived when set) |
 
 Index: (last_name, first_name).
@@ -311,7 +341,7 @@ Starting point (UNF): the health centre's flat "Operation Timbang masterlist" sp
 - **2NF:** with the composite key (child_code, measured_on), child and guardian attributes depend only on child_code (a partial dependency). Split into CHILD and MEASUREMENT. The recording health worker depends on the weigh-in, so it stays on MEASUREMENT as a foreign key to USER.
 - **3NF:** remove transitive dependencies:
   - child → guardian → contact/address/barangay becomes GUARDIAN
-  - barangay → municipality becomes BARANGAY
+  - purok → barangay → municipality becomes PUROK, BARANGAY and MUNICIPALITY
   - status label/needs_assistance depend on status code, which becomes NUTRITIONAL_STATUS
   - status itself depends on (sex, age, BMI) and age on (birth_date, measured_on). These are derived values, so they're removed from storage and computed by `fn_classify_bmi` and the views
   - BMI depends on weight and height, so it becomes a generated column, never entered

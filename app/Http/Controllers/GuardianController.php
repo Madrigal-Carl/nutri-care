@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\GuardianRequest;
 use App\Models\Guardian;
 use App\Models\User;
+use App\Support\GuardianAddress;
 use App\Support\SearchTerm;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -22,8 +23,6 @@ use stdClass;
  */
 class GuardianController extends Controller
 {
-    private const PUROK = "REGEXP_SUBSTR(g.address, 'Purok [0-9]+')";
-
     public function index(Request $request): Response
     {
         Gate::authorize('viewAny', Guardian::class);
@@ -32,7 +31,7 @@ class GuardianController extends Controller
 
         $query = $this->rows($user)
             ->{$archived ? 'whereNotNull' : 'whereNull'}('g.deleted_at')
-            ->when($request->string('purok')->toString(), fn (Builder $q, string $puroks) => $q->whereIn(DB::raw(self::PUROK), explode(',', $puroks)))
+            ->when($request->string('purok')->toString(), fn (Builder $q, string $puroks) => $q->whereIn('g.purok_id', explode(',', $puroks)))
             ->when($request->query('children') === 'has', fn (Builder $q) => $q->having('active_children', '>', 0))
             ->when($request->query('children') === 'none', fn (Builder $q) => $q->having('active_children', '=', 0))
             ->when($request->string('q')->toString(), function (Builder $q, string $term): void {
@@ -51,6 +50,8 @@ class GuardianController extends Controller
             ]),
             'facets' => $this->facets($user),
             'barangay' => $user->barangay->name,
+            'homeBarangayId' => $user->barangay_id,
+            'addressOptions' => GuardianAddress::options(),
         ]);
     }
 
@@ -104,29 +105,30 @@ class GuardianController extends Controller
     /** Guardians of the barangay with their active (non-archived) child count. */
     private function rows(User $user): Builder
     {
-        return DB::table('guardians', 'g')
+        return GuardianAddress::join(DB::table('guardians', 'g'))
             ->leftJoin('children as c', fn ($join) => $join->on('c.guardian_id', '=', 'g.id')->whereNull('c.deleted_at'))
             ->where('g.barangay_id', $user->barangay_id)
             ->groupBy('g.id')
             ->select([
-                'g.id', 'g.first_name', 'g.last_name', 'g.contact_number', 'g.address',
-                DB::raw(self::PUROK.' AS purok'),
+                'g.id', 'g.first_name', 'g.last_name', 'g.contact_number', 'g.purok_id', 'g.address_line',
+                DB::raw(GuardianAddress::FULL.' AS address'),
+                DB::raw(GuardianAddress::PUROK.' AS purok'),
                 DB::raw('COUNT(c.id) AS active_children'),
                 'g.deleted_at as archived_at',
             ]);
     }
 
     /**
-     * @return array{puroks: list<array{value: string, count: int}>, children: array{has: int, none: int}, records: array{active: int, archived: int}}
+     * @return array{puroks: list<array{value: string, label: string, count: int}>, children: array{has: int, none: int}, records: array{active: int, archived: int}}
      */
     private function facets(User $user): array
     {
         $active = DB::query()->fromSub($this->rows($user)->whereNull('g.deleted_at'), 'r');
 
         return [
-            'puroks' => array_values((clone $active)->select('purok as value', DB::raw('COUNT(*) AS count'))
-                ->whereNotNull('purok')->groupBy('purok')->orderBy('purok')->get()
-                ->map(fn (stdClass $p) => ['value' => (string) $p->value, 'count' => (int) $p->count])->all()),
+            'puroks' => array_values((clone $active)->select('purok_id as value', 'purok as label', DB::raw('COUNT(*) AS count'))
+                ->groupBy('purok_id', 'purok')->orderByRaw('LENGTH(purok), purok')->get()
+                ->map(fn (stdClass $p) => ['value' => (string) $p->value, 'label' => (string) $p->label, 'count' => (int) $p->count])->all()),
             'children' => [
                 'has' => (clone $active)->where('active_children', '>', 0)->count(),
                 'none' => (clone $active)->where('active_children', 0)->count(),

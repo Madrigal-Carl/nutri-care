@@ -32,7 +32,7 @@
 |---|---|
 | `users.last_login_at` | **Added** (nullable TIMESTAMP, set by a `Login` event listener). The Health workers table needs "last login"; the spec lists no column for it. Noted as a deviation. |
 | Never-measured children | `vw_child_latest_status` LEFT JOINs the latest measurement, so they appear with NULL status. `is_overdue` = 0 for them. |
-| Purok | Parsed from the guardian address with `REGEXP_SUBSTR(address, 'Purok [0-9]+')`. Seed addresses as `"<no> <street>, Purok <n>"`. |
+| Purok | A row in `puroks` (barangay → municipality), picked in the guardian form. Replaced the earlier `REGEXP_SUBSTR(address, 'Purok [0-9]+')` parsing of a free-text address. |
 | Trigger errors in the UI | `bootstrap/app.php` renders any `QueryException` with SQLSTATE `45000` as a `ValidationException` under key `db` (redirect back). `MeasurementController` catches it and rethrows it under `measured_on`. Archive actions pre-check counts so the UI shows the blocked dialog; the trigger is the safety net. |
 | Login refusal keys | Inactive → error on `email`: "Your account is deactivated. Contact your administrator." Unverified → error on `unverified` (rendered as the amber notice). |
 | Role redirect | Bind `Laravel\Fortify\Contracts\LoginResponse` to `App\Http\Responses\LoginResponse`: admin → `/admin`, health worker → `/dashboard`. |

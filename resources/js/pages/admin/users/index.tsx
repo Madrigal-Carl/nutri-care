@@ -2,6 +2,7 @@ import { Head, router, useForm } from '@inertiajs/react';
 import { Plus, SearchX } from 'lucide-react';
 import { useState } from 'react';
 import UserController from '@/actions/App/Http/Controllers/Admin/UserController';
+import { Combobox } from '@/components/app/combobox';
 import { ConfirmDialog } from '@/components/app/confirm-dialog';
 import { DataPagination } from '@/components/app/data-pagination';
 import type { Paginator } from '@/components/app/data-pagination';
@@ -25,13 +26,6 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
 import { useQueryFilters } from '@/hooks/use-query-filters';
 import { formatDate } from '@/lib/format';
 
@@ -207,6 +201,7 @@ export default function AdminUsers({ users, facets, barangays }: Props) {
                                 label="Barangay"
                                 param="barangay"
                                 multiple
+                                searchable
                                 options={facets.barangays}
                             />
                             <FilterDropdown
@@ -344,33 +339,21 @@ export default function AdminUsers({ users, facets, barangays }: Props) {
                         </div>
                         <div className="grid gap-2">
                             <Label htmlFor="user_barangay">Barangay</Label>
-                            <Select
+                            <Combobox
+                                id="user_barangay"
+                                options={barangays.map((b) => ({
+                                    value: String(b.id),
+                                    label: b.name,
+                                }))}
                                 value={form.data.barangay_id}
-                                onValueChange={(value) =>
+                                onChange={(value) =>
                                     form.setData('barangay_id', value)
                                 }
-                            >
-                                <SelectTrigger
-                                    id="user_barangay"
-                                    className="w-full"
-                                    aria-invalid={
-                                        Boolean(form.errors.barangay_id) ||
-                                        undefined
-                                    }
-                                >
-                                    <SelectValue placeholder="Select a barangay" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {barangays.map((b) => (
-                                        <SelectItem
-                                            key={b.id}
-                                            value={String(b.id)}
-                                        >
-                                            {b.name}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
+                                placeholder="Select a barangay"
+                                searchLabel="Search barangays"
+                                emptyText="No barangay found."
+                                invalid={Boolean(form.errors.barangay_id)}
+                            />
                             <InputError message={form.errors.barangay_id} />
                         </div>
                         <DialogFooter className="gap-2">

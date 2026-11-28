@@ -15,7 +15,7 @@ class DemoUserSeeder extends Seeder
     public function run(): void
     {
         $password = Hash::make('password');
-        $barangays = Barangay::pluck('id', 'name');
+        $barangays = collect(BarangaySeeder::demoBarangays())->pluck('id', 'name');
 
         foreach ($this->accounts() as [$name, $email, $role, $barangay, $verified, $active, $lastLogin]) {
             $user = User::updateOrCreate(['email' => $email], [

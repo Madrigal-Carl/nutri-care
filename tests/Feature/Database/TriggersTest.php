@@ -126,6 +126,55 @@ describe('archive guards', function () {
         expect(DB::table('barangays')->where('id', $barangay)->value('deleted_at'))->not->toBeNull();
     });
 
+    it('rejects archiving a barangay where an active guardian of another barangay lives', function () {
+        $home = insertBarangay('Mercado');
+        $lives = insertBarangay('Tabi');
+        insertGuardian($home, ['purok_id' => insertPurok($lives)]);
+
+        expect(fn () => DB::table('barangays')->where('id', $lives)->update(['deleted_at' => now()]))
+            ->toThrow(QueryException::class, 'Barangay is in use by active guardians or users and cannot be archived.');
+    });
+
+    it('rejects archiving a municipality with an active barangay', function () {
+        insertBarangay();
+
+        expect(fn () => DB::table('municipalities')->update(['deleted_at' => now()]))
+            ->toThrow(QueryException::class, 'Municipality has active barangays and cannot be archived.');
+    });
+
+    it('rejects archiving a purok where an active guardian lives', function () {
+        $guardian = insertGuardian(insertBarangay());
+        $purok = DB::table('guardians')->where('id', $guardian)->value('purok_id');
+
+        expect(fn () => DB::table('puroks')->where('id', $purok)->update(['deleted_at' => now()]))
+            ->toThrow(QueryException::class, 'Purok has active guardians and cannot be archived.');
+    });
+
+    it('rejects restoring a barangay or purok under an archived parent', function () {
+        $barangay = insertBarangay('Balaring');
+        $purok = insertPurok($barangay);
+        DB::table('puroks')->where('id', $purok)->update(['deleted_at' => now()]);
+        DB::table('barangays')->where('id', $barangay)->update(['deleted_at' => now()]);
+        DB::table('municipalities')->update(['deleted_at' => now()]);
+
+        expect(fn () => DB::table('barangays')->where('id', $barangay)->update(['deleted_at' => null]))
+            ->toThrow(QueryException::class, 'Municipality is archived. Restore the municipality first.')
+            ->and(fn () => DB::table('puroks')->where('id', $purok)->update(['deleted_at' => null]))
+            ->toThrow(QueryException::class, 'Barangay is archived. Restore the barangay first.');
+    });
+
+    it('rejects a guardian added to or moved into an archived purok', function () {
+        $barangay = insertBarangay();
+        $guardian = insertGuardian($barangay);
+        $archived = insertPurok($barangay, 'Purok 9');
+        DB::table('puroks')->where('id', $archived)->update(['deleted_at' => now()]);
+
+        expect(fn () => insertGuardian($barangay, ['purok_id' => $archived]))
+            ->toThrow(QueryException::class, 'Purok is archived. Choose an active purok.')
+            ->and(fn () => DB::table('guardians')->where('id', $guardian)->update(['purok_id' => $archived]))
+            ->toThrow(QueryException::class, 'Purok is archived. Choose an active purok.');
+    });
+
     it('allows other updates to a barangay that is in use', function () {
         $barangay = insertBarangay();
         insertGuardian($barangay);

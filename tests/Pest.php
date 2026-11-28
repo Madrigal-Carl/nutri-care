@@ -53,9 +53,21 @@ expect()->extend('toBeOne', function () {
  * These tests write straight to the tables, bypassing the app, to prove the
  * rules hold in MySQL itself (CHECK, UNIQUE, FK, generated column).
  */
-function insertBarangay(string $name = 'Murallon'): int
+function insertMunicipality(string $name = 'Boac'): int
 {
-    return DB::table('barangays')->insertGetId(['name' => $name]);
+    return DB::table('municipalities')->where('name', $name)->value('id')
+        ?? DB::table('municipalities')->insertGetId(['name' => $name]);
+}
+
+function insertBarangay(string $name = 'Murallon', ?int $municipalityId = null): int
+{
+    return DB::table('barangays')->insertGetId(['name' => $name, 'municipality_id' => $municipalityId ?? insertMunicipality()]);
+}
+
+function insertPurok(int $barangayId, string $name = 'Purok 2'): int
+{
+    return DB::table('puroks')->where(['barangay_id' => $barangayId, 'name' => $name])->value('id')
+        ?? DB::table('puroks')->insertGetId(['barangay_id' => $barangayId, 'name' => $name]);
 }
 
 function insertUser(?int $barangayId = null, string $email = 'hw@nutricare.test'): int
@@ -74,7 +86,8 @@ function insertGuardian(int $barangayId, array $overrides = []): int
         'first_name' => 'Rosa',
         'last_name' => 'Reyes',
         'contact_number' => '09171234567',
-        'address' => '12 Rizal St., Purok 2',
+        'purok_id' => $overrides['purok_id'] ?? insertPurok($barangayId),
+        'address_line' => 'House 12, near the chapel',
         'barangay_id' => $barangayId,
     ]);
 }

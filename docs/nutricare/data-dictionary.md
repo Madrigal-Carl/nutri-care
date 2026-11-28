@@ -6,21 +6,54 @@ Key: PRI primary key, UNI unique, MUL indexed (usually a foreign key). Constrain
 
 ## Tables
 
+### `municipalities`
+
+| Column | Type | Null | Default | Key | Constraint | Description |
+|---|---|---|---|---|---|---|
+| `id` | bigint unsigned | NO | — | PRI | AUTO_INCREMENT | Primary key |
+| `name` | varchar(100) | NO | — | UNI | UNIQUE | Municipality name, unique within Marinduque |
+| `created_at` | timestamp | YES | NULL |  |  | When the row was created |
+| `updated_at` | timestamp | YES | NULL |  |  | When the row was last changed |
+| `deleted_at` | timestamp | YES | NULL |  |  | Archived when set; blocked by trigger while it has active barangays |
+
+**Constraints and triggers**
+
+- `uq_municipalities_name`: UNIQUE (name)
+- `trg_municipalities_before_update`: trigger BEFORE UPDATE
+
 ### `barangays`
 
 | Column | Type | Null | Default | Key | Constraint | Description |
 |---|---|---|---|---|---|---|
 | `id` | bigint unsigned | NO | — | PRI | AUTO_INCREMENT | Primary key |
-| `name` | varchar(100) | NO | — | UNI | UNIQUE | Barangay name, unique across the city |
-| `municipality` | varchar(100) | NO | Boac, Marinduque |  |  | City or municipality the barangay belongs to |
+| `municipality_id` | bigint unsigned | NO | — | MUL | FK → municipalities.id | Municipality the barangay belongs to |
+| `name` | varchar(100) | NO | — |  |  | Barangay name, unique within its municipality |
 | `created_at` | timestamp | YES | NULL |  |  | When the row was created |
 | `updated_at` | timestamp | YES | NULL |  |  | When the row was last changed |
 | `deleted_at` | timestamp | YES | NULL |  |  | Archived when set; archived barangays are hidden but restorable |
 
 **Constraints and triggers**
 
-- `uq_barangays_name`: UNIQUE (name)
+- `fk_barangays_municipality_id`: FOREIGN KEY (municipality_id) REFERENCES municipalities(id) ON DELETE RESTRICT ON UPDATE NO ACTION
+- `uq_barangays_municipality_name`: UNIQUE (municipality_id, name)
 - `trg_barangays_before_update`: trigger BEFORE UPDATE
+
+### `puroks`
+
+| Column | Type | Null | Default | Key | Constraint | Description |
+|---|---|---|---|---|---|---|
+| `id` | bigint unsigned | NO | — | PRI | AUTO_INCREMENT | Primary key |
+| `barangay_id` | bigint unsigned | NO | — | MUL | FK → barangays.id | Barangay the purok belongs to |
+| `name` | varchar(60) | NO | — |  |  | Purok name, e.g. "Purok 2"; unique within its barangay |
+| `created_at` | timestamp | YES | NULL |  |  | When the row was created |
+| `updated_at` | timestamp | YES | NULL |  |  | When the row was last changed |
+| `deleted_at` | timestamp | YES | NULL |  |  | Archived when set; blocked by trigger while guardians live there |
+
+**Constraints and triggers**
+
+- `fk_puroks_barangay_id`: FOREIGN KEY (barangay_id) REFERENCES barangays(id) ON DELETE RESTRICT ON UPDATE NO ACTION
+- `uq_puroks_barangay_name`: UNIQUE (barangay_id, name)
+- `trg_puroks_before_update`: trigger BEFORE UPDATE
 
 ### `users`
 
@@ -51,8 +84,9 @@ Key: PRI primary key, UNI unique, MUL indexed (usually a foreign key). Constrain
 | `first_name` | varchar(60) | NO | — |  |  | Guardian first name |
 | `last_name` | varchar(60) | NO | — | MUL |  | Guardian last name |
 | `contact_number` | varchar(11) | YES | NULL |  |  | Mobile number, format 09XXXXXXXXX |
-| `address` | varchar(255) | NO | — |  |  | House no., street and purok (free text) |
-| `barangay_id` | bigint unsigned | NO | — | MUL | FK → barangays.id | Barangay the guardian lives in |
+| `purok_id` | bigint unsigned | NO | — | MUL | FK → puroks.id | Purok the guardian lives in; gives the barangay and municipality |
+| `address_line` | varchar(120) | YES | NULL |  |  | House no., street or landmark (optional) |
+| `barangay_id` | bigint unsigned | NO | — | MUL | FK → barangays.id | Barangay whose health workers manage this record (may differ from where the guardian lives) |
 | `created_at` | timestamp | YES | NULL |  |  | When the row was created |
 | `updated_at` | timestamp | YES | NULL |  |  | When the row was last changed |
 | `deleted_at` | timestamp | YES | NULL |  |  | Archived when set; blocked by trigger while the guardian has active children |
@@ -60,7 +94,9 @@ Key: PRI primary key, UNI unique, MUL indexed (usually a foreign key). Constrain
 **Constraints and triggers**
 
 - `fk_guardians_barangay_id`: FOREIGN KEY (barangay_id) REFERENCES barangays(id) ON DELETE RESTRICT ON UPDATE NO ACTION
+- `fk_guardians_purok_id`: FOREIGN KEY (purok_id) REFERENCES puroks(id) ON DELETE RESTRICT ON UPDATE NO ACTION
 - `chk_guardians_contact`: CHECK regexp_like(contact_number,'^09[0-9]{9}$')
+- `trg_guardians_before_insert`: trigger BEFORE INSERT
 - `trg_guardians_before_update`: trigger BEFORE UPDATE
 
 ### `children`

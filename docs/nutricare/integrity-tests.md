@@ -2,7 +2,7 @@
 
 Documentation sections 6.1–6.3. Every rule is enforced twice: in MySQL (constraint, trigger, function or view), so no client can break it, and in a Laravel Form Request, so the user gets a friendly message before the database is reached. Each test below runs against MySQL (`nutri_care_test`). Most write straight to the database and bypass the app, to prove the database layer holds on its own.
 
-**Run:** `php artisan test --compact` on 2026-11-28. Result: **216 tests, 214 passed, 2 skipped, 0 failed** (935 assertions). The two skipped tests are the starter kit's two-factor security-page tests; two-factor authentication is turned off in this app. "Actual" below is from that run.
+**Run:** `php artisan test --compact` on 2026-11-29 (PHP and MySQL both on UTC, as in CI). Result: **243 tests, 241 passed, 2 skipped, 0 failed** (1068 assertions). The two skipped tests are the starter kit's two-factor security-page tests; two-factor authentication is turned off in this app. "Actual" below is from that run.
 
 ## 1. Domain constraints (CHECK, generated column)
 
@@ -23,9 +23,11 @@ Documentation sections 6.1–6.3. Every rule is enforced twice: in MySQL (constr
 |---|---|---|---|---|---|---|
 | 9 | Child code unique, archived included | `uq_children_code` | insert a second NC-2026-0001 | duplicate-key error | Pass | `Child::nextCode()` counts archived children too |
 | 10 | One measurement per child per day | `uq_measurements_child_date` | two rows, same child and date | duplicate-key error | Pass | `StoreMeasurementRequest` unique; an archived duplicate says "Restore it instead" |
-| 11 | Barangay names unique, archived included | `uq_barangays_name` | insert "Mercado" twice | duplicate-key error | Pass | `BarangayRequest`: "A barangay named Mercado already exists." (screenshot 29) |
+| 11 | Barangay names unique within a municipality, archived included | `uq_barangays_municipality_name` | insert "Malbog" twice in Boac; once in Buenavista | duplicate-key error; the other town is accepted | Pass | `BarangayRequest`: "Mercado already exists in this municipality." (screenshot 29) |
+| 11a | Municipality names unique; purok names unique within a barangay | `uq_municipalities_name`, `uq_puroks_barangay_name` | insert "Gasan" twice; "Purok 1" twice in one barangay | duplicate-key error | Pass | `MunicipalityRequest`, `PurokRequest` (archived duplicates say "Restore it") |
 | 12 | User email unique | `uq_users_email` | two users with one email | duplicate-key error | Pass | `StoreUserRequest` unique |
 | 13 | Barangay with guardians can't be deleted | `fk_guardians_barangay_id` ON DELETE RESTRICT | `DELETE FROM barangays` | FK error | Pass | the app never hard-deletes; it archives |
+| 13a | Purok a guardian lives in, and a municipality with barangays, can't be deleted | `fk_guardians_purok_id`, `fk_barangays_municipality_id` RESTRICT | `DELETE FROM puroks`, `DELETE FROM municipalities` | FK error | Pass | archive only |
 | 14 | Guardian with children can't be deleted | `fk_children_guardian_id` RESTRICT | `DELETE FROM guardians` | FK error | Pass | archive only |
 | 15 | User who recorded data can't be deleted | `fk_measurements_recorded_by` RESTRICT | `DELETE FROM users` | FK error | Pass | users are deactivated, never deleted |
 | 16 | A deleted child takes its measurements | `fk_measurements_child_id` CASCADE | hard-delete a child | its measurements are gone | Pass | (maintenance only; the UI archives) |
@@ -41,9 +43,13 @@ Documentation sections 6.1–6.3. Every rule is enforced twice: in MySQL (constr
 | 21 | Child 12 or younger on the measurement date | `trg_measurements_before_insert` | at 145 months; at exactly 144 | rejected; accepted | Pass | `StoreMeasurementRequest` |
 | 22 | Guardian with an active child can't be archived | `trg_guardians_before_update` | set `deleted_at` | SIGNAL "Guardian has active children and cannot be archived." | Pass | blocked dialog (screenshot 19) |
 | 23 | …allowed once the children are archived | same | archive children first | accepted | Pass | |
-| 24 | Barangay in use can't be archived | `trg_barangays_before_update` | active guardian or active user | rejected | Pass | blocked dialog naming the counts (screenshot 28) |
+| 24 | Barangay in use can't be archived | `trg_barangays_before_update` | active guardian, active user, or a guardian of another barangay living in one of its puroks | rejected | Pass | blocked dialog naming the counts (screenshot 28) |
 | 25 | …a deactivated user doesn't count | same | only a deactivated user | accepted | Pass | |
 | 26 | Other edits to a barangay in use are fine | same | rename it | accepted | Pass | |
+| 26a | Municipality with an active barangay can't be archived | `trg_municipalities_before_update` | set `deleted_at` | SIGNAL "Municipality has active barangays and cannot be archived." | Pass | blocked dialog on the Municipalities page |
+| 26b | Purok where active guardians live can't be archived | `trg_puroks_before_update` | set `deleted_at` | SIGNAL "Purok has active guardians and cannot be archived." | Pass | blocked dialog on the Puroks page |
+| 26c | Nothing is restored under an archived parent | `trg_barangays_before_update`, `trg_puroks_before_update` | restore a barangay of an archived municipality, a purok of an archived barangay | SIGNAL "… Restore the municipality / barangay first." | Pass | "Restore Boac first, then the barangay." |
+| 26d | A guardian's address must be an active purok | `trg_guardians_before_insert/update` | insert, or move, a guardian into an archived purok | SIGNAL "Purok is archived. Choose an active purok." | Pass | `GuardianRules`: purok, barangay and municipality all active |
 | 27 | A trigger error reaches the user as a form error | `bootstrap/app.php` handler for SQLSTATE 45000 | bypass the Form Request | 422 / form error with the trigger's text, never a 500 | Pass | |
 
 ## 4. Classification function and views
@@ -73,6 +79,6 @@ Screenshots in `docs/nutricare/screenshots/` (see `CAPTIONS.md`):
 - `12-record-measurement-out-of-range.png`: weight outside 1–150 kg, caught before saving
 - `19-archive-guardian-blocked.png`: guardian with active children (the rule behind `trg_guardians_before_update`)
 - `28-archive-barangay-blocked.png`: barangay still in use (`trg_barangays_before_update`)
-- `29-add-barangay-duplicate.png`: duplicate barangay name (`uq_barangays_name`)
+- `29-add-barangay-duplicate.png`: duplicate barangay name in one municipality (`uq_barangays_municipality_name`)
 - `31-status-interval-out-of-range.png`: interval outside 7–365 days (`chk_statuses_interval`)
 - `33-who-standard-order-error.png`: cut-offs out of order (`chk_standards_order`)

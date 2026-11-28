@@ -9,6 +9,7 @@ use App\Models\Child;
 use App\Models\Guardian;
 use App\Models\NutritionalStatus;
 use App\Models\User;
+use App\Support\GuardianAddress;
 use App\Support\SearchTerm;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -26,9 +27,6 @@ use stdClass;
  */
 class ChildController extends Controller
 {
-    /** Purok is the "Purok N" part of the guardian's free-text address. */
-    private const PUROK = "REGEXP_SUBSTR(g.address, 'Purok [0-9]+')";
-
     public function index(Request $request): Response
     {
         Gate::authorize('viewAny', Child::class);
@@ -37,7 +35,7 @@ class ChildController extends Controller
 
         $query = ($archived ? $this->archivedRows($user) : $this->activeRows($user))
             ->when($request->string('sex')->toString(), fn (Builder $q, string $sex) => $q->where('c.sex', $sex))
-            ->when($request->string('purok')->toString(), fn (Builder $q, string $puroks) => $q->whereIn(DB::raw(self::PUROK), explode(',', $puroks)))
+            ->when($request->string('purok')->toString(), fn (Builder $q, string $puroks) => $q->whereIn('g.purok_id', explode(',', $puroks)))
             ->when(! $archived ? $request->string('status')->toString() : '', fn (Builder $q, string $codes) => $q->whereIn('c.status_code', explode(',', $codes)))
             ->when($request->string('q')->toString(), function (Builder $q, string $term): void {
                 $like = SearchTerm::contains($term);
@@ -58,6 +56,8 @@ class ChildController extends Controller
             'facets' => $this->facets($user),
             'guardians' => $this->guardianOptions($user),
             'barangay' => $user->barangay->name,
+            'homeBarangayId' => $user->barangay_id,
+            'addressOptions' => GuardianAddress::options(),
         ]);
     }
 
@@ -137,7 +137,7 @@ class ChildController extends Controller
             'guardian' => [
                 'name' => "{$guardian->first_name} {$guardian->last_name}",
                 'contact_number' => $guardian->contact_number,
-                'address' => $guardian->address,
+                'address' => $guardian->address(),
                 'barangay' => $guardian->barangay->name,
                 'children' => $guardian->children()->count(),
             ],
@@ -194,14 +194,14 @@ class ChildController extends Controller
             DB::raw('TIMESTAMPDIFF(MONTH, c.birth_date, CURDATE()) AS age_months_now'),
             'g.id as guardian_id',
             DB::raw("CONCAT(g.first_name, ' ', g.last_name) AS guardian_name"),
-            DB::raw(self::PUROK.' AS purok'),
+            DB::raw(GuardianAddress::PUROK.' AS purok'),
         ];
     }
 
     private function activeRows(User $user): Builder
     {
-        return DB::table('vw_child_latest_status', 'c')
-            ->join('guardians as g', 'g.id', '=', 'c.guardian_id')
+        return GuardianAddress::join(DB::table('vw_child_latest_status', 'c')
+            ->join('guardians as g', 'g.id', '=', 'c.guardian_id'))
             ->where('c.barangay_id', $user->barangay_id)
             ->select(['c.child_id as id', ...$this->rowColumns(), 'c.bmi', 'c.status_code', 'c.status_label',
                 'c.next_checkup_on', 'c.is_overdue', DB::raw('NULL AS archived_at')]);
@@ -209,8 +209,8 @@ class ChildController extends Controller
 
     private function archivedRows(User $user): Builder
     {
-        return DB::table('children', 'c')
-            ->join('guardians as g', 'g.id', '=', 'c.guardian_id')
+        return GuardianAddress::join(DB::table('children', 'c')
+            ->join('guardians as g', 'g.id', '=', 'c.guardian_id'))
             ->whereNotNull('c.deleted_at')
             ->where('g.barangay_id', $user->barangay_id)
             ->select(['c.id', ...$this->rowColumns(), DB::raw('NULL AS bmi'), DB::raw('NULL AS status_code'),
@@ -221,7 +221,7 @@ class ChildController extends Controller
     /**
      * Option counts for the filter dropdowns (active children unless noted).
      *
-     * @return array{statuses: list<array{value: string, label: string, count: int}>, puroks: list<array{value: string, count: int}>, sexes: array<string, int>, records: array{active: int, archived: int}}
+     * @return array{statuses: list<array{value: string, label: string, count: int}>, puroks: list<array{value: string, label: string, count: int}>, sexes: array<string, int>, records: array{active: int, archived: int}}
      */
     private function facets(User $user): array
     {
@@ -233,9 +233,9 @@ class ChildController extends Controller
                 ->map(fn (NutritionalStatus $s) => ['value' => $s->code, 'label' => $s->label, 'count' => (int) ($statusCounts[$s->code] ?? 0)])
                 ->all()),
             'puroks' => array_values($this->activeRows($user)->reorder()
-                ->select(DB::raw(self::PUROK.' AS value'), DB::raw('COUNT(*) AS count'))
-                ->groupBy('value')->havingNotNull('value')->orderBy('value')->get()
-                ->map(fn (stdClass $p) => ['value' => (string) $p->value, 'count' => (int) $p->count])->all()),
+                ->select('g.purok_id as value', DB::raw(GuardianAddress::PUROK.' AS label'), DB::raw('COUNT(*) AS count'))
+                ->groupBy('value', 'label')->orderByRaw('LENGTH(label), label')->get()
+                ->map(fn (stdClass $p) => ['value' => (string) $p->value, 'label' => (string) $p->label, 'count' => (int) $p->count])->all()),
             'sexes' => (clone $active)->groupBy('sex')->pluck(DB::raw('COUNT(*)'), 'sex')->map(fn ($n) => (int) $n)->all(),
             'records' => [
                 'active' => (clone $active)->count(),
@@ -251,11 +251,11 @@ class ChildController extends Controller
      */
     private function guardianOptions(User $user): array
     {
-        return array_values(DB::table('guardians', 'g')
+        return array_values(GuardianAddress::join(DB::table('guardians', 'g'))
             ->where('g.barangay_id', $user->barangay_id)
             ->whereNull('g.deleted_at')
             ->orderBy('g.last_name')->orderBy('g.first_name')
-            ->get(['g.id', DB::raw("CONCAT(g.first_name, ' ', g.last_name) AS name"), 'g.contact_number', DB::raw(self::PUROK.' AS purok')])
+            ->get(['g.id', DB::raw("CONCAT(g.first_name, ' ', g.last_name) AS name"), 'g.contact_number', DB::raw(GuardianAddress::PUROK.' AS purok')])
             ->map(fn (stdClass $g) => ['id' => (int) $g->id, 'name' => (string) $g->name, 'contact_number' => $g->contact_number, 'purok' => $g->purok])
             ->all());
     }

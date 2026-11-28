@@ -30,7 +30,7 @@ class ReportController extends Controller
         $checkups = $reports->checkupsByMonth($months);
 
         return Inertia::render('reports/index', [
-            'scope' => $barangay ? "Brgy. {$barangay->name}" : 'All barangays',
+            'scope' => $barangay ? "Brgy. {$barangay->label()}" : 'All barangays',
             'period' => $period,
             'kpis' => [...$reports->kpis(), 'recovered' => array_sum(array_column($checkups, 'recoveries'))],
             'statuses' => $reports->statusCounts(),
@@ -59,7 +59,7 @@ class ReportController extends Controller
             'linkChildren' => $request->user()->can('manage children'),
             'byBarangay' => $request->user()->can('view all barangays') ? $reports->statusByBarangay() : null,
             'barangays' => $request->user()->can('view all barangays')
-                ? Barangay::orderBy('name')->get(['id', 'name'])->map(fn (Barangay $b) => ['value' => (string) $b->id, 'label' => $b->name])
+                ? Barangay::with('municipality')->orderBy('name')->get()->map(fn (Barangay $b) => ['value' => (string) $b->id, 'label' => $b->label()])
                 : null,
         ]);
     }

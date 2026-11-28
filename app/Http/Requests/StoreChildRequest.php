@@ -43,7 +43,7 @@ class StoreChildRequest extends FormRequest
             'birth_date.before_or_equal' => 'Birth date cannot be in the future.',
             'birth_date.after' => 'Child must be 12 years old or younger at registration.',
             'guardian_id.required' => 'Select a guardian.',
-            'guardian.contact_number.regex' => 'Use a mobile number like 09171234567.',
+            ...GuardianRules::messages('guardian.'),
         ];
     }
 

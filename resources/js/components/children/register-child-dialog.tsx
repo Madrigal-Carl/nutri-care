@@ -16,13 +16,15 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import type { AddressOptions } from '@/types/address';
 import type { GuardianOption } from '@/types/children';
 
 type Props = {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     guardians: GuardianOption[];
-    barangay: string;
+    addressOptions: AddressOptions;
+    homeBarangayId: number;
 };
 
 type FormData = ChildFieldValues & {
@@ -32,7 +34,8 @@ type FormData = ChildFieldValues & {
         first_name: string;
         last_name: string;
         contact_number: string;
-        address: string;
+        purok_id: string;
+        address_line: string;
     };
     and_measure: boolean;
 };
@@ -42,7 +45,8 @@ export function RegisterChildDialog({
     open,
     onOpenChange,
     guardians,
-    barangay,
+    addressOptions,
+    homeBarangayId,
 }: Props) {
     const form = useForm<FormData>({
         first_name: '',
@@ -56,7 +60,8 @@ export function RegisterChildDialog({
             first_name: '',
             last_name: '',
             contact_number: '',
-            address: '',
+            purok_id: '',
+            address_line: '',
         },
         and_measure: false,
     });
@@ -144,7 +149,8 @@ export function RegisterChildDialog({
                                     onChange={setGuardian}
                                     errors={errors}
                                     errorPrefix="guardian."
-                                    barangay={barangay}
+                                    address={addressOptions}
+                                    homeBarangayId={homeBarangayId}
                                 />
                             </div>
                         )}

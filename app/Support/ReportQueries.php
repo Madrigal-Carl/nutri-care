@@ -15,9 +15,6 @@ use stdClass;
  */
 class ReportQueries
 {
-    /** Purok is the "Purok N" part of the guardian's free-text address. */
-    public const PUROK = "REGEXP_SUBSTR(g.address, 'Purok [0-9]+')";
-
     /**
      * Each active measurement in scope with the child's previous one (LAG over the child's
      * measurements by date); `recency` 1 = the latest. Bindings: the barangay id twice.
@@ -312,13 +309,17 @@ class ReportQueries
     }
 
     /**
-     * Every active barangay with its count per status, from vw_barangay_status_summary.
+     * Each served barangay (it has children or an active health worker; most of the 218
+     * have neither) with its count per status, from vw_barangay_status_summary.
      *
      * @return list<array{id: int, name: string, children: int, sw: int, w: int, n: int, ow: int, ob: int, priority_children: int, overdue_followups: int, pct_needs_assistance: float|null}>
      */
     public function statusByBarangay(): array
     {
-        return array_values(DB::table('vw_barangay_status_summary')->orderBy('barangay')->get()
+        return array_values(DB::table('vw_barangay_status_summary', 'v')
+            ->where(fn ($q) => $q->where('v.children', '>', 0)->orWhereExists(fn ($e) => $e->from('users')
+                ->whereColumn('users.barangay_id', 'v.barangay_id')->where('users.is_active', true)))
+            ->orderBy('v.barangay')->get()
             ->map(fn (stdClass $b) => [
                 'id' => (int) $b->barangay_id,
                 'name' => (string) $b->barangay,
@@ -398,8 +399,7 @@ class ReportQueries
      */
     public function followUps(): Builder
     {
-        return $this->latest()
-            ->join('guardians as g', 'g.id', '=', 's.guardian_id')
+        return GuardianAddress::join($this->latest()->join('guardians as g', 'g.id', '=', 's.guardian_id'))
             ->whereNotNull('s.next_checkup_on')
             ->select([
                 's.child_id as id', 's.first_name', 's.last_name', 's.sex', 's.age_months',
@@ -407,7 +407,7 @@ class ReportQueries
                 's.bmi', 's.status_code', 's.status_label', 's.measured_on', 's.next_checkup_on',
                 DB::raw('DATEDIFF(s.next_checkup_on, CURDATE()) AS days_until'),
                 DB::raw("CONCAT(g.first_name, ' ', g.last_name) AS guardian_name"), 'g.contact_number',
-                DB::raw(self::PUROK.' AS purok'),
+                DB::raw(GuardianAddress::PUROK.' AS purok'),
             ]);
     }
 }

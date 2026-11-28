@@ -32,7 +32,7 @@ it('scopes a health worker to their barangay and gives admins every barangay', f
     $this->actingAs($this->worker)->get('/reports')
         ->assertInertia(fn (Assert $page) => $page
             ->component('reports/index')
-            ->where('scope', 'Brgy. Murallon')
+            ->where('scope', "Brgy. Murallon, {$this->barangay->municipality->name}")
             ->where('statuses', fn ($rows) => collect($rows)->sum('count') === 1)
             ->where('byBarangay', null));
 
@@ -48,7 +48,7 @@ it('scopes a health worker to their barangay and gives admins every barangay', f
 
     $this->actingAs($this->admin)->get("/reports?barangay={$this->other->id}")
         ->assertInertia(fn (Assert $page) => $page
-            ->where('scope', 'Brgy. Mercado')
+            ->where('scope', "Brgy. Mercado, {$this->other->municipality->name}")
             ->where('statuses', fn ($rows) => collect($rows)->sum('count') === 2));
 });
 

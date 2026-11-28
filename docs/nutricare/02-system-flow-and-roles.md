@@ -75,7 +75,7 @@ Admins don't edit child records. They see them only through reports and dashboar
 
 (For Documentation §3.2.)
 
-- One city or municipality; barangays are the only geographic level. Purok and street are free text in the guardian's address.
+- Marinduque only: municipality → barangay → purok, maintained by the administrator. A guardian's address is picked from these lists (searchable dropdowns) plus an optional house/landmark line.
 - Age is counted in **completed months** (`TIMESTAMPDIFF(MONTH, birth_date, measured_on)`), matching the monthly WHO tables.
 - Cut-offs: 0–60 months use the WHO Child Growth Standards 2006 (overweight > +2 SD, obese > +3 SD); 61–144 months use the WHO Growth Reference 2007 (overweight > +1 SD, obese > +2 SD). Severely wasted < −3 SD and wasted < −2 SD apply at every age.
 - Status labels follow DepEd's official wording: Severely Wasted, Wasted, Normal, Overweight, Obese. Source: DepEd Order No. 39, s. 2017, Operational Guidelines on the Implementation of the School-Based Feeding Program (https://deped.gov.ph/?p=1585), which defines each label by BMI-for-age z-score against the WHO growth charts. Cite this in the documentation (§2.1 and §3.2).

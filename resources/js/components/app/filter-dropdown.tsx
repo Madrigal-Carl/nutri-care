@@ -2,7 +2,9 @@ import { Check, ChevronDown, ListFilter } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
     Command,
+    CommandEmpty,
     CommandGroup,
+    CommandInput,
     CommandItem,
     CommandList,
     CommandSeparator,
@@ -33,6 +35,8 @@ type Props = {
     defaultValue?: string;
     /** Heading inside the panel, e.g. "Filter by status". */
     heading?: string;
+    /** Adds a search box, for long lists such as barangays. */
+    searchable?: boolean;
 };
 
 /** A filter is a dropdown, never chips. Dashed border = no selection. */
@@ -43,6 +47,7 @@ export function FilterDropdown({
     multiple = false,
     defaultValue,
     heading,
+    searchable = false,
 }: Props) {
     const { query, visit } = useQueryFilters();
     const raw = query[param];
@@ -93,8 +98,26 @@ export function FilterDropdown({
                 </Button>
             </PopoverTrigger>
             <PopoverContent align="end" className="w-60 p-0">
-                <Command>
+                <Command
+                    filter={(itemValue, search) =>
+                        (
+                            options.find((o) => o.value === itemValue)?.label ??
+                            ''
+                        )
+                            .toLowerCase()
+                            .includes(search.toLowerCase())
+                            ? 1
+                            : 0
+                    }
+                >
+                    {searchable && (
+                        <CommandInput
+                            placeholder="Search…"
+                            aria-label={`Search ${label.toLowerCase()}`}
+                        />
+                    )}
                     <CommandList>
+                        {searchable && <CommandEmpty>No match.</CommandEmpty>}
                         <CommandGroup heading={heading ?? label}>
                             {options.map((option) => {
                                 const isOn = selected.includes(option.value);

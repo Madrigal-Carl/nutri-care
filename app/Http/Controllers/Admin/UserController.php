@@ -31,7 +31,7 @@ class UserController extends Controller
         $deactivated = $request->query('records') === 'deactivated';
 
         $users = $this->healthWorkers()
-            ->with('barangay:id,name')
+            ->with('barangay.municipality')
             ->withCount('registeredChildren')
             ->where('is_active', ! $deactivated)
             ->when($request->string('barangay')->toString(), fn (Builder $q, string $ids) => $q->whereIn('barangay_id', explode(',', $ids)))
@@ -49,7 +49,7 @@ class UserController extends Controller
                 'name' => $user->name,
                 'email' => $user->email,
                 'barangay_id' => $user->barangay_id,
-                'barangay' => $user->barangay?->name,
+                'barangay' => $user->barangay?->label(),
                 'verified' => $user->email_verified_at !== null,
                 'is_active' => $user->is_active,
                 'children_recorded' => $user->registered_children_count,
@@ -59,14 +59,17 @@ class UserController extends Controller
 
         $active = fn () => $this->healthWorkers()->where('is_active', true);
         $perBarangay = $active()->groupBy('barangay_id')->pluck(DB::raw('COUNT(*)'), 'barangay_id');
-        $barangays = Barangay::orderBy('name')->get(['id', 'name']);
+        $barangays = Barangay::with('municipality')->orderBy('name')->get();
+        $filtered = explode(',', $request->string('barangay')->toString());
 
         return Inertia::render('admin/users/index', [
             'users' => $users,
             'facets' => [
-                'barangays' => $barangays->map(fn (Barangay $b) => [
-                    'value' => (string) $b->id, 'label' => $b->name, 'count' => (int) ($perBarangay[$b->id] ?? 0),
-                ]),
+                // Only barangays with health workers (or already chosen), out of 218.
+                'barangays' => $barangays
+                    ->filter(fn (Barangay $b) => isset($perBarangay[$b->id]) || in_array((string) $b->id, $filtered, true))
+                    ->map(fn (Barangay $b) => ['value' => (string) $b->id, 'label' => $b->label(), 'count' => (int) ($perBarangay[$b->id] ?? 0)])
+                    ->values(),
                 'email' => [
                     'verified' => $active()->whereNotNull('email_verified_at')->count(),
                     'pending' => $active()->whereNull('email_verified_at')->count(),
@@ -76,7 +79,7 @@ class UserController extends Controller
                     'deactivated' => $this->healthWorkers()->where('is_active', false)->count(),
                 ],
             ],
-            'barangays' => $barangays,
+            'barangays' => $barangays->map(fn (Barangay $b) => ['id' => $b->id, 'name' => $b->label()]),
         ]);
     }
 

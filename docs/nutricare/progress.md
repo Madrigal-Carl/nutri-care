@@ -38,11 +38,11 @@ Next: nothing. All phases are committed; open items are listed in the final summ
 - [x] Phase 5: 5.1 (211 tests green; both roles checked in browser, light + dark, 375 px, print)
 - [x] Phase 6: 6.1 (215 tests green; landing at 1440/390, light + dark; login states checked in browser)
 - [x] Phase 7: 7.1 · 7.2
-  - [x] E2E: 9 Playwright tests for the 9 flows pass against a fresh nutri_care_e2e (npx playwright test; report in tests/e2e/report)
-  - [x] Full Pest suite: 216 tests, 214 passed, 2 skipped
+  - [x] E2E: 10 Playwright tests for the 9 flows + puroks pass against a fresh nutri_care_e2e (npx playwright test; report in tests/e2e/report)
+  - [x] Full Pest suite: 243 tests, 241 passed, 2 skipped
   - [x] nutricare:data-dictionary command + data-dictionary.md; erd.mmd; normalization.md; integrity-tests.md
   - [x] database/sql/nutricare_schema.sql and advanced_queries.sql (10 queries + transaction, sample output)
-  - [x] 34 screenshots (1440×900) + CAPTIONS.md
+  - [x] 36 screenshots (1440×900) + CAPTIONS.md
   - [x] impeccable audit 17/20 (P1 dark red text contrast, P2 dialog focus return, P3 skip link: all fixed; detector 0); 375 px pass (13 pages, no overflow); keyboard pass; browser-use read-only pass (health worker); E2E 9/9 after fixes
   - [x] graphify re-run with docs (2069 nodes, 123 communities), rubric ticked, commit
 

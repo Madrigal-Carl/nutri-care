@@ -20,18 +20,21 @@ import { useQueryFilters } from '@/hooks/use-query-filters';
 import { formatAge, formatDate, SEX_LABEL } from '@/lib/format';
 import { STATUS } from '@/lib/status';
 import type { StatusCode } from '@/lib/status';
+import type { AddressOptions } from '@/types/address';
 import type { ChildRow, GuardianOption } from '@/types/children';
 
 type Props = {
     children: Paginator<ChildRow>;
     facets: {
         statuses: { value: StatusCode; label: string; count: number }[];
-        puroks: { value: string; count: number }[];
+        puroks: { value: string; label: string; count: number }[];
         sexes: Partial<Record<'male' | 'female', number>>;
         records: { active: number; archived: number };
     };
     guardians: GuardianOption[];
     barangay: string;
+    homeBarangayId: number;
+    addressOptions: AddressOptions;
 };
 
 const fullName = (row: ChildRow) => `${row.first_name} ${row.last_name}`;
@@ -91,6 +94,8 @@ export default function ChildrenIndex({
     facets,
     guardians,
     barangay,
+    homeBarangayId,
+    addressOptions,
 }: Props) {
     const { query } = useQueryFilters();
     const [registering, setRegistering] = useState(false);
@@ -183,11 +188,7 @@ export default function ChildrenIndex({
                                 label="Purok"
                                 param="purok"
                                 multiple
-                                options={facets.puroks.map((p) => ({
-                                    value: p.value,
-                                    label: p.value,
-                                    count: p.count,
-                                }))}
+                                options={facets.puroks}
                             />
                             <FilterDropdown
                                 label="Records"
@@ -234,7 +235,8 @@ export default function ChildrenIndex({
                 open={registering}
                 onOpenChange={setRegistering}
                 guardians={guardians}
-                barangay={barangay}
+                addressOptions={addressOptions}
+                homeBarangayId={homeBarangayId}
             />
             <EditChildDialog
                 child={editing}

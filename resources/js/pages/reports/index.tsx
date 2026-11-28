@@ -324,6 +324,7 @@ export default function Reports({
                                     label="Barangay"
                                     heading="Show"
                                     param="barangay"
+                                    searchable
                                     options={barangays}
                                 />
                             )}

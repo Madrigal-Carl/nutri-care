@@ -33,6 +33,6 @@ class GuardianRequest extends FormRequest
      */
     public function messages(): array
     {
-        return ['contact_number.regex' => 'Use a mobile number like 09171234567.'];
+        return GuardianRules::messages();
     }
 }

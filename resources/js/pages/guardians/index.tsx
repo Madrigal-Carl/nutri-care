@@ -24,14 +24,17 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { useQueryFilters } from '@/hooks/use-query-filters';
+import type { AddressOptions } from '@/types/address';
 
 type GuardianRow = {
     id: number;
     first_name: string;
     last_name: string;
     contact_number: string | null;
+    purok_id: number;
+    address_line: string | null;
     address: string;
-    purok: string | null;
+    purok: string;
     active_children: number;
     archived_at: string | null;
 };
@@ -39,11 +42,13 @@ type GuardianRow = {
 type Props = {
     guardians: Paginator<GuardianRow>;
     facets: {
-        puroks: { value: string; count: number }[];
+        puroks: { value: string; label: string; count: number }[];
         children: { has: number; none: number };
         records: { active: number; archived: number };
     };
     barangay: string;
+    homeBarangayId: number;
+    addressOptions: AddressOptions;
 };
 
 const fullName = (row: GuardianRow) => `${row.first_name} ${row.last_name}`;
@@ -66,7 +71,7 @@ const columns: Column<GuardianRow>[] = [
         ),
     },
     { key: 'address', header: 'Address', cell: (row) => row.address },
-    { key: 'purok', header: 'Purok', cell: (row) => row.purok ?? '—' },
+    { key: 'purok', header: 'Purok', cell: (row) => row.purok },
     {
         key: 'children',
         header: 'Children',
@@ -79,10 +84,17 @@ const emptyGuardian: GuardianFieldValues = {
     first_name: '',
     last_name: '',
     contact_number: '',
-    address: '',
+    purok_id: '',
+    address_line: '',
 };
 
-export default function GuardiansIndex({ guardians, facets, barangay }: Props) {
+export default function GuardiansIndex({
+    guardians,
+    facets,
+    barangay,
+    homeBarangayId,
+    addressOptions,
+}: Props) {
     const { query } = useQueryFilters();
     const [editing, setEditing] = useState<GuardianRow | 'new' | null>(null);
     const [viewing, setViewing] = useState<GuardianRow | null>(null);
@@ -103,7 +115,8 @@ export default function GuardiansIndex({ guardians, facets, barangay }: Props) {
                       first_name: row.first_name,
                       last_name: row.last_name,
                       contact_number: row.contact_number ?? '',
-                      address: row.address,
+                      purok_id: String(row.purok_id),
+                      address_line: row.address_line ?? '',
                   },
         );
         setViewing(null);
@@ -172,11 +185,7 @@ export default function GuardiansIndex({ guardians, facets, barangay }: Props) {
                                 label="Purok"
                                 param="purok"
                                 multiple
-                                options={facets.puroks.map((p) => ({
-                                    value: p.value,
-                                    label: p.value,
-                                    count: p.count,
-                                }))}
+                                options={facets.puroks}
                             />
                             <FilterDropdown
                                 label="Children"
@@ -266,7 +275,8 @@ export default function GuardiansIndex({ guardians, facets, barangay }: Props) {
                             values={form.data}
                             onChange={(key, value) => form.setData(key, value)}
                             errors={form.errors}
-                            barangay={barangay}
+                            address={addressOptions}
+                            homeBarangayId={homeBarangayId}
                         />
                         <DialogFooter className="gap-2">
                             <Button
@@ -303,7 +313,7 @@ export default function GuardiansIndex({ guardians, facets, barangay }: Props) {
                             <dd>{viewing.contact_number ?? '—'}</dd>
                             <dt className="text-muted-foreground">Address</dt>
                             <dd>{viewing.address}</dd>
-                            <dt className="text-muted-foreground">Barangay</dt>
+                            <dt className="text-muted-foreground">Record</dt>
                             <dd>Brgy. {barangay}</dd>
                         </dl>
                     )}

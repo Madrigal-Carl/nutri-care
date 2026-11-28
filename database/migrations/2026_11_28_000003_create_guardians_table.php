@@ -6,7 +6,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Guardians: the adult who brings the child. A child's barangay comes from here (3NF).
+ * Guardians: the adult who brings the child. A child's barangay comes from here (3NF);
+ * the guardian's address is a purok, so barangay and municipality are never retyped.
  */
 return new class extends Migration
 {
@@ -17,12 +18,15 @@ return new class extends Migration
             $table->string('first_name', 60)->comment('Guardian first name');
             $table->string('last_name', 60)->comment('Guardian last name');
             $table->string('contact_number', 11)->nullable()->comment('Mobile number, format 09XXXXXXXXX');
-            $table->string('address', 255)->comment('House no., street and purok (free text)');
-            $table->unsignedBigInteger('barangay_id')->comment('Barangay the guardian lives in');
+            $table->unsignedBigInteger('purok_id')->comment('Purok the guardian lives in; gives the barangay and municipality');
+            $table->string('address_line', 120)->nullable()->comment('House no., street or landmark (optional)');
+            $table->unsignedBigInteger('barangay_id')->comment('Barangay whose health workers manage this record (may differ from where the guardian lives)');
             $table->timestamp('created_at')->nullable()->comment('When the row was created');
             $table->timestamp('updated_at')->nullable()->comment('When the row was last changed');
             $table->softDeletes()->comment('Archived when set; blocked by trigger while the guardian has active children');
 
+            $table->foreign('purok_id', 'fk_guardians_purok_id')
+                ->references('id')->on('puroks')->restrictOnDelete();
             $table->foreign('barangay_id', 'fk_guardians_barangay_id')
                 ->references('id')->on('barangays')->restrictOnDelete();
             $table->index(['last_name', 'first_name'], 'idx_guardians_name');

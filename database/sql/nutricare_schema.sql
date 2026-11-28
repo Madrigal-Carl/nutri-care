@@ -23,13 +23,14 @@
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `barangays` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT COMMENT 'Primary key',
-  `name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'Barangay name, unique across the city',
-  `municipality` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Boac, Marinduque' COMMENT 'City or municipality the barangay belongs to',
+  `municipality_id` bigint unsigned NOT NULL COMMENT 'Municipality the barangay belongs to',
+  `name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'Barangay name, unique within its municipality',
   `created_at` timestamp NULL DEFAULT NULL COMMENT 'When the row was created',
   `updated_at` timestamp NULL DEFAULT NULL COMMENT 'When the row was last changed',
   `deleted_at` timestamp NULL DEFAULT NULL COMMENT 'Archived when set; archived barangays are hidden but restorable',
   PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_barangays_name` (`name`)
+  UNIQUE KEY `uq_barangays_municipality_name` (`municipality_id`,`name`),
+  CONSTRAINT `fk_barangays_municipality_id` FOREIGN KEY (`municipality_id`) REFERENCES `municipalities` (`id`) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
@@ -44,8 +45,14 @@ DELIMITER ;;
 /*!50003 CREATE*/ /*!50017*/ /*!50003 TRIGGER `trg_barangays_before_update` BEFORE UPDATE ON `barangays` FOR EACH ROW BEGIN
   IF OLD.deleted_at IS NULL AND NEW.deleted_at IS NOT NULL
      AND (EXISTS (SELECT 1 FROM guardians WHERE barangay_id = NEW.id AND deleted_at IS NULL)
-       OR EXISTS (SELECT 1 FROM users WHERE barangay_id = NEW.id AND is_active = 1)) THEN
+       OR EXISTS (SELECT 1 FROM users WHERE barangay_id = NEW.id AND is_active = 1)
+       OR EXISTS (SELECT 1 FROM guardians g JOIN puroks p ON p.id = g.purok_id
+                   WHERE p.barangay_id = NEW.id AND g.deleted_at IS NULL)) THEN
     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Barangay is in use by active guardians or users and cannot be archived.';
+  ELSEIF NEW.deleted_at IS NULL
+     AND (OLD.deleted_at IS NOT NULL OR NEW.municipality_id <> OLD.municipality_id)
+     AND EXISTS (SELECT 1 FROM municipalities WHERE id = NEW.municipality_id AND deleted_at IS NOT NULL) THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Municipality is archived. Restore the municipality first.';
   END IF;
 END */;;
 DELIMITER ;
@@ -212,18 +219,40 @@ CREATE TABLE `guardians` (
   `first_name` varchar(60) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'Guardian first name',
   `last_name` varchar(60) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'Guardian last name',
   `contact_number` varchar(11) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'Mobile number, format 09XXXXXXXXX',
-  `address` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'House no., street and purok (free text)',
-  `barangay_id` bigint unsigned NOT NULL COMMENT 'Barangay the guardian lives in',
+  `purok_id` bigint unsigned NOT NULL COMMENT 'Purok the guardian lives in; gives the barangay and municipality',
+  `address_line` varchar(120) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'House no., street or landmark (optional)',
+  `barangay_id` bigint unsigned NOT NULL COMMENT 'Barangay whose health workers manage this record (may differ from where the guardian lives)',
   `created_at` timestamp NULL DEFAULT NULL COMMENT 'When the row was created',
   `updated_at` timestamp NULL DEFAULT NULL COMMENT 'When the row was last changed',
   `deleted_at` timestamp NULL DEFAULT NULL COMMENT 'Archived when set; blocked by trigger while the guardian has active children',
   PRIMARY KEY (`id`),
+  KEY `fk_guardians_purok_id` (`purok_id`),
   KEY `fk_guardians_barangay_id` (`barangay_id`),
   KEY `idx_guardians_name` (`last_name`,`first_name`),
   CONSTRAINT `fk_guardians_barangay_id` FOREIGN KEY (`barangay_id`) REFERENCES `barangays` (`id`) ON DELETE RESTRICT,
+  CONSTRAINT `fk_guardians_purok_id` FOREIGN KEY (`purok_id`) REFERENCES `puroks` (`id`) ON DELETE RESTRICT,
   CONSTRAINT `chk_guardians_contact` CHECK (regexp_like(`contact_number`,_utf8mb4'^09[0-9]{9}$'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_unicode_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+/*!50003 CREATE*/ /*!50017*/ /*!50003 TRIGGER `trg_guardians_before_insert` BEFORE INSERT ON `guardians` FOR EACH ROW BEGIN
+  IF EXISTS (SELECT 1 FROM puroks WHERE id = NEW.purok_id AND deleted_at IS NOT NULL) THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Purok is archived. Choose an active purok.';
+  END IF;
+END */;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
 /*!50003 SET @saved_cs_results     = @@character_set_results */ ;
 /*!50003 SET @saved_col_connection = @@collation_connection */ ;
@@ -237,6 +266,10 @@ DELIMITER ;;
   IF OLD.deleted_at IS NULL AND NEW.deleted_at IS NOT NULL
      AND EXISTS (SELECT 1 FROM children WHERE guardian_id = NEW.id AND deleted_at IS NULL) THEN
     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Guardian has active children and cannot be archived.';
+  ELSEIF NEW.deleted_at IS NULL
+     AND (NEW.purok_id <> OLD.purok_id OR OLD.deleted_at IS NOT NULL)
+     AND EXISTS (SELECT 1 FROM puroks WHERE id = NEW.purok_id AND deleted_at IS NOT NULL) THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Purok is archived. Choose an active purok.';
   END IF;
 END */;;
 DELIMITER ;
@@ -410,6 +443,43 @@ CREATE TABLE `model_has_roles` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
+-- Table structure for table `municipalities`
+--
+
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `municipalities` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT COMMENT 'Primary key',
+  `name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'Municipality name, unique within Marinduque',
+  `created_at` timestamp NULL DEFAULT NULL COMMENT 'When the row was created',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT 'When the row was last changed',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT 'Archived when set; blocked by trigger while it has active barangays',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_municipalities_name` (`name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_unicode_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+/*!50003 CREATE*/ /*!50017*/ /*!50003 TRIGGER `trg_municipalities_before_update` BEFORE UPDATE ON `municipalities` FOR EACH ROW BEGIN
+  IF OLD.deleted_at IS NULL AND NEW.deleted_at IS NOT NULL
+     AND EXISTS (SELECT 1 FROM barangays WHERE municipality_id = NEW.id AND deleted_at IS NULL) THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Municipality has active barangays and cannot be archived.';
+  END IF;
+END */;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
+
+--
 -- Table structure for table `nutritional_statuses`
 --
 
@@ -460,6 +530,49 @@ CREATE TABLE `permissions` (
   UNIQUE KEY `permissions_name_guard_name_unique` (`name`,`guard_name`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `puroks`
+--
+
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `puroks` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT COMMENT 'Primary key',
+  `barangay_id` bigint unsigned NOT NULL COMMENT 'Barangay the purok belongs to',
+  `name` varchar(60) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'Purok name, e.g. "Purok 2"; unique within its barangay',
+  `created_at` timestamp NULL DEFAULT NULL COMMENT 'When the row was created',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT 'When the row was last changed',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT 'Archived when set; blocked by trigger while guardians live there',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_puroks_barangay_name` (`barangay_id`,`name`),
+  CONSTRAINT `fk_puroks_barangay_id` FOREIGN KEY (`barangay_id`) REFERENCES `barangays` (`id`) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_unicode_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+/*!50003 CREATE*/ /*!50017*/ /*!50003 TRIGGER `trg_puroks_before_update` BEFORE UPDATE ON `puroks` FOR EACH ROW BEGIN
+  IF OLD.deleted_at IS NULL AND NEW.deleted_at IS NOT NULL
+     AND EXISTS (SELECT 1 FROM guardians WHERE purok_id = NEW.id AND deleted_at IS NULL) THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Purok has active guardians and cannot be archived.';
+  ELSEIF NEW.deleted_at IS NULL
+     AND (OLD.deleted_at IS NOT NULL OR NEW.barangay_id <> OLD.barangay_id)
+     AND EXISTS (SELECT 1 FROM barangays WHERE id = NEW.barangay_id AND deleted_at IS NOT NULL) THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Barangay is archived. Restore the barangay first.';
+  END IF;
+END */;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
 
 --
 -- Table structure for table `role_has_permissions`
@@ -613,7 +726,7 @@ SET @saved_cs_client     = @@character_set_client;
 SET character_set_client = @saved_cs_client;
 
 --
--- Dumping routines for database 'nutri_care'
+-- Dumping routines for database 'nutri_care_e2e'
 --
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
 /*!50003 SET @saved_cs_results     = @@character_set_results */ ;

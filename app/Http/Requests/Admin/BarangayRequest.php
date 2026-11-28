@@ -6,10 +6,11 @@ use App\Models\Barangay;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 /**
- * Add or rename a barangay. Names are unique across active and archived rows
- * (uq_barangays_name), so a clash with an archived one points to Restore.
+ * Add or rename a barangay. Names are unique within the municipality across active and
+ * archived rows (uq_barangays_municipality_name), so a clash with an archived one points to Restore.
  */
 class BarangayRequest extends FormRequest
 {
@@ -24,8 +25,8 @@ class BarangayRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'municipality_id' => ['required', 'integer', Rule::exists('municipalities', 'id')->whereNull('deleted_at')],
             'name' => ['required', 'string', 'max:100', $this->uniqueName(...)],
-            'municipality' => ['required', 'string', 'max:100'],
         ];
     }
 
@@ -34,7 +35,11 @@ class BarangayRequest extends FormRequest
      */
     public function messages(): array
     {
-        return ['name.required' => 'Enter the barangay name.'];
+        return [
+            'name.required' => 'Enter the barangay name.',
+            'municipality_id.required' => 'Select the municipality.',
+            'municipality_id.exists' => 'Choose an active municipality.',
+        ];
     }
 
     /**
@@ -45,6 +50,7 @@ class BarangayRequest extends FormRequest
         $current = $this->route('barangay');
         $currentId = $current instanceof Barangay ? $current->id : null;
         $clash = Barangay::withTrashed()
+            ->where('municipality_id', $this->integer('municipality_id'))
             ->where('name', trim((string) $value))
             ->when($currentId !== null, fn ($q) => $q->whereKeyNot($currentId))
             ->first();
@@ -52,7 +58,7 @@ class BarangayRequest extends FormRequest
         if ($clash !== null) {
             $fail($clash->trashed()
                 ? "{$clash->name} is archived. Restore it from the Archived view instead of adding it again."
-                : "A barangay named {$clash->name} already exists.");
+                : "{$clash->name} already exists in this municipality.");
         }
     }
 }
