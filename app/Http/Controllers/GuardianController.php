@@ -77,7 +77,10 @@ class GuardianController extends Controller
 
         $activeChildren = $guardian->children()->count();
         if ($activeChildren > 0) {
-            return back()->withErrors(['archive' => "{$guardian->first_name} {$guardian->last_name} still has {$activeChildren} active ".str('child')->plural($activeChildren).'. Archive the children or move them to another guardian first.']);
+            $message = "{$guardian->first_name} {$guardian->last_name} still has {$activeChildren} active ".str('child')->plural($activeChildren).'. Archive the children or move them to another guardian first.';
+            Inertia::flash('toast', ['type' => 'error', 'message' => $message]);
+
+            return back()->withErrors(['archive' => $message]);
         }
 
         $guardian->delete();

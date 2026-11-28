@@ -12,3 +12,15 @@ export function formatDate(value: string): string {
 
     return dateFormat.format(date);
 }
+
+/** "7 y 10 m", or "10 m" under a year. */
+export function formatAge(months: number): string {
+    const years = Math.floor(months / 12);
+
+    return years > 0 ? `${years} y ${months % 12} m` : `${months} m`;
+}
+
+export const SEX_LABEL: Record<'male' | 'female', string> = {
+    male: 'Boy',
+    female: 'Girl',
+};

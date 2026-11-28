@@ -113,7 +113,10 @@ class ChildController extends Controller
         Gate::authorize('restore', $child);
 
         if ($child->guardian()->withTrashed()->value('deleted_at') !== null) {
-            return back()->withErrors(['restore' => 'Restore the guardian first, then the child.']);
+            $message = 'Restore the guardian first, then the child.';
+            Inertia::flash('toast', ['type' => 'error', 'message' => $message]);
+
+            return back()->withErrors(['restore' => $message]);
         }
 
         $child->restore();
