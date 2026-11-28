@@ -13,8 +13,8 @@ Resume rule: read this file, pick up at the next unticked step.
 - [x] 0.3b inventory (table below)
 - [x] 0.4 MCP servers: shadcn, playwright in `.mcp.json` (user ran the commands; shadcn devDependency step failed on missing pnpm, harmless)
 - [x] 0.5 skills: impeccable, design-taste-frontend in `.claude/skills` (gitignored; recorded in `skills-lock.json`)
-- [ ] 0.6 restart
-- [ ] 0.7 verify tooling, graphify, plan.md
+- [x] 0.6 restart
+- [x] 0.7 tools verified (shadcn + playwright MCP loaded, all skills listed); graphify AST-only run (docs deferred to final run); plan.md written
 
 | Tool | Status |
 |---|---|
@@ -28,4 +28,16 @@ Resume rule: read this file, pick up at the next unticked step.
 | impeccable skill | installed now |
 | design-taste-frontend skill | installed now |
 
-Next: 0.6 restart, then 0.7 verify tooling.
+Next: Phase 1, Task 1.1 (see plan.md).
+
+## Build (tasks from plan.md)
+- [ ] Phase 1: 1.1 · 1.2 · 1.3 · 1.4 · 1.5
+- [ ] Phase 2: 2.1 · 2.2 · 2.3
+- [ ] Phase 3: 3.1 · 3.2 · 3.3 · 3.4
+- [ ] Phase 4: 4.1 · 4.2
+- [ ] Phase 5: 5.1
+- [ ] Phase 6: 6.1
+- [ ] Phase 7: 7.1 · 7.2
+
+## Notes
+- graphify CLI lives in the Store Python 3.13 (`py -3.13`), not a uv tool.
