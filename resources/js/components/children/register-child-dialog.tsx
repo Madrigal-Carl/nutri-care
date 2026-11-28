@@ -5,7 +5,7 @@ import {
     GuardianPicker,
 } from '@/components/children/child-fields';
 import type { ChildFieldValues } from '@/components/children/child-fields';
-import InputError from '@/components/input-error';
+import { GuardianFields } from '@/components/guardians/guardian-fields';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -15,8 +15,6 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import type { GuardianOption } from '@/types/children';
 
@@ -140,94 +138,14 @@ export function RegisterChildDialog({
                                 error={errors.guardian_id}
                             />
                         ) : (
-                            <div className="grid gap-4 rounded-lg border bg-sidebar p-4 sm:grid-cols-2">
-                                <div className="grid content-start gap-2">
-                                    <Label htmlFor="g_first_name">
-                                        First name
-                                    </Label>
-                                    <Input
-                                        id="g_first_name"
-                                        value={form.data.guardian.first_name}
-                                        onChange={(e) =>
-                                            setGuardian(
-                                                'first_name',
-                                                e.target.value,
-                                            )
-                                        }
-                                    />
-                                    <InputError
-                                        message={errors['guardian.first_name']}
-                                    />
-                                </div>
-                                <div className="grid content-start gap-2">
-                                    <Label htmlFor="g_last_name">
-                                        Last name
-                                    </Label>
-                                    <Input
-                                        id="g_last_name"
-                                        value={form.data.guardian.last_name}
-                                        onChange={(e) =>
-                                            setGuardian(
-                                                'last_name',
-                                                e.target.value,
-                                            )
-                                        }
-                                    />
-                                    <InputError
-                                        message={errors['guardian.last_name']}
-                                    />
-                                </div>
-                                <div className="grid content-start gap-2">
-                                    <Label htmlFor="g_contact">
-                                        Contact number
-                                    </Label>
-                                    <Input
-                                        id="g_contact"
-                                        type="tel"
-                                        inputMode="numeric"
-                                        placeholder="09XXXXXXXXX"
-                                        value={
-                                            form.data.guardian.contact_number
-                                        }
-                                        onChange={(e) =>
-                                            setGuardian(
-                                                'contact_number',
-                                                e.target.value,
-                                            )
-                                        }
-                                    />
-                                    <InputError
-                                        message={
-                                            errors['guardian.contact_number']
-                                        }
-                                    />
-                                </div>
-                                <div className="grid content-start gap-2">
-                                    <Label htmlFor="g_barangay">Barangay</Label>
-                                    <Input
-                                        id="g_barangay"
-                                        value={`Brgy. ${barangay}`}
-                                        readOnly
-                                        className="bg-muted text-muted-foreground"
-                                    />
-                                </div>
-                                <div className="grid content-start gap-2 sm:col-span-2">
-                                    <Label htmlFor="g_address">Address</Label>
-                                    <Input
-                                        id="g_address"
-                                        placeholder="House no., street, purok"
-                                        value={form.data.guardian.address}
-                                        onChange={(e) =>
-                                            setGuardian(
-                                                'address',
-                                                e.target.value,
-                                            )
-                                        }
-                                    />
-                                    <InputError
-                                        message={errors['guardian.address']}
-                                    />
-                                </div>
+                            <div className="rounded-lg border bg-sidebar p-4">
+                                <GuardianFields
+                                    values={form.data.guardian}
+                                    onChange={setGuardian}
+                                    errors={errors}
+                                    errorPrefix="guardian."
+                                    barangay={barangay}
+                                />
                             </div>
                         )}
                     </div>
