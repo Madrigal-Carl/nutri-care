@@ -42,6 +42,27 @@ describe('login rules', function () {
         $response->assertRedirect('/admin');
     });
 
+    it('ignores an intended page the role cannot open', function (string $role, string $intended, string $home) {
+        $user = User::factory()->{$role}()->create();
+
+        $response = $this->withSession(['url.intended' => url($intended)])
+            ->post(route('login.store'), ['email' => $user->email, 'password' => 'password']);
+
+        $response->assertRedirect($home);
+    })->with([
+        'admin left on a health worker page' => ['admin', '/guardians', '/admin'],
+        'health worker left on an admin page' => ['healthWorker', '/admin/barangays', '/dashboard'],
+    ]);
+
+    it('still returns to an intended page the role can open', function () {
+        $admin = User::factory()->admin()->create();
+
+        $response = $this->withSession(['url.intended' => url('/admin/puroks')])
+            ->post(route('login.store'), ['email' => $admin->email, 'password' => 'password']);
+
+        $response->assertRedirect(url('/admin/puroks'));
+    });
+
     it('sends a health worker to /dashboard after login and records the login time', function () {
         $this->freezeSecond();
         $worker = User::factory()->healthWorker()->create();
