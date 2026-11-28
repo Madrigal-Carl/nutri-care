@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NutriCare: child nutrition monitoring</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#fff}
+a{color:#0f766e}a:hover{color:#0f4f49}
+</style>
+</helmet>
+<div style="font-family: 'Instrument Sans', system-ui, sans-serif; color: #0a0a0a; background: #fff">
+  <header style="border-bottom: 1px solid #f0f0f0">
+    <nav aria-label="Main" style="max-width: 1180px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px">
+      <a href="#top" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #0a0a0a">
+        <span style="width: 32px; height: 32px; border-radius: 8px; background: #0f766e; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></span>
+        <span style="font-weight: 700; font-size: 17px">NutriCare</span>
+      </a>
+      <div style="display: flex; flex-wrap: wrap; gap: 4px 22px; font-size: 14px; font-weight: 500; margin-left: auto">
+        <a href="#features" style="color: #404040; text-decoration: none; padding: 10px 0">Features</a>
+        <a href="#how" style="color: #404040; text-decoration: none; padding: 10px 0">How it works</a>
+        <a href="#statuses" style="color: #404040; text-decoration: none; padding: 10px 0">Nutritional status</a>
+        <a href="#roles" style="color: #404040; text-decoration: none; padding: 10px 0">Who uses it</a>
+      </div>
+      <a href="Login.dc.html" style="display: inline-flex; align-items: center; min-height: 40px; padding: 0 18px; background: #0f766e; border-radius: 8px; font-size: 14px; font-weight: 600; color: #fff; text-decoration: none">Log in</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section style="max-width: 1180px; margin: 0 auto; padding: 72px 24px 64px; display: flex; flex-wrap: wrap; align-items: center; gap: 48px">
+      <div style="flex: 1 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+        <span style="align-self: flex-start; font-size: 13px; font-weight: 600; color: #0f4f49; background: #e7f3f1; border-radius: 99px; padding: 5px 12px">For barangay health centers and nutrition offices</span>
+        <h1 style="margin: 0; font-size: clamp(36px, 5vw, 54px); line-height: 1.05; font-weight: 700; letter-spacing: -0.03em">Know which children need help the day they’re weighed.</h1>
+        <p style="margin: 0; font-size: 18px; line-height: 1.55; color: #404040; max-width: 540px">NutriCare keeps every child’s measurements in one place, classifies nutritional status against WHO growth standards automatically, and schedules follow-up check-ups automatically, so no case is left on a paper masterlist.</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px">
+          <a href="Login.dc.html" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; background: #0f766e; border-radius: 10px; font-size: 15px; font-weight: 600; color: #fff; text-decoration: none">Log in to NutriCare</a>
+          <a href="#how" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border: 1px solid #e5e5e5; border-radius: 10px; font-size: 15px; font-weight: 500; color: #0a0a0a; text-decoration: none">See how it works</a>
+        </div>
+      </div>
+
+      <div aria-label="Example: classifying a measurement" role="figure" style="flex: 1 1 380px; min-width: 0; max-width: 480px; border: 1px solid #e5e5e5; border-radius: 16px; padding: 22px; background: #fafafa; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 12px 40px rgba(15,118,110,.08)">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+          <div style="display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 600">Miguel S. · Boy, 6 y 8 m</span><span style="font-size: 12px; color: #525252">Measured today · 17.2 kg · 116.0 cm</span></div>
+          <span style="font-size: 12px; font-weight: 600; border-radius: 99px; padding: 3px 10px; background: #ffedd5; color: #9a3412">Wasted</span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+          <div style="background: #fff; border: 1px solid #e5e5e5; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column"><span style="font-size: 12px; color: #525252">Age</span><span style="font-size: 18px; font-weight: 600">80 mo</span></div>
+          <div style="background: #fff; border: 1px solid #e5e5e5; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column"><span style="font-size: 12px; color: #525252">BMI</span><span style="font-size: 18px; font-weight: 600">12.78</span></div>
+          <div style="background: #fff; border: 1px solid #e5e5e5; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column"><span style="font-size: 12px; color: #525252">Status</span><span style="font-size: 18px; font-weight: 600; color: #9a3412">Wasted</span></div>
+        </div>
+        <div style="position: relative; padding-top: 6px">
+          <div style="display: flex; gap: 2px; height: 12px; border-radius: 99px; overflow: hidden"><span style="width: 18%; background: #b91c1c"></span><span style="width: 7%; background: #f97316"></span><span style="width: 31%; background: #15803d"></span><span style="width: 14%; background: #38bdf8"></span><span style="width: 30%; background: #6d28d9"></span></div>
+          <div style="position: absolute; top: 0; left: 23%; width: 3px; height: 24px; margin-left: -1.5px; background: #0a0a0a; border-radius: 2px"></div>
+        </div>
+        <div style="border-radius: 10px; padding: 12px 14px; background: #fff7ed; border: 1px solid #fed7aa; display: flex; flex-direction: column; gap: 4px">
+          <strong style="font-size: 14px; color: #9a3412">Needs assistance</strong>
+          <span style="font-size: 13px; color: #431407">Flagged as a priority child. Next check-up in 30 days.</span>
+        </div>
+      </div>
+    </section>
+
+    <section aria-label="The problem" style="background: #fafafa; border-top: 1px solid #f0f0f0; border-bottom: 1px solid #f0f0f0">
+      <div style="max-width: 1180px; margin: 0 auto; padding: 48px 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 28px">
+        <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600; color: #0f766e">Before</span><h2 style="margin: 0; font-size: 18px; font-weight: 600">Records live on paper and spreadsheets</h2><p style="margin: 0; font-size: 15px; line-height: 1.55; color: #404040">Weigh-ins are copied by hand between masterlists, and a child’s history is hard to find.</p></div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600; color: #0f766e">Before</span><h2 style="margin: 0; font-size: 18px; font-weight: 600">Status is looked up in WHO tables by hand</h2><p style="margin: 0; font-size: 15px; line-height: 1.55; color: #404040">Each result means finding the right age, sex and cut-off. Mistakes change who gets help.</p></div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600; color: #0f766e">Before</span><h2 style="margin: 0; font-size: 18px; font-weight: 600">Follow-ups slip</h2><p style="margin: 0; font-size: 15px; line-height: 1.55; color: #404040">Without reminders, children who are due for a check-up, especially those who need closer monitoring, are missed.</p></div>
+      </div>
+    </section>
+
+    <section id="features" style="max-width: 1180px; margin: 0 auto; padding: 72px 24px; display: flex; flex-direction: column; gap: 32px">
+      <div style="display: flex; flex-direction: column; gap: 8px; max-width: 640px"><h2 style="margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -0.02em">Everything a health center needs to monitor growth</h2><p style="margin: 0; font-size: 16px; color: #404040; line-height: 1.55">Simple screens for daily work in the field, backed by a database that checks every entry.</p></div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px">
+        <sc-for list="{{features}}" as="f" hint-placeholder-count="6">
+          <div style="border: 1px solid #e5e5e5; border-radius: 14px; padding: 22px; display: flex; flex-direction: column; gap: 10px">
+            <span style="width: 40px; height: 40px; border-radius: 10px; background: #e7f3f1; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{f.icon}}"/></svg></span>
+            <h3 style="margin: 0; font-size: 17px; font-weight: 600">{{f.title}}</h3>
+            <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #404040">{{f.body}}</p>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <section id="how" style="background: #0f2e2b; color: #fff">
+      <div style="max-width: 1180px; margin: 0 auto; padding: 72px 24px; display: flex; flex-direction: column; gap: 32px">
+        <div style="display: flex; flex-direction: column; gap: 8px; max-width: 640px"><h2 style="margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -0.02em">How it works</h2><p style="margin: 0; font-size: 16px; color: #cbe4e0; line-height: 1.55">From weigh-in to action in four steps.</p></div>
+        <ol style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px">
+          <sc-for list="{{steps}}" as="s" hint-placeholder-count="4">
+            <li style="border: 1px solid #2c5a55; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 10px; background: #133a36">
+              <span style="width: 32px; height: 32px; border-radius: 99px; background: #5eead4; color: #0f2e2b; font-weight: 700; display: flex; align-items: center; justify-content: center">{{s.n}}</span>
+              <h3 style="margin: 0; font-size: 17px; font-weight: 600">{{s.title}}</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.55; color: #cbe4e0">{{s.body}}</p>
+            </li>
+          </sc-for>
+        </ol>
+      </div>
+    </section>
+
+    <section id="statuses" style="max-width: 1180px; margin: 0 auto; padding: 72px 24px; display: flex; flex-direction: column; gap: 28px">
+      <div style="display: flex; flex-direction: column; gap: 8px; max-width: 700px"><h2 style="margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -0.02em">Five nutritional statuses, one clear next step</h2><p style="margin: 0; font-size: 16px; color: #404040; line-height: 1.55">Status comes from BMI-for-age, using the WHO Child Growth Standards for children up to 5 and the WHO Growth Reference for older children.</p></div>
+      <div style="border: 1px solid #e5e5e5; border-radius: 14px; overflow-x: auto">
+        <table style="width: 100%; min-width: 640px; border-collapse: collapse; font-size: 15px">
+          <thead><tr style="background: #fafafa; text-align: left; color: #525252; font-size: 13px"><th style="padding: 12px 20px; font-weight: 500">Status</th><th style="padding: 12px; font-weight: 500">BMI-for-age</th><th style="padding: 12px 20px; font-weight: 500">What NutriCare does</th></tr></thead>
+          <tbody>
+            <sc-for list="{{statuses}}" as="s" hint-placeholder-count="5">
+              <tr style="border-top: 1px solid #f0f0f0"><td style="padding: 14px 20px"><span style="{{s.badge}}">{{s.label}}</span></td><td style="padding: 14px 12px; color: #404040">{{s.range}}</td><td style="padding: 14px 20px">{{s.action}}</td></tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="roles" style="background: #fafafa; border-top: 1px solid #f0f0f0">
+      <div style="max-width: 1180px; margin: 0 auto; padding: 72px 24px; display: flex; flex-direction: column; gap: 28px">
+        <h2 style="margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -0.02em">Who uses NutriCare</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px">
+          <div style="background: #fff; border: 1px solid #e5e5e5; border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 10px">
+            <h3 style="margin: 0; font-size: 20px; font-weight: 600">Health workers</h3>
+            <p style="margin: 0; font-size: 15px; color: #404040; line-height: 1.55">Barangay nutrition scholars and health workers who weigh and measure children.</p>
+            <ul style="margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.8; color: #262626"><li>Register children and guardians</li><li>Record measurements and see the status instantly</li><li>Keep priority children on a 30-day check-up cycle</li><li>Follow up on check-ups that are due or overdue</li></ul>
+          </div>
+          <div style="background: #fff; border: 1px solid #e5e5e5; border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 10px">
+            <h3 style="margin: 0; font-size: 20px; font-weight: 600">Administrators</h3>
+            <p style="margin: 0; font-size: 15px; color: #404040; line-height: 1.55">City or municipal nutrition office staff who run the system.</p>
+            <ul style="margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.8; color: #262626"><li>Create and deactivate health worker accounts</li><li>Maintain barangays and status settings</li><li>Compare barangays in city-wide reports</li><li>Export data for nutrition reports</li></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section style="max-width: 1180px; margin: 0 auto; padding: 64px 24px">
+      <div style="border-radius: 20px; background: #0f766e; color: #fff; padding: 40px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px">
+        <div style="display: flex; flex-direction: column; gap: 6px; max-width: 620px"><h2 style="margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.02em">Ready for today’s weigh-in?</h2><p style="margin: 0; font-size: 16px; color: #d1efea">Accounts are created by your nutrition office administrator. There is no public sign-up.</p></div>
+        <a href="Login.dc.html" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; background: #fff; border-radius: 10px; font-size: 15px; font-weight: 600; color: #0f4f49; text-decoration: none">Log in</a>
+      </div>
+    </section>
+  </main>
+
+  <footer style="border-top: 1px solid #f0f0f0">
+    <div style="max-width: 1180px; margin: 0 auto; padding: 24px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 13px; color: #525252">
+      <span>NutriCare · child nutrition monitoring</span>
+      <span>Classification is a screening aid, not a medical diagnosis. Refer children to a physician when needed.</span>
+    </div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":3400}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = { SW: ['#fee2e2', '#991b1b'], W: ['#ffedd5', '#9a3412'], N: ['#dcfce7', '#166534'], OW: ['#e0f2fe', '#075985'], OB: ['#ede9fe', '#5b21b6'] };
+    const badge = (c) => 'font-size:13px;font-weight:600;border-radius:99px;padding:4px 12px;white-space:nowrap;background:' + S[c][0] + ';color:' + S[c][1];
+    return {
+      features: [
+        { title: 'Child and guardian records', body: 'One profile per child with guardian details, barangay and the full measurement history.', icon: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75' },
+        { title: 'Automatic classification', body: 'Enter weight and height. Age, BMI and nutritional status are computed instantly against WHO cut-offs.', icon: 'M4 4h16v16H4zM8 8h8M8 12h8M8 16h4' },
+        { title: 'Priority children', body: 'Severely wasted and wasted children are flagged automatically and kept on a 30-day check-up cycle until they recover.', icon: 'M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z' },
+        { title: 'Follow-up reminders', body: 'Every status has a check-up interval, so overdue children appear on the dashboard automatically.', icon: 'M12 8v4l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z' },
+        { title: 'Growth charts', body: 'See each child’s BMI plotted over the WHO bands to show progress at a glance.', icon: 'M3 3v18h18M7 15l4-4 3 3 5-6' },
+        { title: 'Reports and exports', body: 'Status by barangay, monthly trends and recoveries, ready to print or export as CSV.', icon: 'M14 3v4a1 1 0 0 0 1 1h4M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2zM9 17v-3M12 17v-6M15 17v-2' }
+      ],
+      steps: [
+        { n: '1', title: 'Register the child', body: 'Add the child and link an existing or new guardian. A child code is assigned.' },
+        { n: '2', title: 'Enter measurements', body: 'Record the date, weight in kilograms and height in centimetres.' },
+        { n: '3', title: 'Compute and classify', body: 'NutriCare works out age in months, BMI and the BMI-for-age status.' },
+        { n: '4', title: 'Act on the result', body: 'Wasted or severely wasted children become priority cases with monthly check-ups. Everyone else gets a routine check-up.' }
+      ],
+      statuses: [
+        { label: 'Severely wasted', range: 'Below −3 SD', action: 'Priority follow-up · check-up every 30 days', badge: badge('SW') },
+        { label: 'Wasted', range: '−3 SD to below −2 SD', action: 'Priority follow-up · check-up every 30 days', badge: badge('W') },
+        { label: 'Normal', range: '−2 SD to +1 SD (to +2 SD under 5)', action: 'Routine check-up every 90 days', badge: badge('N') },
+        { label: 'Overweight', range: 'Above +1 SD (above +2 SD under 5)', action: 'Guardian counselling · check-up every 60 days', badge: badge('OW') },
+        { label: 'Obese', range: 'Above +2 SD (above +3 SD under 5)', action: 'Guardian counselling · check-up every 60 days', badge: badge('OB') }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

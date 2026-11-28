@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Follow-ups</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#fff}
+a{color:#0f766e}a:hover{color:#0f4f49}
+</style>
+</helmet>
+<div style="font-family: 'Instrument Sans', system-ui, sans-serif; color: #0a0a0a; display: flex; flex-wrap: wrap; min-height: 100vh">
+  <div style="flex: 1 1 240px; display: flex"><dc-import name="Sidebar" active="followups" role="health" hint-size="100%,1000px"></dc-import></div>
+  <main style="flex: 999 1 560px; min-width: 0; padding: 24px 32px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+    <header style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 13px; color: #525252">Brgy. San Isidro · next check-up = last measurement + status interval</span>
+        <h1 style="margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.02em">Follow-ups</h1>
+      </div>
+      <button type="button" style="min-height: 40px; padding: 0 16px; border: 1px solid #e5e5e5; background: #fff; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer">Print list</button>
+    </header>
+
+    <div role="tablist" aria-label="Follow-up window" style="display: flex; gap: 4px; border-bottom: 1px solid #e5e5e5">
+      <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+        <button type="button" role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="{{t.style}}">{{t.label}} <span style="{{t.countStyle}}">{{t.n}}</span></button>
+      </sc-for>
+    </div>
+
+    <section style="border: 1px solid #e5e5e5; border-radius: 12px; overflow-x: auto">
+      <table style="width: 100%; min-width: 860px; border-collapse: collapse; font-size: 14px">
+        <thead><tr style="text-align: left; color: #525252; font-size: 13px; background: #fafafa">
+          <th style="padding: 12px 20px; font-weight: 500">Child</th><th style="padding: 12px; font-weight: 500">Status</th><th style="padding: 12px; font-weight: 500">Last measured</th><th style="padding: 12px; font-weight: 500">Due</th><th style="padding: 12px; font-weight: 500">Guardian</th><th style="padding: 12px 20px"><span style="position: absolute; left: -9999px">Actions</span></th>
+        </tr></thead>
+        <tbody>
+          <sc-for list="{{rows}}" as="r" hint-placeholder-count="7">
+            <tr style="border-top: 1px solid #f0f0f0">
+              <td style="padding: 12px 20px"><a href="ChildProfile.dc.html" style="display: block; font-weight: 600; color: #0a0a0a; text-decoration: none">{{r.name}}</a><span style="font-size: 12px; color: #525252">{{r.meta}}</span></td>
+              <td style="padding: 12px"><span style="{{r.badge}}">{{r.status}}</span></td>
+              <td style="padding: 12px; font-variant-numeric: tabular-nums">{{r.last}}</td>
+              <td style="padding: 12px; font-variant-numeric: tabular-nums"><span style="display: block">{{r.due}}</span><span style="font-size: 12px; {{r.whenStyle}}">{{r.when}}</span></td>
+              <td style="padding: 12px"><span style="display: block">{{r.guardian}}</span><span style="font-size: 12px; color: #525252">{{r.phone}}</span></td>
+              <td style="padding: 12px 20px; text-align: right"><a href="RecordMeasurement.dc.html" style="display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; background: #0f766e; color: #fff; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none">Measure now</a></td>
+            </tr>
+          </sc-for>
+        </tbody>
+      </table>
+    </section>
+    <p style="margin: 0; font-size: 13px; color: #525252">Priority children (severely wasted or wasted) are re-measured every 30 days; Normal every 90 days. Intervals are set by the admin in Status settings.</p>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tab: 'overdue' }; }
+  renderVals() {
+    const S = { SW: ['Severely wasted', '#fee2e2', '#991b1b'], W: ['Wasted', '#ffedd5', '#9a3412'], N: ['Normal', '#dcfce7', '#166534'], OW: ['Overweight', '#dbeafe', '#1e40af'], OB: ['Obese', '#ede9fe', '#5b21b6'] };
+    const D = {
+      overdue: [
+        ['Joshua Ramos', 'Boy · 8 y 3 m · Purok 3', 'N', 'Aug 6, 2026', 'Nov 4, 2026', '23 days late', 'Marites Ramos', '0920 555 0168'],
+        ['Liza Fernandez', 'Girl · 11 y 0 m · Purok 1', 'N', 'Aug 13, 2026', 'Nov 11, 2026', '16 days late', 'Carmen Fernandez', '0917 555 0110'],
+        ['Kyla Mercado', 'Girl · 4 y 7 m · Purok 1', 'SW', 'Oct 19, 2026', 'Nov 18, 2026', '9 days late', 'Rina Mercado', '0918 555 0123'],
+        ['Paolo Garcia', 'Boy · 3 y 9 m · Purok 5', 'N', 'Aug 21, 2026', 'Nov 19, 2026', '8 days late', 'Ana Garcia', '0921 555 0190'],
+        ['John Pascual', 'Boy · 9 y 8 m · Purok 1', 'W', 'Oct 23, 2026', 'Nov 22, 2026', '5 days late', 'Lito Pascual', '0919 555 0145'],
+        ['Bea Navarro', 'Girl · 6 y 1 m · Purok 2', 'OW', 'Sep 25, 2026', 'Nov 24, 2026', '3 days late', 'Joy Navarro', '0922 555 0131']
+      ],
+      week: [
+        ['Kevin Aquino', 'Boy · 8 y 0 m · Purok 3', 'W', 'Oct 29, 2026', 'Nov 28, 2026', 'tomorrow', 'Edna Aquino', '0927 555 0108'],
+        ['Princess Castro', 'Girl · 5 y 11 m · Purok 4', 'SW', 'Oct 30, 2026', 'Nov 29, 2026', 'in 2 days', 'Lorna Castro', '0918 555 0196'],
+        ['Sofia Lim', 'Girl · 5 y 6 m · Purok 2', 'OW', 'Oct 1, 2026', 'Nov 30, 2026', 'in 3 days', 'Grace Lim', '0922 555 0154'],
+        ['Mark dela Peña', 'Boy · 7 y 4 m · Purok 2', 'W', 'Nov 2, 2026', 'Dec 2, 2026', 'in 5 days', 'Rey dela Peña', '0919 555 0171']
+      ],
+      later: [
+        ['Ana Reyes', 'Girl · 7 y 10 m · Purok 2', 'N', 'Oct 21, 2026', 'Jan 19, 2027', 'in 53 days', 'Rosa Reyes', '0917 555 0142'],
+        ['Rafael Torres', 'Boy · 10 y 4 m · Purok 1', 'OB', 'Nov 8, 2026', 'Jan 7, 2027', 'in 41 days', 'Nora Torres', '0927 555 0136']
+      ]
+    };
+    const tabsDef = [['overdue', 'Overdue', 9], ['week', 'Due in 7 days', 17], ['later', 'Later', 222]];
+    const tab = this.state.tab;
+    const tabs = tabsDef.map(([id, label, n]) => {
+      const on = tab === id;
+      return { label, n, on: on ? 'true' : 'false', pick: () => this.setState({ tab: id }),
+        style: 'min-height:40px;padding:0 14px;border:0;background:transparent;font:inherit;font-size:14px;cursor:pointer;margin-bottom:-1px;border-bottom:2px solid ' + (on ? '#0f766e;color:#0a0a0a;font-weight:600' : 'transparent;color:#525252;font-weight:500'),
+        countStyle: 'font-size:12px;font-weight:600;border-radius:99px;padding:1px 8px;margin-left:4px;' + (id === 'overdue' ? 'background:#fee2e2;color:#991b1b' : 'background:#f0f0f0;color:#404040') };
+    });
+    const rows = D[tab].map((r) => ({
+      name: r[0], meta: r[1], status: S[r[2]][0], last: r[3], due: r[4], when: r[5], guardian: r[6], phone: r[7],
+      whenStyle: tab === 'overdue' ? 'color:#b91c1c;font-weight:600' : 'color:#525252',
+      badge: 'font-size:12px;font-weight:600;border-radius:99px;padding:3px 10px;white-space:nowrap;background:' + S[r[2]][1] + ';color:' + S[r[2]][2]
+    }));
+    return { tabs, rows };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Set up your account</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#fff}
+a{color:#0f766e}a:hover{color:#0f4f49}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #0f766e;outline-offset:1px}
+</style>
+</helmet>
+<div style="font-family: 'Instrument Sans', system-ui, sans-serif; color: #0a0a0a; min-height: 100vh; background: #fafafa; display: flex; align-items: center; justify-content: center; padding: 48px 16px; box-sizing: border-box">
+  <div style="width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 20px; align-items: center">
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center"><span style="width: 40px; height: 40px; border-radius: 10px; background: #0f766e; display: inline-flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></span>
+      <h1 style="margin: 0; font-size: 22px; font-weight: 600">{{title}}</h1>
+      <span style="font-size: 14px; color: #525252; max-width: 360px">{{subtitle}}</span>
+    </div>
+    <sc-if value="{{expired}}" hint-placeholder-val="{{ false }}">
+      <div style="width: 100%; box-sizing: border-box; background: #fff; border: 1px solid #e5e5e5; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+        <div style="border-radius: 10px; padding: 12px 14px; background: #fef3c7; border: 1px solid #fde68a; font-size: 14px; color: #78350f">This setup link has expired or was already used. Links work for 72 hours.</div>
+        <p style="margin: 0; font-size: 14px; color: #404040; line-height: 1.5">Ask your administrator to resend the invite from the Health workers page. If you’ve already set your password, log in instead.</p>
+        <a href="Login.dc.html" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px; background: #0f766e; color: #fff; border: 0; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none">Go to log in</a>
+      </div>
+    </sc-if>
+    <sc-if value="{{valid}}" hint-placeholder-val="{{ true }}">
+      <form style="width: 100%; box-sizing: border-box; background: #fff; border: 1px solid #e5e5e5; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: #f0fdfa; border: 1px solid #ccfbf1; border-radius: 8px; font-size: 13px; color: #0f4f49"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span>Verifying <strong>l.navarro@sanisidro.gov.ph</strong> · Brgy. San Isidro</span></div>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500; min-width: 0">Full name<input type="text" value="Liza Navarro" readonly style="min-height: 40px; padding: 0 10px; border: 1px solid #e5e5e5; border-radius: 8px; font: inherit; font-weight: 400; background: #fff; box-sizing: border-box; width: 100%; background: #fafafa; color: #525252"></label>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500; min-width: 0">New password<input type="password" value="{{pw}}" onChange="{{setPw}}" autocomplete="new-password" style="min-height: 40px; padding: 0 10px; border: 1px solid #e5e5e5; border-radius: 8px; font: inherit; font-weight: 400; background: #fff; box-sizing: border-box; width: 100%"></label>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500; min-width: 0">Confirm password<input type="password" value="{{pw2}}" onChange="{{setPw2}}" autocomplete="new-password" style="min-height: 40px; padding: 0 10px; border: 1px solid #e5e5e5; border-radius: 8px; font: inherit; font-weight: 400; background: #fff; box-sizing: border-box; width: 100%"></label>
+        <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 13px">
+          <sc-for list="{{rules}}" as="r" hint-placeholder-count="3"><li style="display: flex; align-items: center; gap: 8px; {{r.style}}"><sc-if value="{{r.ok}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></sc-if><sc-if value="{{r.no}}" hint-placeholder-val="{{ true }}"><span style="width: 14px; height: 14px; display: inline-flex; align-items: center; justify-content: center"><span style="width: 6px; height: 6px; border-radius: 99px; background: #a3a3a3"></span></span></sc-if>{{r.label}}</li></sc-for>
+        </ul>
+        <a href="Login.dc.html" aria-disabled="{{disabled}}" style="{{submitStyle}}">Verify email and set password</a>
+      </form>
+    </sc-if>
+    <span style="font-size: 12px; color: #525252; text-align: center">Didn’t expect this email? You can ignore it; no account is activated until a password is set.</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"expired":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { pw: '', pw2: '' }; }
+  renderVals() {
+    const exp = !!this.props.expired, pw = this.state.pw, pw2 = this.state.pw2;
+    const rules = [['At least 8 characters', pw.length >= 8], ['Includes a number', /[0-9]/.test(pw)], ['Both passwords match', pw.length > 0 && pw === pw2]];
+    const ok = rules.every((r) => r[1]);
+    return {
+      expired: exp, valid: !exp,
+      title: exp ? 'Link expired' : 'Set up your NutriCare account',
+      subtitle: exp ? 'This invite can’t be used any more.' : 'Confirm your email and choose a password. You can log in right after.',
+      pw, pw2, setPw: (e) => this.setState({ pw: e.target.value }), setPw2: (e) => this.setState({ pw2: e.target.value }),
+      rules: rules.map(([label, good]) => ({ label, ok: good, no: !good, style: good ? 'color:#166534' : 'color:#525252' })),
+      disabled: ok ? 'false' : 'true',
+      submitStyle: 'display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;' + (ok ? 'background:#0f766e;color:#fff' : 'background:#e5e5e5;color:#737373;pointer-events:none')
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Record measurement</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#fff}
+a{color:#0f766e}a:hover{color:#0f4f49}
+input:focus,select:focus,textarea:focus{outline:2px solid #0f766e;outline-offset:1px}
+</style>
+</helmet>
+<div style="font-family: 'Instrument Sans', system-ui, sans-serif; color: #0a0a0a; display: flex; flex-wrap: wrap; min-height: 100vh">
+  <div style="flex: 1 1 240px; display: flex"><dc-import name="Sidebar" active="measure" role="health" hint-size="100%,1000px"></dc-import></div>
+  <main style="flex: 999 1 560px; min-width: 0; padding: 24px 32px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+    <header style="display: flex; flex-direction: column; gap: 4px">
+      <span style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #525252">Enter measurements<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#a3a3a3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>compute and classify<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#a3a3a3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>save</span>
+      <h1 style="margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.02em">Record measurement</h1>
+    </header>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+      <form style="flex: 1 1 380px; min-width: 0; border: 1px solid #e5e5e5; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 18px">
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Child
+          <select style="min-height: 40px; padding: 0 10px; border: 1px solid #e5e5e5; border-radius: 8px; font: inherit; font-weight: 400; background: #fff">
+            <option>Miguel Santos · NC-2026-0212 · Boy · born Mar 2, 2020</option>
+            <option>Ana Reyes · NC-2025-0041 · Girl · born Jan 20, 2019</option>
+          </select>
+        </label>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Date measured
+          <input type="date" value="2026-11-25" style="min-height: 40px; padding: 0 10px; border: 1px solid #e5e5e5; border-radius: 8px; font: inherit; font-weight: 400">
+          <span style="font-size: 12px; font-weight: 400; color: #525252">Can’t be in the future or before the birth date (enforced by a database trigger).</span>
+        </label>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Weight (kg)
+            <input type="number" step="0.1" inputmode="decimal" value="{{weight}}" onChange="{{onWeight}}" style="{{wStyle}}">
+            <span style="font-size: 12px; font-weight: 400; color: {{wHintColor}}">{{wHint}}</span>
+          </label>
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Height (cm)
+            <input type="number" step="0.1" inputmode="decimal" value="{{height}}" onChange="{{onHeight}}" style="{{hStyle}}">
+            <span style="font-size: 12px; font-weight: 400; color: {{hHintColor}}">{{hHint}}</span>
+          </label>
+        </div>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Notes <span style="font-weight: 400; color: #525252; font-size: 12px">Optional</span>
+          <textarea rows="3" placeholder="e.g. measured without shoes, recovering from fever" style="padding: 8px 10px; border: 1px solid #e5e5e5; border-radius: 8px; font: inherit; font-weight: 400; resize: vertical"></textarea>
+        </label>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end">
+          <a href="Main.dc.html" style="display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border: 1px solid #e5e5e5; border-radius: 8px; font-size: 14px; font-weight: 500; color: #0a0a0a; text-decoration: none">Cancel</a>
+          <a href="ChildProfile.dc.html" style="display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; background: #0f766e; border-radius: 8px; font-size: 14px; font-weight: 600; color: #fff; text-decoration: none">Save measurement</a>
+        </div>
+      </form>
+
+      <section aria-live="polite" style="flex: 1 1 420px; min-width: 0; border: 1px solid #e5e5e5; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 20px; background: #fafafa">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 600">Compute and classify</h2>
+          <span style="font-size: 12px; color: #525252">Live · fn_classify_bmi()</span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+          <div style="background: #fff; border: 1px solid #e5e5e5; border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #525252">Age</span><span style="font-size: 20px; font-weight: 600">80 mo</span><span style="font-size: 12px; color: #525252">6 y 8 m</span></div>
+          <div style="background: #fff; border: 1px solid #e5e5e5; border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #525252">BMI</span><span style="font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums">{{bmiText}}</span><span style="font-size: 12px; color: #525252">kg/m²</span></div>
+          <div style="background: #fff; border: 1px solid #e5e5e5; border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #525252">Status</span><span style="font-size: 20px; font-weight: 600; color: {{statusFg}}">{{statusLabel}}</span><span style="font-size: 12px; color: #525252">BMI-for-age</span></div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div style="position: relative; padding-top: 22px">
+            <div style="position: absolute; top: 0; left: {{markerLeft}}; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center">
+              <span style="font-size: 11px; font-weight: 700; background: #0a0a0a; color: #fff; border-radius: 4px; padding: 1px 6px">{{bmiText}}</span>
+            </div>
+            <div style="display: flex; height: 14px; border-radius: 99px; overflow: hidden">
+              <span style="width: 18.33%; background: #b91c1c"></span><span style="width: 6.67%; background: #f97316"></span><span style="width: 30.83%; background: #15803d"></span><span style="width: 14.17%; background: #38bdf8"></span><span style="width: 30%; background: #6d28d9"></span>
+            </div>
+            <div style="position: absolute; top: 18px; left: {{markerLeft}}; width: 3px; height: 22px; margin-left: -1.5px; background: #0a0a0a; border-radius: 2px"></div>
+          </div>
+          <div style="position: relative; height: 16px; font-size: 11px; color: #525252; font-variant-numeric: tabular-nums">
+            <span style="position: absolute; left: 18.33%; transform: translateX(-50%)">12.2</span><span style="position: absolute; left: 25%; transform: translateX(-50%)">13.0</span><span style="position: absolute; left: 55.83%; transform: translateX(-50%)">16.7</span><span style="position: absolute; left: 70%; transform: translateX(-50%)">18.4</span>
+          </div>
+          <span style="font-size: 12px; color: #525252">Cut-offs for boys, 80 months: −3 SD, −2 SD, +1 SD, +2 SD (demo values; the app reads them from bmi_for_age_standards).</span>
+        </div>
+
+        <sc-if value="{{needsHelp}}" hint-placeholder-val="{{ true }}">
+          <div style="border-radius: 10px; padding: 14px 16px; background: #fff7ed; border: 1px solid #fed7aa; display: flex; flex-direction: column; gap: 8px">
+            <strong style="font-size: 14px; color: #9a3412">Needs assistance: priority follow-up</strong>
+            <span style="font-size: 13px; color: #431407">Miguel will be flagged as a priority child and re-measured every 30 days (next: Dec 25, 2026). Counsel the guardian and refer to the RHU nurse if needed.</span>
+            <a href="ChildProfile.dc.html" style="align-self: flex-start; display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; background: #0a0a0a; color: #fff; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none">Save measurement</a>
+          </div>
+        </sc-if>
+        <sc-if value="{{routine}}" hint-placeholder-val="{{ false }}">
+          <div style="border-radius: 10px; padding: 14px 16px; background: #fff; border: 1px solid #e5e5e5; display: flex; flex-direction: column; gap: 4px">
+            <strong style="font-size: 14px">Routine monitoring</strong>
+            <span style="font-size: 13px; color: #525252">{{routineText}}</span>
+          </div>
+        </sc-if>
+        <sc-if value="{{invalid}}" hint-placeholder-val="{{ false }}">
+          <div style="border-radius: 10px; padding: 14px 16px; background: #fef2f2; border: 1px solid #fecaca; font-size: 13px; color: #991b1b">Fix the highlighted values to see a classification.</div>
+        </sc-if>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { weight: '17.2', height: '116.0' }; }
+  renderVals() {
+    const w = parseFloat(this.state.weight), h = parseFloat(this.state.height);
+    const wOk = w >= 1 && w <= 150, hOk = h >= 40 && h <= 200;
+    const base = 'min-height:40px;padding:0 10px;border-radius:8px;font:inherit;font-weight:400;border:1px solid ';
+    const valid = wOk && hOk;
+    const bmi = valid ? w / Math.pow(h / 100, 2) : null;
+    const bands = [
+      [12.2, 'Severely wasted', '#991b1b', true], [13.0, 'Wasted', '#9a3412', true],
+      [16.7, 'Normal', '#166534', false], [18.4, 'Overweight', '#1e40af', false], [Infinity, 'Obese', '#5b21b6', false]
+    ];
+    const band = valid ? bands.find((b) => bmi < b[0]) : null;
+    const pct = valid ? Math.max(0, Math.min(100, (bmi - 10) / 12 * 100)) : 0;
+    return {
+      weight: this.state.weight, height: this.state.height,
+      onWeight: (e) => this.setState({ weight: e.target.value }),
+      onHeight: (e) => this.setState({ height: e.target.value }),
+      wStyle: base + (wOk ? '#e5e5e5' : '#dc2626'), hStyle: base + (hOk ? '#e5e5e5' : '#dc2626'),
+      wHint: wOk ? 'Between 1 and 150 kg' : 'Enter a weight between 1 and 150 kg', wHintColor: wOk ? '#525252' : '#b91c1c',
+      hHint: hOk ? 'Between 40 and 200 cm' : 'Enter a height between 40 and 200 cm', hHintColor: hOk ? '#525252' : '#b91c1c',
+      bmiText: valid ? bmi.toFixed(2) : '—',
+      statusLabel: band ? band[1] : '—', statusFg: band ? band[2] : '#525252',
+      markerLeft: pct.toFixed(2) + '%',
+      needsHelp: !!(band && band[3]),
+      routine: !!(band && !band[3]),
+      routineText: band && band[1] === 'Normal' ? 'Next check-up in 90 days: Feb 23, 2027.' : 'Next check-up in 60 days: Jan 24, 2027. Counsel guardian on diet and activity.',
+      invalid: !valid
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Status settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#fff}
+a{color:#0f766e}a:hover{color:#0f4f49}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #0f766e;outline-offset:1px}
+</style>
+</helmet>
+<div style="font-family: 'Instrument Sans', system-ui, sans-serif; color: #0a0a0a; display: flex; flex-wrap: wrap; min-height: 100vh">
+  <div style="flex: 1 1 240px; display: flex"><dc-import name="Sidebar" active="statuses" role="admin" hint-size="100%,1000px"></dc-import></div>
+  <main style="flex: 999 1 560px; min-width: 0; padding: 24px 32px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+    <sc-if value="{{anyOpen}}" hint-placeholder-val="{{ false }}"><div onClick="{{closeMenus}}" style="position: fixed; inset: 0; z-index: 30"></div></sc-if>
+    <header style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 13px; color: #525252">Administration · reference data</span>
+        <h1 style="margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.02em">Status settings</h1>
+        <p style="margin: 0; font-size: 14px; color: #525252; max-width: 640px">The five codes are fixed because fn_classify_bmi() returns them. You can change the label, whether a status makes a child a priority case, and how often they’re re-measured.</p>
+      </div>
+    </header>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between">
+      <label style="flex: 1 1 260px; max-width: 360px; display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border: 1px solid #e5e5e5; border-radius: 8px">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#525252" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" aria-label="Search" value="{{q}}" onChange="{{setQ}}" placeholder="Search statuses" style="flex: 1; min-width: 0; border: 0; outline: none; font: inherit; font-size: 14px; background: transparent">
+      </label>
+      <div role="group" aria-label="Filters" style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; margin-left: auto">
+      <sc-for list="{{filters}}" as="f" hint-placeholder-count="2">
+        <div style="position: relative; {{f.wrapZ}}">
+          <button type="button" onClick="{{f.toggle}}" aria-haspopup="listbox" aria-expanded="{{f.open}}" style="{{f.btnStyle}}">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#404040" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M7 12h10M10 18h4"/></svg><span>{{f.label}}</span>
+            <sc-if value="{{f.hasSel}}" hint-placeholder-val="{{ false }}"><span style="width: 1px; height: 16px; background: #e5e5e5"></span><span style="font-size: 12px; font-weight: 600; background: #f0f0f0; color: #262626; border-radius: 6px; padding: 2px 8px">{{f.selText}}</span></sc-if>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#737373" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <sc-if value="{{f.show}}" hint-placeholder-val="{{ false }}">
+            <div role="listbox" aria-label="{{f.label}}" aria-multiselectable="{{f.multi}}" style="position: absolute; top: 46px; right: 0; width: 240px; background: #fff; border: 1px solid #e5e5e5; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.12); padding: 6px; display: flex; flex-direction: column; gap: 2px; z-index: 40">
+              <span style="font-size: 12px; font-weight: 500; color: #525252; padding: 6px 10px 4px">{{f.title}}</span>
+              <sc-for list="{{f.options}}" as="o" hint-placeholder-count="4">
+                <button type="button" role="option" aria-selected="{{o.on}}" onClick="{{o.pick}}" style="display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 0 10px; border: 0; background: transparent; border-radius: 6px; font: inherit; font-size: 14px; color: #262626; cursor: pointer; text-decoration: none; text-align: left; box-sizing: border-box">
+                  <span style="{{o.box}}"><sc-if value="{{o.isOn}}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></sc-if></span>
+                  <sc-if value="{{o.hasDot}}" hint-placeholder-val="{{ false }}"><span style="width: 8px; height: 8px; border-radius: 99px; background: {{o.dot}}"></span></sc-if>
+                  <span style="flex: 1">{{o.label}}</span><span style="font-size: 12px; color: #525252; font-variant-numeric: tabular-nums">{{o.n}}</span>
+                </button>
+              </sc-for>
+              <sc-if value="{{f.canClear}}" hint-placeholder-val="{{ false }}">
+                <div style="height: 1px; background: #f0f0f0; margin: 4px 0"></div>
+                <button type="button" onClick="{{f.clear}}" style="display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 0 10px; border: 0; background: transparent; border-radius: 6px; font: inherit; font-size: 14px; color: #262626; cursor: pointer; text-decoration: none; text-align: left; box-sizing: border-box; justify-content: center; color: #525252">Clear filter</button>
+              </sc-if>
+            </div>
+          </sc-if>
+        </div>
+      </sc-for>
+      <sc-if value="{{anyFilter}}" hint-placeholder-val="{{ false }}">
+        <button type="button" onClick="{{resetAll}}" style="display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 10px; border: 0; background: transparent; font: inherit; font-size: 14px; font-weight: 500; color: #404040; cursor: pointer">Reset <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#525252" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </sc-if>
+      </div>
+    </div>
+    <section style="border: 1px solid #e5e5e5; border-radius: 12px; overflow: visible">
+      <div style="overflow-x: auto; border-radius: 12px">
+      <table style="width: 100%; min-width: 760px; border-collapse: collapse; font-size: 14px">
+        <thead><tr style="text-align: left; color: #525252; font-size: 13px; background: #fafafa"><th scope="col" style="padding: 12px 16px; font-weight: 500; text-align: left">Code</th><th scope="col" style="padding: 12px 16px; font-weight: 500; text-align: left">Label</th><th scope="col" style="padding: 12px 16px; font-weight: 500; text-align: left">BMI-for-age range</th><th scope="col" style="padding: 12px 16px; font-weight: 500; text-align: left">Priority follow-up</th><th scope="col" style="padding: 12px 16px; font-weight: 500; text-align: right">Check-up every</th><th scope="col" style="padding: 12px 16px; width: 64px; text-align: right"><span style="position: absolute; left: -9999px">Actions</span></th></tr></thead>
+        <tbody>
+          <sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+            <tr style="{{r.trStyle}}">
+              <sc-for list="{{r.cells}}" as="c" hint-placeholder-count="5">
+                <td style="{{c.td}}"><span style="{{c.st}}">{{c.t}}</span><sc-if value="{{c.hasSub}}" hint-placeholder-val="{{ false }}"><span style="display: block; font-size: 12px; color: #525252; font-weight: 400">{{c.sub}}</span></sc-if></td>
+              </sc-for>
+              <td style="padding: 8px 12px; text-align: right; position: relative">
+                <div style="position: relative; display: inline-block; {{r.menuZ}}">
+                  <button type="button" onClick="{{r.toggleMenu}}" aria-label="Actions for {{r.label}}" aria-haspopup="menu" aria-expanded="{{r.menuOpen}}" style="width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid transparent; background: {{r.menuBtnBg}}; border-radius: 8px; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#404040" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button>
+                  <sc-if value="{{r.menuShow}}" hint-placeholder-val="{{ false }}">
+                    <div role="menu" aria-label="Actions for {{r.label}}" style="position: absolute; right: 0; {{r.menuPos}}; width: 184px; background: #fff; border: 1px solid #e5e5e5; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.12); padding: 6px; display: flex; flex-direction: column; gap: 2px; text-align: left; z-index: 40">
+                      <sc-if value="{{r.hasHref}}" hint-placeholder-val="{{ false }}"><a role="menuitem" href="{{r.viewHref}}" style="display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 0 10px; border: 0; background: transparent; border-radius: 6px; font: inherit; font-size: 14px; color: #262626; cursor: pointer; text-decoration: none; text-align: left; box-sizing: border-box"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#404040" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/></svg>View</a></sc-if>
+                      <sc-if value="{{r.noHref}}" hint-placeholder-val="{{ true }}"><button type="button" role="menuitem" onClick="{{r.view}}" style="display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 0 10px; border: 0; background: transparent; border-radius: 6px; font: inherit; font-size: 14px; color: #262626; cursor: pointer; text-decoration: none; text-align: left; box-sizing: border-box"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#404040" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/></svg>View</button></sc-if>
+                      <sc-if value="{{r.isActive}}" hint-placeholder-val="{{ true }}">
+                        <button type="button" role="menuitem" onClick="{{r.edit}}" style="display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 0 10px; border: 0; background: transparent; border-radius: 6px; font: inherit; font-size: 14px; color: #262626; cursor: pointer; text-decoration: none; text-align: left; box-sizing: border-box"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#404040" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5zM15 5l4 4"/></svg>Edit</button>
+                        <sc-if value="{{r.hasExtra}}" hint-placeholder-val="{{ false }}"><button type="button" role="menuitem" onClick="{{r.extra}}" style="display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 0 10px; border: 0; background: transparent; border-radius: 6px; font: inherit; font-size: 14px; color: #262626; cursor: pointer; text-decoration: none; text-align: left; box-sizing: border-box"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#404040" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>{{r.extraLabel}}</button></sc-if>
+                        <sc-if value="{{r.canArchive}}" hint-placeholder-val="{{ true }}">
+                          <div style="height: 1px; background: #f0f0f0; margin: 4px 0"></div>
+                          <button type="button" role="menuitem" onClick="{{r.archive}}" style="display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 0 10px; border: 0; background: transparent; border-radius: 6px; font: inherit; font-size: 14px; color: #262626; cursor: pointer; text-decoration: none; text-align: left; box-sizing: border-box; color: #b91c1c"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#b91c1c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/></svg>Archive</button>
+                        </sc-if>
+                      </sc-if>
+                      <sc-if value="{{r.isArchived}}" hint-placeholder-val="{{ false }}"><button type="button" role="menuitem" onClick="{{r.restore}}" style="display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 0 10px; border: 0; background: transparent; border-radius: 6px; font: inherit; font-size: 14px; color: #262626; cursor: pointer; text-decoration: none; text-align: left; box-sizing: border-box; color: #0f4f49"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5"/></svg>Restore</button></sc-if>
+                    </div>
+                  </sc-if>
+                </div>
+              </td>
+            </tr>
+          </sc-for>
+        </tbody>
+      </table>
+      </div>
+      <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+        <div style="padding: 40px 16px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; border-top: 1px solid #f0f0f0">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#a3a3a3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+          <span style="font-size: 15px; font-weight: 600">{{emptyTitle}}</span>
+          <span style="font-size: 13px; color: #525252">{{emptyText}}</span>
+        </div>
+      </sc-if>
+    </section>
+    <nav aria-label="Pagination" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; font-size: 13px; color: #525252">
+      <span>{{pageText}}</span>
+      <div style="display: flex; gap: 6px">
+        <button type="button" onClick="{{prevPage}}" disabled="{{prevDisabled}}" style="{{prevStyle}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Previous</button>
+        <button type="button" onClick="{{nextPage}}" disabled="{{nextDisabled}}" style="{{nextStyle}}">Next<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+      </div>
+    </nav>
+    <p style="margin: 0; font-size: 13px; color: #525252">Next check-up date = latest measurement date + this interval, computed in the vw_child_latest_status view.</p>
+  </main>
+
+  <sc-if value="{{formOpen}}" hint-placeholder-val="{{ false }}">
+  <div style="position: fixed; inset: 0; background: rgba(10,10,10,.45); display: flex; align-items: flex-start; justify-content: center; padding: 64px 16px; overflow-y: auto; z-index: 50">
+      <div role="dialog" aria-modal="true" aria-labelledby="dlg-title" style="width: 100%; max-width: 520px; background: #fff; border-radius: 12px; box-shadow: 0 20px 50px rgba(0,0,0,.25); padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px">
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <h2 id="dlg-title" style="margin: 0; font-size: 18px; font-weight: 600">{{dTitle}}</h2>
+            <span style="font-size: 13px; color: #525252">{{dSub}}</span>
+          </div>
+          <button type="button" aria-label="Close" onClick="{{close}}" style="width: 36px; height: 36px; border: 0; background: transparent; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#525252" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px"><label style="grid-column: 1 / -1; display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500; min-width: 0">Label<input type="text" value="{{f.label}}" onChange="{{f.set_label}}" placeholder="" style="min-height: 40px; padding: 0 10px; border: 1px solid #e5e5e5; border-radius: 8px; font: inherit; font-weight: 400; background: #fff; box-sizing: border-box; width: 100%"></label><label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500; min-width: 0">Check-up every (days)<input type="number" value="{{f.interval}}" onChange="{{f.set_interval}}" placeholder="" style="min-height: 40px; padding: 0 10px; border: 1px solid #e5e5e5; border-radius: 8px; font: inherit; font-weight: 400; background: #fff; box-sizing: border-box; width: 100%"><span style="font-size: 12px; font-weight: 400; color: #525252">Between 7 and 365</span></label><label style="display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 500; min-height: 40px"><input type="checkbox" checked="{{f.needs}}" onChange="{{f.set_needs}}" style="width: 18px; height: 18px; accent-color: #0f766e">Needs assistance (priority follow-up)</label></div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px">
+          <button type="button" onClick="{{close}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px; border: 1px solid #e5e5e5; background: #fff; color: #0a0a0a; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; text-decoration: none">Cancel</button>
+          <button type="button" onClick="{{save}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px; background: #0f766e; color: #fff; border: 0; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none">{{saveLabel}}</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{viewOpen}}" hint-placeholder-val="{{ false }}">
+  <div style="position: fixed; inset: 0; background: rgba(10,10,10,.45); display: flex; align-items: flex-start; justify-content: center; padding: 64px 16px; overflow-y: auto; z-index: 50">
+      <div role="dialog" aria-modal="true" aria-labelledby="view-title" style="width: 100%; max-width: 520px; background: #fff; border-radius: 12px; box-shadow: 0 20px 50px rgba(0,0,0,.25); padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px">
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <h2 id="view-title" style="margin: 0; font-size: 18px; font-weight: 600">{{viewTitle}}</h2>
+            <span style="font-size: 13px; color: #525252">{{viewSub}}</span>
+          </div>
+          <button type="button" aria-label="Close" onClick="{{close}}" style="width: 36px; height: 36px; border: 0; background: transparent; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#525252" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+        </div>
+        <dl style="margin: 0; display: grid; grid-template-columns: minmax(120px, auto) 1fr; gap: 10px 20px; font-size: 14px">
+          <sc-for list="{{viewDetails}}" as="d" hint-placeholder-count="5"><dt style="color: #525252">{{d.k}}</dt><dd style="margin: 0; font-weight: 500">{{d.v}}</dd></sc-for>
+        </dl>
+        <div style="display: flex; justify-content: flex-end; gap: 8px">
+          <button type="button" onClick="{{close}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px; border: 1px solid #e5e5e5; background: #fff; color: #0a0a0a; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; text-decoration: none">Close</button>
+          <sc-if value="{{viewCanEdit}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{editFromView}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px; background: #0f766e; color: #fff; border: 0; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5zM15 5l4 4"/></svg>Edit</button></sc-if>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{confirmOpen}}" hint-placeholder-val="{{ false }}">
+  <div style="position: fixed; inset: 0; background: rgba(10,10,10,.45); display: flex; align-items: flex-start; justify-content: center; padding: 120px 16px; overflow-y: auto; z-index: 50">
+      <div role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" style="width: 100%; max-width: 440px; background: #fff; border-radius: 12px; box-shadow: 0 20px 50px rgba(0,0,0,.25); padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+        <h2 id="confirm-title" style="margin: 0; font-size: 18px; font-weight: 600">{{confirmTitle}}</h2>
+        <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #404040">{{confirmText}}</p>
+        <sc-if value="{{confirmBlocked}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; justify-content: flex-end"><button type="button" onClick="{{close}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px; border: 1px solid #e5e5e5; background: #fff; color: #0a0a0a; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; text-decoration: none">OK</button></div>
+        </sc-if>
+        <sc-if value="{{confirmAllowed}}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; justify-content: flex-end; gap: 8px">
+            <button type="button" onClick="{{close}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px; border: 1px solid #e5e5e5; background: #fff; color: #0a0a0a; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; text-decoration: none">Cancel</button>
+            <button type="button" onClick="{{confirmAction}}" style="{{confirmStyle}}">{{confirmLabel}}</button>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="position: fixed; right: 24px; bottom: 24px; z-index: 60; display: flex; align-items: center; gap: 10px; background: #0a0a0a; color: #fff; border-radius: 10px; padding: 12px 16px; font-size: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.2)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>{{toast}}</div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"modalOpen": {"editor": "boolean", "default": false}, "$preview": {"width": 1440, "height": 1000}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    const C = {"rows": [{"id": "sSW", "label": "Severely wasted", "cells": [{"t": "SW"}, {"t": "Severely wasted", "st": "font-size:12px;font-weight:600;border-radius:99px;padding:3px 10px;white-space:nowrap;background:#fee2e2;color:#991b1b"}, {"t": "Below −3 SD"}, {"t": "Yes"}, {"t": "30 days", "right": true}], "facets": {"na": "yes"}, "form": {"label": "Severely wasted", "needs": true, "interval": "30"}, "viewSub": "Code SW · returned by fn_classify_bmi()", "details": [["BMI-for-age", "Below −3 SD"], ["Priority follow-up", "Yes"], ["Check-up every", "30 days"]], "blocked": ""}, {"id": "sW", "label": "Wasted", "cells": [{"t": "W"}, {"t": "Wasted", "st": "font-size:12px;font-weight:600;border-radius:99px;padding:3px 10px;white-space:nowrap;background:#ffedd5;color:#9a3412"}, {"t": "−3 SD to below −2 SD"}, {"t": "Yes"}, {"t": "30 days", "right": true}], "facets": {"na": "yes"}, "form": {"label": "Wasted", "needs": true, "interval": "30"}, "viewSub": "Code W · returned by fn_classify_bmi()", "details": [["BMI-for-age", "−3 SD to below −2 SD"], ["Priority follow-up", "Yes"], ["Check-up every", "30 days"]], "blocked": ""}, {"id": "sN", "label": "Normal", "cells": [{"t": "N"}, {"t": "Normal", "st": "font-size:12px;font-weight:600;border-radius:99px;padding:3px 10px;white-space:nowrap;background:#dcfce7;color:#166534"}, {"t": "−2 SD to +1 SD (+2 SD under 5)"}, {"t": "No"}, {"t": "90 days", "right": true}], "facets": {"na": "no"}, "form": {"label": "Normal", "needs": false, "interval": "90"}, "viewSub": "Code N · returned by fn_classify_bmi()", "details": [["BMI-for-age", "−2 SD to +1 SD (+2 SD under 5)"], ["Priority follow-up", "No"], ["Check-up every", "90 days"]], "blocked": ""}, {"id": "sOW", "label": "Overweight", "cells": [{"t": "OW"}, {"t": "Overweight", "st": "font-size:12px;font-weight:600;border-radius:99px;padding:3px 10px;white-space:nowrap;background:#e0f2fe;color:#075985"}, {"t": "Above +1 SD (+2 SD under 5)"}, {"t": "No"}, {"t": "60 days", "right": true}], "facets": {"na": "no"}, "form": {"label": "Overweight", "needs": false, "interval": "60"}, "viewSub": "Code OW · returned by fn_classify_bmi()", "details": [["BMI-for-age", "Above +1 SD (+2 SD under 5)"], ["Priority follow-up", "No"], ["Check-up every", "60 days"]], "blocked": ""}, {"id": "sOB", "label": "Obese", "cells": [{"t": "OB"}, {"t": "Obese", "st": "font-size:12px;font-weight:600;border-radius:99px;padding:3px 10px;white-space:nowrap;background:#ede9fe;color:#5b21b6"}, {"t": "Above +2 SD (+3 SD under 5)"}, {"t": "No"}, {"t": "60 days", "right": true}], "facets": {"na": "no"}, "form": {"label": "Obese", "needs": false, "interval": "60"}, "viewSub": "Code OB · returned by fn_classify_bmi()", "details": [["BMI-for-age", "Above +2 SD (+3 SD under 5)"], ["Priority follow-up", "No"], ["Check-up every", "60 days"]], "blocked": ""}], "facets": [{"key": "na", "label": "Priority", "options": [{"value": "yes", "label": "Priority follow-up"}, {"value": "no", "label": "Routine"}]}], "empty": {"label": "", "interval": "", "needs": ""}, "noun": "status", "addSub": "", "editSub": "Changes apply to every child the next time the dashboard loads.", "L": {"archive": "Archive", "restore": "Restore", "active": "Active", "archived": "Archived", "archivedVerb": "Archived", "restoredVerb": "Restored"}, "archiveOn": false, "restoreText": "It will appear again in lists, dashboards and reports.", "archText": "It will be hidden from lists, dashboards and reports. Nothing is deleted, and you can restore it from the Archived view at any time.", "total": "5 statuses", "moreServer": false, "header": {}, "emptyTitle": "No matching records", "customAdd": false};
+    const arch = {};
+    C.rows.forEach((r) => { arch[r.id] = !!r.archived; });
+    this.state = { page: 0, q: '', sel: {}, rec: 'active', open: null, menu: null, mode: null, form: {}, row: null, arch, toast: '' };
+  }
+  renderVals() {
+    const C = {"rows": [{"id": "sSW", "label": "Severely wasted", "cells": [{"t": "SW"}, {"t": "Severely wasted", "st": "font-size:12px;font-weight:600;border-radius:99px;padding:3px 10px;white-space:nowrap;background:#fee2e2;color:#991b1b"}, {"t": "Below −3 SD"}, {"t": "Yes"}, {"t": "30 days", "right": true}], "facets": {"na": "yes"}, "form": {"label": "Severely wasted", "needs": true, "interval": "30"}, "viewSub": "Code SW · returned by fn_classify_bmi()", "details": [["BMI-for-age", "Below −3 SD"], ["Priority follow-up", "Yes"], ["Check-up every", "30 days"]], "blocked": ""}, {"id": "sW", "label": "Wasted", "cells": [{"t": "W"}, {"t": "Wasted", "st": "font-size:12px;font-weight:600;border-radius:99px;padding:3px 10px;white-space:nowrap;background:#ffedd5;color:#9a3412"}, {"t": "−3 SD to below −2 SD"}, {"t": "Yes"}, {"t": "30 days", "right": true}], "facets": {"na": "yes"}, "form": {"label": "Wasted", "needs": true, "interval": "30"}, "viewSub": "Code W · returned by fn_classify_bmi()", "details": [["BMI-for-age", "−3 SD to below −2 SD"], ["Priority follow-up", "Yes"], ["Check-up every", "30 days"]], "blocked": ""}, {"id": "sN", "label": "Normal", "cells": [{"t": "N"}, {"t": "Normal", "st": "font-size:12px;font-weight:600;border-radius:99px;padding:3px 10px;white-space:nowrap;background:#dcfce7;color:#166534"}, {"t": "−2 SD to +1 SD (+2 SD under 5)"}, {"t": "No"}, {"t": "90 days", "right": true}], "facets": {"na": "no"}, "form": {"label": "Normal", "needs": false, "interval": "90"}, "viewSub": "Code N · returned by fn_classify_bmi()", "details": [["BMI-for-age", "−2 SD to +1 SD (+2 SD under 5)"], ["Priority follow-up", "No"], ["Check-up every", "90 days"]], "blocked": ""}, {"id": "sOW", "label": "Overweight", "cells": [{"t": "OW"}, {"t": "Overweight", "st": "font-size:12px;font-weight:600;border-radius:99px;padding:3px 10px;white-space:nowrap;background:#e0f2fe;color:#075985"}, {"t": "Above +1 SD (+2 SD under 5)"}, {"t": "No"}, {"t": "60 days", "right": true}], "facets": {"na": "no"}, "form": {"label": "Overweight", "needs": false, "interval": "60"}, "viewSub": "Code OW · returned by fn_classify_bmi()", "details": [["BMI-for-age", "Above +1 SD (+2 SD under 5)"], ["Priority follow-up", "No"], ["Check-up every", "60 days"]], "blocked": ""}, {"id": "sOB", "label": "Obese", "cells": [{"t": "OB"}, {"t": "Obese", "st": "font-size:12px;font-weight:600;border-radius:99px;padding:3px 10px;white-space:nowrap;background:#ede9fe;color:#5b21b6"}, {"t": "Above +2 SD (+3 SD under 5)"}, {"t": "No"}, {"t": "60 days", "right": true}], "facets": {"na": "no"}, "form": {"label": "Obese", "needs": false, "interval": "60"}, "viewSub": "Code OB · returned by fn_classify_bmi()", "details": [["BMI-for-age", "Above +2 SD (+3 SD under 5)"], ["Priority follow-up", "No"], ["Check-up every", "60 days"]], "blocked": ""}], "facets": [{"key": "na", "label": "Priority", "options": [{"value": "yes", "label": "Priority follow-up"}, {"value": "no", "label": "Routine"}]}], "empty": {"label": "", "interval": "", "needs": ""}, "noun": "status", "addSub": "", "editSub": "Changes apply to every child the next time the dashboard loads.", "L": {"archive": "Archive", "restore": "Restore", "active": "Active", "archived": "Archived", "archivedVerb": "Archived", "restoredVerb": "Restored"}, "archiveOn": false, "restoreText": "It will appear again in lists, dashboards and reports.", "archText": "It will be hidden from lists, dashboards and reports. Nothing is deleted, and you can restore it from the Archived view at any time.", "total": "5 statuses", "moreServer": false, "header": {}, "emptyTitle": "No matching records", "customAdd": false}, st = this.state, L = C.L;
+    const set = (patch) => this.setState(patch);
+    const note = (msg) => { set({ toast: msg }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '' }), 2600); };
+    const inRec = (r) => (st.arch[r.id] ? 'archived' : 'active') === st.rec;
+    const q = st.q.trim().toLowerCase();
+    const matchQ = (r) => !q || (r.label + ' ' + (r.search || '')).toLowerCase().includes(q);
+    const matchF = (r, skip) => C.facets.every((f) => f.key === skip || !(st.sel[f.key] || []).length || st.sel[f.key].includes(r.facets[f.key]));
+    const base = C.rows.filter((r) => inRec(r) && matchQ(r));
+    const visible = base.filter((r) => matchF(r));
+
+    const box = (on, round) => 'width:16px;height:16px;border-radius:' + (round ? '99px' : '4px') + ';display:inline-flex;align-items:center;justify-content:center;flex:none;' + (on ? 'background:#0f766e;border:1px solid #0f766e' : 'background:#fff;border:1px solid #a3a3a3');
+    const btn = (on) => 'display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 10px 0 12px;border-radius:8px;font:inherit;font-size:14px;font-weight:500;color:#262626;cursor:pointer;background:#fff;border:1px ' + (on ? 'solid #a3a3a3' : 'dashed #d4d4d4');
+    const filters = C.facets.map((f) => {
+      const sel = st.sel[f.key] || [];
+      const pool = base.filter((r) => matchF(r, f.key));
+      const open = st.open === f.key;
+      return {
+        label: f.label, title: 'Filter by ' + f.label.toLowerCase(), open: open ? 'true' : 'false', show: open, multi: 'true', wrapZ: open ? 'z-index:40' : '',
+        btnStyle: btn(sel.length), hasSel: sel.length > 0,
+        selText: sel.length === 1 ? (f.options.find((o) => o.value === sel[0]) || {}).label : sel.length + ' selected',
+        toggle: () => set({ open: open ? null : f.key, menu: null }),
+        canClear: sel.length > 0, clear: () => set({ sel: { ...st.sel, [f.key]: [] }, open: null }),
+        options: f.options.map((o) => {
+          const on = sel.includes(o.value);
+          return { label: o.label, n: pool.filter((r) => r.facets[f.key] === o.value).length, on: on ? 'true' : 'false', isOn: on,
+            box: box(on), hasDot: !!o.dot, dot: o.dot || '',
+            pick: () => set({ page: 0, sel: { ...st.sel, [f.key]: on ? sel.filter((v) => v !== o.value) : [...sel, o.value] } }) };
+        })
+      };
+    });
+    if (C.archiveOn) {
+      const open = st.open === '_rec';
+      filters.push({
+        label: 'Records', title: 'Show', open: open ? 'true' : 'false', show: open, multi: 'false', wrapZ: open ? 'z-index:40' : '',
+        btnStyle: btn(true), hasSel: true, selText: st.rec === 'active' ? L.active : L.archived,
+        toggle: () => set({ open: open ? null : '_rec', menu: null }), canClear: false, clear: () => {},
+        options: [['active', L.active], ['archived', L.archived]].map(([v, label]) => {
+          const on = st.rec === v;
+          return { label, n: C.rows.filter((r) => (st.arch[r.id] ? 'archived' : 'active') === v).length, on: on ? 'true' : 'false', isOn: on,
+            box: box(on, true), hasDot: false, dot: '', pick: () => set({ rec: v, open: null, menu: null, page: 0 }) };
+        })
+      });
+    }
+    const anyFilter = C.facets.some((f) => (st.sel[f.key] || []).length) || !!q;
+
+    const td = 'padding:12px 16px;vertical-align:top;';
+    const PER = 10, pages = Math.max(1, Math.ceil(visible.length / PER)), page = Math.min(st.page, pages - 1);
+    const pageRows = visible.slice(page * PER, page * PER + PER);
+    const rows = pageRows.map((r, i) => {
+      const archived = st.arch[r.id];
+      const open = st.menu === r.id;
+      const up = pageRows.length > 3 && i >= pageRows.length - 2;
+      return {
+        label: r.label,
+        trStyle: 'border-top:1px solid #f0f0f0;' + (archived ? 'background:#fafafa;color:#737373' : ''),
+        cells: ((st.done || {})[r.id] && r.resetCells ? r.resetCells : r.cells).map((x, j) => ({ t: x.t, sub: j === 0 && archived ? (L.archivedVerb + ' ' + (r.archivedOn || '')) : (x.sub || ''),
+          hasSub: !!(x.sub || (j === 0 && archived)), st: (j === 0 ? 'font-weight:600;' : '') + (archived && x.st ? 'opacity:.6;' : '') + (x.st || ''),
+          td: td + (x.right ? 'text-align:right;font-variant-numeric:tabular-nums;' : '') })),
+        menuOpen: open ? 'true' : 'false', menuShow: open, menuZ: open ? 'z-index:40' : '', menuBtnBg: open ? '#f0f0f0' : 'transparent',
+        menuPos: up ? 'bottom:42px' : 'top:42px',
+        toggleMenu: () => set({ menu: open ? null : r.id, open: null }),
+        hasHref: !!r.viewHref, noHref: !r.viewHref, viewHref: r.viewHref || '',
+        isActive: !archived, isArchived: archived && C.archiveOn, canArchive: C.archiveOn,
+        view: () => set({ mode: 'view', row: r, menu: null }),
+        edit: () => set({ mode: 'edit', form: { ...C.empty, ...r.form }, row: r, menu: null }),
+        archive: () => set({ mode: r.blocked ? 'blocked' : 'archive', row: r, menu: null }),
+        restore: () => set({ mode: 'restore', row: r, menu: null }),
+        hasExtra: !!r.extra && !archived && !(st.done || {})[r.id], extraLabel: r.extra ? r.extra.label : '',
+        extra: () => { if (r.extra && r.extra.confirm) set({ mode: 'extra', row: r, menu: null }); else { set({ menu: null }); note(r.extra ? r.extra.toast : ''); } }
+      };
+    });
+
+    const mode = st.mode ?? (this.props.modalOpen ? 'add' : null);
+    const f = { ...C.empty, ...st.form };
+    Object.keys(C.empty).forEach((k) => { f['set_' + k] = (e) => this.setState({ form: { ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value } }); });
+    const row = st.row || {};
+    const shown = rows.length;
+    const pbtn = (dis, left) => 'display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:' + (left ? '0 12px 0 8px' : '0 8px 0 12px') + ';border:1px solid #e5e5e5;background:#fff;border-radius:8px;font:inherit;' + (dis ? 'color:#a3a3a3;cursor:default' : 'color:#0a0a0a;cursor:pointer');
+    return {
+      filters, rows, f, anyFilter, q: st.q,
+      setQ: (e) => set({ q: e.target.value, page: 0 }),
+      resetAll: () => set({ sel: {}, q: '', page: 0 }),
+      anyOpen: st.open !== null || st.menu !== null, closeMenus: () => set({ open: null, menu: null }),
+      empty: shown === 0, emptyTitle: st.rec === 'archived' && !anyFilter ? 'Nothing archived' : C.emptyTitle,
+      emptyText: st.rec === 'archived' && !anyFilter ? 'Archived records will appear here and can be restored.' : 'Try another search or clear the filters.',
+      pageText: shown ? 'Showing ' + (page * PER + 1) + '–' + (page * PER + shown) + ' of ' + (anyFilter || st.rec === 'archived' ? visible.length + ' result' + (visible.length === 1 ? '' : 's') : C.total) : 'No results',
+      prevDisabled: page === 0, nextDisabled: page >= pages - 1 && !(C.moreServer && !anyFilter && st.rec === 'active'),
+      prevPage: () => set({ page: Math.max(0, page - 1), menu: null }),
+      nextPage: () => set({ page: Math.min(pages - 1, page + 1), menu: null }),
+      prevStyle: pbtn(page === 0, true), nextStyle: pbtn(page >= pages - 1 && !(C.moreServer && !anyFilter && st.rec === 'active'), false),
+      formOpen: mode === 'add' && !C.customAdd || mode === 'edit',
+      customOpen: mode === 'add' && C.customAdd,
+      dTitle: (mode === 'edit' ? 'Edit ' : 'Add ') + C.noun, dSub: mode === 'edit' ? C.editSub : C.addSub,
+      saveLabel: mode === 'edit' ? 'Save changes' : 'Create ' + C.noun,
+      save: () => { set({ mode: false }); note(mode === 'edit' ? 'Changes saved' : 'Created ' + C.noun); },
+      viewOpen: mode === 'view', viewTitle: row.label || '', viewSub: row.viewSub || '',
+      viewDetails: (row.details || []).map(([k, v]) => ({ k, v })), viewCanEdit: !st.arch[row.id],
+      editFromView: () => set({ mode: 'edit', form: { ...C.empty, ...row.form } }),
+      confirmOpen: mode === 'archive' || mode === 'blocked' || mode === 'restore' || mode === 'extra' || mode === 'header',
+      confirmBlocked: mode === 'blocked', confirmAllowed: mode === 'archive' || mode === 'restore' || mode === 'extra' || mode === 'header',
+      confirmTitle: mode === 'extra' ? row.extra.confirm.title : mode === 'header' ? C.header.title : mode === 'blocked' ? 'Can’t ' + L.archive.toLowerCase() + ' ' + (row.label || '') + ' yet'
+        : (mode === 'restore' ? L.restore : L.archive) + ' ' + (row.label || '') + '?',
+      confirmText: mode === 'extra' ? row.extra.confirm.text : mode === 'header' ? C.header.text : mode === 'blocked' ? (row.blocked || '') : mode === 'restore' ? C.restoreText : C.archText,
+      confirmLabel: mode === 'extra' ? row.extra.confirm.label : mode === 'header' ? C.header.label : mode === 'restore' ? L.restore : L.archive,
+      confirmStyle: 'display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border:0;border-radius:8px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;color:#fff;background:' + (mode === 'restore' || mode === 'extra' || mode === 'header' ? '#0f766e' : '#b91c1c'),
+      confirmAction: () => {
+        if (mode === 'extra') { set({ mode: false, done: { ...(st.done || {}), [row.id]: true } }); note(row.extra.toast); return; }
+        if (mode === 'header') { set({ mode: false, done: Object.fromEntries(C.rows.map((x) => [x.id, true])) }); note(C.header.toast); return; }
+        const toArch = mode !== 'restore';
+        set({ arch: { ...st.arch, [row.id]: toArch }, mode: false });
+        note((toArch ? L.archivedVerb : L.restoredVerb) + ' ' + (row.label || ''));
+      },
+      openAdd: () => set({ mode: 'add', form: { ...C.empty }, row: null }),
+      openHeaderConfirm: () => set({ mode: 'header', row: null }),
+      close: () => set({ mode: false }),
+      hasToast: !!st.toast, toast: st.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

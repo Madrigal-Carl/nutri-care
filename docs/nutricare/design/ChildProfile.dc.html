@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Child profile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#fff}
+a{color:#0f766e}a:hover{color:#0f4f49}
+</style>
+</helmet>
+<div style="font-family: 'Instrument Sans', system-ui, sans-serif; color: #0a0a0a; display: flex; flex-wrap: wrap; min-height: 100vh">
+  <div style="flex: 1 1 240px; display: flex"><dc-import name="Sidebar" active="children" role="health" hint-size="100%,1000px"></dc-import></div>
+  <main style="flex: 999 1 560px; min-width: 0; padding: 24px 32px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+    <nav aria-label="Breadcrumb" style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #525252"><a href="Children.dc.html">Children</a><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#a3a3a3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><span aria-current="page">Ana Reyes</span></nav>
+    <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+      <div style="display: flex; align-items: center; gap: 16px">
+        <div style="width: 56px; height: 56px; border-radius: 99px; background: #e7f3f1; color: #0f4f49; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px">AR</div>
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+            <h1 style="margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.02em">Ana Reyes</h1>
+            <span style="font-size: 12px; font-weight: 600; border-radius: 99px; padding: 3px 10px; background: #dcfce7; color: #166534">Normal</span>
+          </div>
+          <span style="font-size: 13px; color: #525252">NC-2025-0041 · Girl · born Jan 20, 2019 · Purok 2</span>
+        </div>
+      </div>
+      <div style="display: flex; gap: 8px">
+        <button type="button" style="min-height: 40px; padding: 0 16px; border: 1px solid #e5e5e5; background: #fff; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer">Edit</button>
+        <a href="RecordMeasurement.dc.html" style="display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; background: #0f766e; border-radius: 8px; font-size: 14px; font-weight: 600; color: #fff; text-decoration: none">Record measurement</a>
+      </div>
+    </header>
+
+    <section aria-label="Latest measurement" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px">
+      <div style="border: 1px solid #e5e5e5; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; color: #525252">Age</span><span style="font-size: 22px; font-weight: 600">7 y 10 m</span></div>
+      <div style="border: 1px solid #e5e5e5; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; color: #525252">Weight</span><span style="font-size: 22px; font-weight: 600">21.4 kg</span></div>
+      <div style="border: 1px solid #e5e5e5; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; color: #525252">Height</span><span style="font-size: 22px; font-weight: 600">122.0 cm</span></div>
+      <div style="border: 1px solid #e5e5e5; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; color: #525252">BMI</span><span style="font-size: 22px; font-weight: 600">14.4</span></div>
+      <div style="border: 1px solid #e5e5e5; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; color: #525252">Next check-up</span><span style="font-size: 22px; font-weight: 600">Jan 19, 2027</span></div>
+    </section>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+      <div style="flex: 999 1 600px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+        <section style="border: 1px solid #e5e5e5; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px">
+            <h2 style="margin: 0; font-size: 16px; font-weight: 600">Growth chart · BMI-for-age</h2>
+            <span style="font-size: 13px; color: #525252">WHO reference bands, girls 6–8 years</span>
+          </div>
+          <svg viewBox="0 0 800 296" role="img" aria-label="Ana's BMI rose from 12.3 (wasted) at 6 years to 14.4 (normal) at 7 years 9 months" style="width: 100%; height: auto; font-family: inherit">
+            <polygon points="48,239.2 404,236.8 760,234.4 760,256 48,256" fill="#fee2e2"/>
+            <polygon points="48,215.2 404,215.2 760,210.4 760,234.4 404,236.8 48,239.2" fill="#ffedd5"/>
+            <polygon points="48,112 404,104.8 760,95.2 760,210.4 404,215.2 48,215.2" fill="#f0fdf4"/>
+            <polygon points="48,59.2 404,44.8 760,25.6 760,95.2 404,104.8 48,112" fill="#eff6ff"/>
+            <polygon points="48,16 760,16 760,25.6 404,44.8 48,59.2" fill="#f5f3ff"/>
+            <g stroke="#ffffff" stroke-width="1" opacity=".9"><line x1="48" y1="232" x2="760" y2="232"/><line x1="48" y1="184" x2="760" y2="184"/><line x1="48" y1="136" x2="760" y2="136"/><line x1="48" y1="88" x2="760" y2="88"/><line x1="48" y1="40" x2="760" y2="40"/></g>
+            <g font-size="12" fill="#525252" text-anchor="end"><text x="40" y="236">12</text><text x="40" y="188">14</text><text x="40" y="140">16</text><text x="40" y="92">18</text><text x="40" y="44">20</text></g>
+            <g font-size="12" fill="#525252" text-anchor="middle"><text x="48" y="276">6 y</text><text x="226" y="276">6 y 6 m</text><text x="404" y="276">7 y</text><text x="582" y="276">7 y 6 m</text><text x="760" y="276">8 y</text></g>
+            <g font-size="11" font-weight="600"><text x="756" y="250" text-anchor="end" fill="#991b1b">Severely wasted</text><text x="756" y="228" text-anchor="end" fill="#9a3412">Wasted</text><text x="756" y="160" text-anchor="end" fill="#166534">Normal</text><text x="756" y="70" text-anchor="end" fill="#1e40af">Overweight</text><text x="756" y="32" text-anchor="end" fill="#5b21b6">Obese</text></g>
+            <rect x="48" y="16" width="178" height="240" fill="#f97316" opacity=".06"/>
+            <text x="54" y="30" font-size="11" fill="#9a3412" font-weight="600">Priority follow-up</text>
+            <polyline points="48,224.8 137,220 226,210.4 315,200.8 404,193.6 493,186.4 582,179.2 671,174.4" fill="none" stroke="#0a0a0a" stroke-width="2"/>
+            <g stroke="#fff" stroke-width="2"><circle cx="48" cy="224.8" r="5" fill="#f97316"/><circle cx="137" cy="220" r="5" fill="#f97316"/><circle cx="226" cy="210.4" r="5" fill="#15803d"/><circle cx="315" cy="200.8" r="5" fill="#15803d"/><circle cx="404" cy="193.6" r="5" fill="#15803d"/><circle cx="493" cy="186.4" r="5" fill="#15803d"/><circle cx="582" cy="179.2" r="5" fill="#15803d"/><circle cx="671" cy="174.4" r="6" fill="#15803d"/></g>
+            <text x="671" y="162" font-size="12" font-weight="600" text-anchor="middle" fill="#0a0a0a">14.4</text>
+          </svg>
+          <p style="margin: 0; font-size: 13px; color: #525252">Each dot is one measurement. Bands come from <code style="font-size: 12px">bmi_for_age_standards</code>; status from <code style="font-size: 12px">fn_classify_bmi()</code>.</p>
+        </section>
+
+        <section style="border: 1px solid #e5e5e5; border-radius: 12px; overflow-x: auto">
+          <h2 style="margin: 0; padding: 16px 20px 8px; font-size: 16px; font-weight: 600">Measurement history</h2>
+          <table style="width: 100%; min-width: 640px; border-collapse: collapse; font-size: 14px">
+            <thead><tr style="text-align: left; color: #525252; font-size: 13px; background: #fafafa">
+              <th style="padding: 10px 20px; font-weight: 500">Date</th><th style="padding: 10px 12px; font-weight: 500">Age</th><th style="padding: 10px 12px; font-weight: 500; text-align: right">Weight</th><th style="padding: 10px 12px; font-weight: 500; text-align: right">Height</th><th style="padding: 10px 12px; font-weight: 500; text-align: right">BMI</th><th style="padding: 10px 12px; font-weight: 500">Status</th><th style="padding: 10px 20px; font-weight: 500">Recorded by</th>
+            </tr></thead>
+            <tbody>
+              <sc-for list="{{history}}" as="h" hint-placeholder-count="8">
+                <tr style="border-top: 1px solid #f0f0f0; font-variant-numeric: tabular-nums">
+                  <td style="padding: 10px 20px">{{h.d}}</td><td style="padding: 10px 12px">{{h.a}}</td><td style="padding: 10px 12px; text-align: right">{{h.w}} kg</td><td style="padding: 10px 12px; text-align: right">{{h.h}} cm</td><td style="padding: 10px 12px; text-align: right; font-weight: 600">{{h.b}}</td>
+                  <td style="padding: 10px 12px"><span style="{{h.badge}}">{{h.s}}</span></td><td style="padding: 10px 20px; color: #525252">{{h.by}}</td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </section>
+      </div>
+
+      <aside style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+        <section style="border: 1px solid #e5e5e5; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 600">Guardian</h2>
+          <dl style="margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; font-size: 14px">
+            <dt style="color: #525252">Name</dt><dd style="margin: 0; font-weight: 500">Rosa Reyes (mother)</dd>
+            <dt style="color: #525252">Contact</dt><dd style="margin: 0">0917 555 0142</dd>
+            <dt style="color: #525252">Address</dt><dd style="margin: 0">Blk 4 Lot 12, Purok 2, Brgy. San Isidro</dd>
+            <dt style="color: #525252">Children</dt><dd style="margin: 0">2 registered</dd>
+          </dl>
+        </section>
+        <section style="border: 1px solid #e5e5e5; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 600">Monitoring</h2>
+          <div style="display: flex; flex-direction: column; gap: 6px; padding: 12px; background: #fafafa; border-radius: 8px">
+            <div style="display: flex; justify-content: space-between; gap: 8px"><span style="font-size: 14px; font-weight: 600">Routine</span><span style="font-size: 12px; font-weight: 600; color: #166534">Every 90 days</span></div>
+            <span style="font-size: 13px; color: #525252">Normal since Jul 21, 2025</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px solid #f0f0f0; border-radius: 8px">
+            <div style="display: flex; justify-content: space-between; gap: 8px"><span style="font-size: 14px; font-weight: 600">Priority follow-up</span><span style="font-size: 12px; font-weight: 600; color: #525252">Ended</span></div>
+            <span style="font-size: 13px; color: #525252">Jan 20 – Jul 21, 2025 · Wasted, checked every 30 days</span>
+          </div>
+        </section>
+        <section style="border: 1px solid #e5e5e5; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 8px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 600">Record</h2>
+          <span style="font-size: 13px; color: #525252">Registered Jan 20, 2025 by Maria Dela Cruz</span>
+          <span style="font-size: 13px; color: #525252">Priority follow-up ends automatically when the status returns to Normal</span>
+        </section>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1160}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = { W: ['Wasted', '#ffedd5', '#9a3412'], N: ['Normal', '#dcfce7', '#166534'] };
+    const rows = [
+      ['Oct 21, 2026', '7 y 9 m', '21.4', '122.0', '14.4', 'N', 'M. Dela Cruz'],
+      ['Jul 20, 2026', '7 y 6 m', '20.7', '120.7', '14.2', 'N', 'M. Dela Cruz'],
+      ['Apr 20, 2026', '7 y 3 m', '19.8', '119.4', '13.9', 'N', 'J. Aquino'],
+      ['Jan 20, 2026', '7 y 0 m', '18.9', '118.0', '13.6', 'N', 'M. Dela Cruz'],
+      ['Oct 20, 2025', '6 y 9 m', '18.1', '116.8', '13.3', 'N', 'M. Dela Cruz'],
+      ['Jul 21, 2025', '6 y 6 m', '17.2', '115.5', '12.9', 'N', 'J. Aquino'],
+      ['Apr 21, 2025', '6 y 3 m', '16.3', '114.2', '12.5', 'W', 'M. Dela Cruz'],
+      ['Jan 20, 2025', '6 y 0 m', '15.7', '113.0', '12.3', 'W', 'M. Dela Cruz']
+    ];
+    return {
+      history: rows.map((r) => ({ d: r[0], a: r[1], w: r[2], h: r[3], b: r[4], s: S[r[5]][0], by: r[6],
+        badge: 'font-size:12px;font-weight:600;border-radius:99px;padding:3px 10px;background:' + S[r[5]][1] + ';color:' + S[r[5]][2] }))
+    };
+  }
+}
+</script>
+</body>
+</html>

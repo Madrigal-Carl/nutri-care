@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Invite email</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#fff}
+a{color:#0f766e}a:hover{color:#0f4f49}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #0f766e;outline-offset:1px}
+</style>
+</helmet>
+<div style="font-family: 'Instrument Sans', system-ui, sans-serif; color: #0a0a0a; background: #f4f4f5; width: 680px; min-height: 760px; box-sizing: border-box; padding: 32px">
+  <div style="font-size: 12px; color: #525252; display: flex; flex-direction: column; gap: 2px; padding: 0 4px 16px">
+    <span><strong style="color: #0a0a0a">From:</strong> NutriCare &lt;no-reply@nutricare.test&gt;</span>
+    <span><strong style="color: #0a0a0a">To:</strong> l.navarro@sanisidro.gov.ph</span>
+    <span><strong style="color: #0a0a0a">Subject:</strong> You’re invited to NutriCare: verify your email</span>
+  </div>
+  <div style="background: #fff; border-radius: 12px; border: 1px solid #e5e5e5; padding: 32px; display: flex; flex-direction: column; gap: 18px">
+    <div style="display: flex; align-items: center; gap: 10px"><span style="width: 40px; height: 40px; border-radius: 10px; background: #0f766e; display: inline-flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></span><span style="font-weight: 700; font-size: 17px">NutriCare</span></div>
+    <h1 style="margin: 0; font-size: 22px; font-weight: 600">Hi Liza,</h1>
+    <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #262626">Engr. Paolo Reyes from the City Nutrition Office created a <strong>health worker</strong> account for you in NutriCare, assigned to <strong>Brgy. San Isidro</strong>.</p>
+    <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #262626">Click the button to verify your email address and set your password. You won’t be able to log in until you do.</p>
+    <a href="SetupAccount.dc.html" style="align-self: flex-start; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px; background: #0f766e; color: #fff; border: 0; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; min-height: 44px; padding: 0 22px">Verify email and set password</a>
+    <p style="margin: 0; font-size: 13px; line-height: 1.6; color: #525252">This link expires in 72 hours and works once. If it expires, ask your administrator to resend the invite.</p>
+    <div style="height: 1px; background: #f0f0f0"></div>
+    <p style="margin: 0; font-size: 12px; line-height: 1.6; color: #737373">If the button doesn’t work, copy this address into your browser:<br>http://nutri-care.test/account/setup/42?expires=…&amp;signature=…</p>
+  </div>
+  <p style="margin: 16px 4px 0; font-size: 12px; color: #737373">NutriCare · City Nutrition Office. You received this because an administrator added your email.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":680,"height":760}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
