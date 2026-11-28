@@ -28,7 +28,7 @@ Resume rule: read this file, pick up at the next unticked step.
 | impeccable skill | installed now |
 | design-taste-frontend skill | installed now |
 
-Next: Phase 7, finish 7.1 (impeccable audit + polish, browser-use pass, keyboard and 375 px passes), then the 7.2 leftovers (CAPTIONS.md, graphify, rubric) and the commit.
+Next: nothing. All phases are committed; open items are listed in the final summary.
 
 ## Build (tasks from plan.md)
 - [x] Phase 1: 1.1 · 1.2 · 1.3 · 1.4 · 1.5 (98 tests green)
@@ -37,14 +37,14 @@ Next: Phase 7, finish 7.1 (impeccable audit + polish, browser-use pass, keyboard
 - [x] Phase 4: 4.1 · 4.2 (203 tests green; detector 0 findings; all admin pages checked in browser)
 - [x] Phase 5: 5.1 (211 tests green; both roles checked in browser, light + dark, 375 px, print)
 - [x] Phase 6: 6.1 (215 tests green; landing at 1440/390, light + dark; login states checked in browser)
-- [ ] Phase 7: 7.1 · 7.2 (in progress)
+- [x] Phase 7: 7.1 · 7.2
   - [x] E2E: 9 Playwright tests for the 9 flows pass against a fresh nutri_care_e2e (npx playwright test; report in tests/e2e/report)
   - [x] Full Pest suite: 216 tests, 214 passed, 2 skipped
   - [x] nutricare:data-dictionary command + data-dictionary.md; erd.mmd; normalization.md; integrity-tests.md
   - [x] database/sql/nutricare_schema.sql and advanced_queries.sql (10 queries + transaction, sample output)
   - [x] 34 screenshots (1440×900) + CAPTIONS.md
   - [x] impeccable audit 17/20 (P1 dark red text contrast, P2 dialog focus return, P3 skip link: all fixed; detector 0); 375 px pass (13 pages, no overflow); keyboard pass; browser-use read-only pass (health worker); E2E 9/9 after fixes
-  - [ ] graphify re-run, rubric ticked, commit
+  - [x] graphify re-run with docs (2069 nodes, 123 communities), rubric ticked, commit
 
 ## Notes
 - graphify CLI lives in the Store Python 3.13 (`py -3.13`), not a uv tool.

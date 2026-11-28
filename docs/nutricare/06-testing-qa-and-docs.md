@@ -71,11 +71,11 @@ They map directly onto the required documentation format:
 
 ## 5. Rubric checklist (finish with every box ticked)
 
-- [ ] Real-world problem, measurable objectives, justified scope (§2)
-- [ ] ERD with all entities, PK/FK, cardinality and optionality; 3NF shown step by step
-- [ ] All tables, FKs (with ON DELETE rules), UNIQUE, CHECK, DEFAULT, NOT NULL, generated column
-- [ ] Function, triggers, 3 views, 10 annotated advanced queries, 1 transaction
-- [ ] Consistent, realistic seed data; validation in both the DB and the app; integrity test cases with results
-- [ ] Every CRUD operation works through the UI for every maintained entity; screenshots captured
-- [ ] Consistent naming for tables, columns and constraints; readable SQL formatting
-- [ ] Innovation features working and described
+- [x] Real-world problem, measurable objectives, justified scope (§2)
+- [x] ERD with all entities, PK/FK, cardinality and optionality; 3NF shown step by step
+- [x] All tables, FKs (with ON DELETE rules), UNIQUE, CHECK, DEFAULT, NOT NULL, generated column
+- [x] Function, triggers, 3 views, 10 annotated advanced queries, 1 transaction
+- [x] Consistent, realistic seed data; validation in both the DB and the app; integrity test cases with results
+- [x] Every CRUD operation works through the UI for every maintained entity; screenshots captured
+- [x] Consistent naming for tables, columns and constraints; readable SQL formatting
+- [x] Innovation features working and described
