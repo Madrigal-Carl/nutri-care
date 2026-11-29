@@ -4,7 +4,7 @@
 -- Ten annotated queries the dashboards and reports run (app/Support/ReportQueries.php),
 -- written here city-wide; the app adds "AND g.barangay_id = ?" for a health worker.
 -- Every status comes from fn_classify_bmi() through the views, so none is stored.
--- Sample output: the seeded demo data on 2026-11-28 (DemoRecordSeeder, mt_srand(42)).
+-- Sample output: the seeded demo data on 2026-11-29 (DemoRecordSeeder, mt_srand(42)).
 -- Run against a seeded database: mysql nutri_care < database/sql/advanced_queries.sql
 -- =====================================================================================
 
@@ -33,10 +33,10 @@ SELECT b.name                                                AS barangay,
 -- Sample output:
 -- | barangay | children | severely_wasted | wasted | normal | overweight | obese | pct_needs_assistance |
 -- |----------|----------|-----------------|--------|--------|------------|-------|----------------------|
--- | Santol   | 65       | 2               | 10     | 45     | 2          | 2     | 18.5                 |
--- | Bantad   | 73       | 3               | 8      | 49     | 6          | 3     | 15.1                 |
--- | Murallon | 67       | 2               | 8      | 50     | 2          | 2     | 14.9                 |
--- | Mercado  | 79       | 2               | 7      | 60     | 6          | 2     | 11.4                 |
+-- | Mercado  | 70       | 7               | 8      | 49     | 3          | 0     | 21.4                 |
+-- | Bantad   | 67       | 1               | 10     | 48     | 6          | 1     | 16.4                 |
+-- | Murallon | 67       | 2               | 7      | 44     | 6          | 4     | 13.4                 |
+-- | Santol   | 67       | 2               | 7      | 50     | 5          | 1     | 13.4                 |
 
 
 -- -------------------------------------------------------------------------------------
@@ -71,12 +71,12 @@ SELECT DATE_FORMAT(mo.month_end, '%Y-%m')         AS month,
 -- Sample output:
 -- | month   | SW | W  | N   | OW | OB | need_assistance |
 -- |---------|----|----|-----|----|----|-----------------|
--- | 2026-06 | 6  | 15 | 178 | 10 | 6  | 21              |
--- | 2026-07 | 7  | 17 | 192 | 12 | 6  | 24              |
--- | 2026-08 | 6  | 23 | 202 | 14 | 6  | 29              |
--- | 2026-09 | 5  | 24 | 213 | 15 | 7  | 29              |
--- | 2026-10 | 11 | 21 | 215 | 15 | 9  | 32              |
--- | 2026-11 | 9  | 33 | 204 | 16 | 9  | 42              |
+-- | 2026-06 | 9  | 14 | 149 | 14 | 3  | 23              |
+-- | 2026-07 | 8  | 17 | 172 | 16 | 3  | 25              |
+-- | 2026-08 | 4  | 21 | 191 | 18 | 3  | 25              |
+-- | 2026-09 | 5  | 19 | 204 | 19 | 4  | 24              |
+-- | 2026-10 | 11 | 20 | 205 | 19 | 6  | 31              |
+-- | 2026-11 | 12 | 32 | 191 | 20 | 6  | 44              |
 
 
 -- -------------------------------------------------------------------------------------
@@ -96,10 +96,10 @@ HAVING pct > 10
 -- Sample output:
 -- | barangay | children | need_assistance | pct  |
 -- |----------|----------|-----------------|------|
--- | Santol   | 65       | 12              | 18.5 |
--- | Bantad   | 73       | 11              | 15.1 |
--- | Murallon | 67       | 10              | 14.9 |
--- | Mercado  | 79       | 9               | 11.4 |
+-- | Mercado  | 70       | 15              | 21.4 |
+-- | Bantad   | 67       | 11              | 16.4 |
+-- | Murallon | 67       | 9               | 13.4 |
+-- | Santol   | 67       | 9               | 13.4 |
 
 
 -- -------------------------------------------------------------------------------------
@@ -117,19 +117,18 @@ SELECT c.child_code, CONCAT(c.first_name, ' ', c.last_name) AS child,
                     WHERE m.child_id = c.id AND m.deleted_at IS NULL)
  ORDER BY c.created_at DESC;
 -- Sample output:
--- | child_code   | child             | registered_on | registered_by   |
--- |--------------|-------------------|---------------|-----------------|
--- | NC-2026-0196 | Miguel Villanueva | 2026-11-27    | Ben Salazar     |
--- | NC-2026-0191 | Elijah Cruz       | 2026-11-21    | Ben Salazar     |
--- | NC-2026-0086 | Josiah Nepomuceno | 2026-11-20    | Grace Valdez    |
--- | NC-2026-0040 | Nicole Mendoza    | 2026-11-20    | Jose Aquino     |
--- | NC-2026-0030 | Andrea Aguilar    | 2026-11-20    | Jose Aquino     |
--- | NC-2026-0142 | Janelle Torres    | 2026-11-16    | Ramon Ocampo    |
--- | NC-2026-0033 | Ysabel Morales    | 2026-11-16    | Maria Dela Cruz |
--- | NC-2026-0169 | Josiah Livelo     | 2026-11-15    | Ben Salazar     |
--- | NC-2026-0069 | Althea Cruz       | 2026-11-15    | Grace Valdez    |
--- | NC-2026-0129 | Jomar Monteagudo  | 2026-11-12    | Ramon Ocampo    |
--- (13 rows; first 10 shown)
+-- | child_code   | child            | registered_on | registered_by   |
+-- |--------------|------------------|---------------|-----------------|
+-- | NC-2026-0167 | Josiah Soriano   | 2026-11-28    | Ben Salazar     |
+-- | NC-2026-0023 | Althea Ramos     | 2026-11-27    | Maria Dela Cruz |
+-- | NC-2026-0083 | Jericho Manrique | 2026-11-26    | Grace Valdez    |
+-- | NC-2026-0042 | Leah Del Rosario | 2026-11-26    | Jose Aquino     |
+-- | NC-2026-0125 | Chloe Garcia     | 2026-11-24    | Ramon Ocampo    |
+-- | NC-2026-0014 | Jasmine Livelo   | 2026-11-24    | Maria Dela Cruz |
+-- | NC-2026-0129 | Miguel Mercado   | 2026-11-23    | Ramon Ocampo    |
+-- | NC-2026-0168 | Leah Soriano     | 2026-11-22    | Ben Salazar     |
+-- | NC-2026-0160 | Angelo Torres    | 2026-11-14    | Ramon Ocampo    |
+-- | NC-2026-0047 | Sofia Valdez     | 2026-11-14    | Maria Dela Cruz |
 
 
 -- -------------------------------------------------------------------------------------
@@ -153,19 +152,19 @@ SELECT CONCAT(c.first_name, ' ', c.last_name) AS child,
      > CASE s.previous_code WHEN 'N' THEN 0 WHEN 'W' THEN 1 WHEN 'OW' THEN 1 ELSE 2 END
  ORDER BY s.measured_on DESC, c.last_name;
 -- Sample output:
--- | child               | previous | latest | measured_on |
--- |---------------------|----------|--------|-------------|
--- | Carlo Mendoza       | N        | W      | 2026-11-27  |
--- | Janelle Del Rosario | N        | W      | 2026-11-25  |
--- | Miguel Santos       | N        | W      | 2026-11-25  |
--- | Sofia Torres        | N        | W      | 2026-11-22  |
--- | Jasmine Santos      | N        | W      | 2026-11-21  |
--- | Jasmine Villanueva  | W        | SW     | 2026-11-21  |
--- | Elijah Lardizabal   | N        | SW     | 2026-11-14  |
--- | Lucas Mendoza       | N        | SW     | 2026-11-13  |
--- | Carlo Mercado       | N        | W      | 2026-11-10  |
--- | Vince Torres        | N        | W      | 2026-11-10  |
--- (18 rows; first 10 shown)
+-- | child              | previous | latest | measured_on |
+-- |--------------------|----------|--------|-------------|
+-- | Andrea Pelaez      | N        | SW     | 2026-11-27  |
+-- | Miguel Santos      | N        | W      | 2026-11-26  |
+-- | Renz Sadiwa        | N        | SW     | 2026-11-24  |
+-- | Enzo Torres        | N        | W      | 2026-11-23  |
+-- | Jasmine Villanueva | W        | SW     | 2026-11-22  |
+-- | Ana Nepomuceno     | N        | W      | 2026-11-21  |
+-- | Mika Labay         | N        | W      | 2026-11-20  |
+-- | Jasmine Cruz       | N        | OW     | 2026-11-19  |
+-- | Sofia Manrique     | N        | W      | 2026-11-19  |
+-- | Paolo Valdez       | N        | SW     | 2026-11-18  |
+-- (21 rows; first 10 shown)
 
 
 -- -------------------------------------------------------------------------------------
@@ -187,10 +186,10 @@ SELECT CASE WHEN s.age_months < 24  THEN '0-23 months'
 -- Sample output:
 -- | age_group   | children | need_assistance | pct  |
 -- |-------------|----------|-----------------|------|
--- | 0-23 months | 50       | 9               | 18.0 |
--- | 2-4 years   | 63       | 14              | 22.2 |
--- | 5-8 years   | 90       | 9               | 10.0 |
--- | 9-12 years  | 68       | 10              | 14.7 |
+-- | 0-23 months | 36       | 8               | 22.2 |
+-- | 2-4 years   | 79       | 13              | 16.5 |
+-- | 5-8 years   | 91       | 15              | 16.5 |
+-- | 9-12 years  | 55       | 8               | 14.5 |
 
 
 -- -------------------------------------------------------------------------------------
@@ -212,14 +211,14 @@ SELECT w.week_start AS week, COUNT(a.measurement_id) AS measurements
 -- Sample output:
 -- | week       | measurements |
 -- |------------|--------------|
--- | 2026-10-05 | 35           |
--- | 2026-10-12 | 27           |
--- | 2026-10-19 | 35           |
--- | 2026-10-26 | 29           |
--- | 2026-11-02 | 23           |
--- | 2026-11-09 | 31           |
--- | 2026-11-16 | 32           |
--- | 2026-11-23 | 16           |
+-- | 2026-10-05 | 29           |
+-- | 2026-10-12 | 39           |
+-- | 2026-10-19 | 22           |
+-- | 2026-10-26 | 35           |
+-- | 2026-11-02 | 15           |
+-- | 2026-11-09 | 28           |
+-- | 2026-11-16 | 25           |
+-- | 2026-11-23 | 20           |
 
 
 -- -------------------------------------------------------------------------------------
@@ -241,14 +240,12 @@ SELECT DATE_FORMAT(measured_on, '%Y-%m') AS month, COUNT(*) AS recoveries
 -- | month   | recoveries |
 -- |---------|------------|
 -- | 2025-07 | 1          |
--- | 2026-03 | 1          |
--- | 2026-05 | 1          |
--- | 2026-06 | 3          |
--- | 2026-07 | 1          |
--- | 2026-08 | 1          |
--- | 2026-09 | 4          |
--- | 2026-10 | 4          |
--- | 2026-11 | 1          |
+-- | 2026-06 | 1          |
+-- | 2026-07 | 4          |
+-- | 2026-08 | 3          |
+-- | 2026-09 | 5          |
+-- | 2026-10 | 3          |
+-- | 2026-11 | 2          |
 
 
 -- -------------------------------------------------------------------------------------
@@ -270,11 +267,11 @@ SELECT u.name, b.name AS barangay, u.is_active, COUNT(m.id) AS measurements_this
 -- Sample output:
 -- | name            | barangay | is_active | measurements_this_month |
 -- |-----------------|----------|-----------|-------------------------|
--- | Ramon Ocampo    | Mercado  | 1         | 32                      |
--- | Grace Valdez    | Bantad   | 1         | 31                      |
--- | Ben Salazar     | Santol   | 1         | 21                      |
+-- | Ben Salazar     | Santol   | 1         | 26                      |
+-- | Grace Valdez    | Bantad   | 1         | 24                      |
+-- | Ramon Ocampo    | Mercado  | 1         | 19                      |
+-- | Jose Aquino     | Murallon | 1         | 12                      |
 -- | Maria Dela Cruz | Murallon | 1         | 12                      |
--- | Jose Aquino     | Murallon | 1         | 9                       |
 -- | Liza Navarro    | Murallon | 1         | 0                       |
 -- | Teresa Lopez    | Mercado  | 0         | 0                       |
 
@@ -293,19 +290,19 @@ SELECT s.child_code, CONCAT(s.first_name, ' ', s.last_name) AS child, b.name AS 
  WHERE s.is_overdue = 1
  ORDER BY s.next_checkup_on, s.last_name;
 -- Sample output:
--- | child_code   | child              | barangay | status_code | measured_on | next_checkup_on | days_late |
--- |--------------|--------------------|----------|-------------|-------------|-----------------|-----------|
--- | NC-2026-0003 | Joshua Ramos       | Murallon | N           | 2026-08-06  | 2026-11-04      | 24        |
--- | NC-2026-0008 | Liza Fernandez     | Murallon | N           | 2026-08-11  | 2026-11-09      | 19        |
--- | NC-2026-0009 | Paolo Garcia       | Murallon | N           | 2026-08-21  | 2026-11-19      | 9         |
--- | NC-2026-0194 | Hannah Larracas    | Santol   | N           | 2026-08-27  | 2026-11-25      | 3         |
--- | NC-2025-0085 | Althea Mercado     | Santol   | N           | 2026-08-27  | 2026-11-25      | 3         |
--- | NC-2025-0078 | Ana Monteagudo     | Santol   | N           | 2026-08-27  | 2026-11-25      | 3         |
--- | NC-2026-0081 | Gabriel Nepomuceno | Bantad   | W           | 2026-10-26  | 2026-11-25      | 3         |
--- | NC-2026-0132 | Jacob Dela Cruz    | Mercado  | OB          | 2026-09-27  | 2026-11-26      | 2         |
--- | NC-2025-0072 | Renz Ramos         | Santol   | N           | 2026-08-28  | 2026-11-26      | 2         |
--- | NC-2025-0051 | Faith Nepomuceno   | Mercado  | N           | 2026-08-29  | 2026-11-27      | 1         |
--- (13 rows; first 10 shown)
+-- | child_code   | child          | barangay | status_code | measured_on | next_checkup_on | days_late |
+-- |--------------|----------------|----------|-------------|-------------|-----------------|-----------|
+-- | NC-2026-0003 | Joshua Ramos   | Murallon | N           | 2026-08-07  | 2026-11-05      | 24        |
+-- | NC-2026-0008 | Liza Fernandez | Murallon | N           | 2026-08-12  | 2026-11-10      | 19        |
+-- | NC-2026-0009 | Paolo Garcia   | Murallon | N           | 2026-08-22  | 2026-11-20      | 9         |
+-- | NC-2026-0200 | Nicole Morales | Santol   | N           | 2026-08-28  | 2026-11-26      | 3         |
+-- | NC-2026-0201 | Maxine Morales | Santol   | N           | 2026-08-28  | 2026-11-26      | 3         |
+-- | NC-2026-0161 | Joshua Santos  | Mercado  | SW          | 2026-10-27  | 2026-11-26      | 3         |
+-- | NC-2025-0014 | Lucas Valdez   | Bantad   | N           | 2026-08-28  | 2026-11-26      | 3         |
+-- | NC-2025-0063 | Kyle Valdez    | Santol   | N           | 2026-08-28  | 2026-11-26      | 3         |
+-- | NC-2025-0008 | Juan Lazo      | Murallon | N           | 2026-08-29  | 2026-11-27      | 2         |
+-- | NC-2026-0181 | Gabriel Lazo   | Santol   | N           | 2026-08-29  | 2026-11-27      | 2         |
+-- (17 rows; first 10 shown)
 
 
 -- =====================================================================================
@@ -318,7 +315,7 @@ SELECT s.child_code, CONCAT(s.first_name, ' ', s.last_name) AS child, b.name AS 
 -- Success path: both rows are committed together.
 --   START TRANSACTION;
 --   INSERT INTO guardians (first_name, last_name, contact_number, residence_barangay_id, address_line, barangay_id, created_at, updated_at)
---   VALUES ('Lorna', 'Dimaculangan', '09171234567', 41, 'Blk 2, Purok 3', 41, NOW(), NOW());  -- lives in and managed by Brgy. Murallon (id 41), Boac
+--   VALUES ('Lorna', 'Dimaculangan', '09171234567', 41, 'Blk 2, near the chapel', 41, NOW(), NOW());  -- lives in and managed by Brgy. Murallon (id 41), Boac
 --   INSERT INTO children (child_code, guardian_id, first_name, last_name, sex, birth_date, registered_by, created_at, updated_at)
 --   VALUES ('NC-2026-0300', LAST_INSERT_ID(), 'Paulo', 'Dimaculangan', 'male', '2020-03-15', 2, NOW(), NOW());
 --   COMMIT;

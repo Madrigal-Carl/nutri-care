@@ -2,7 +2,7 @@ import { Head, router, useForm } from '@inertiajs/react';
 import { Plus, SearchX } from 'lucide-react';
 import { useState } from 'react';
 import UserController from '@/actions/App/Http/Controllers/Admin/UserController';
-import { Combobox } from '@/components/app/combobox';
+import { BarangayPicker } from '@/components/app/barangay-picker';
 import { ConfirmDialog } from '@/components/app/confirm-dialog';
 import { DataPagination } from '@/components/app/data-pagination';
 import type { Paginator } from '@/components/app/data-pagination';
@@ -28,6 +28,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useQueryFilters } from '@/hooks/use-query-filters';
 import { formatDate } from '@/lib/format';
+import type { AddressOptions } from '@/types/address';
 
 type UserRow = {
     id: number;
@@ -49,7 +50,7 @@ type Props = {
         email: { verified: number; pending: number };
         records: { active: number; deactivated: number };
     };
-    barangays: { id: number; name: string }[];
+    addressOptions: AddressOptions;
 };
 
 type Confirm = { row: UserRow; action: 'deactivate' | 'reactivate' };
@@ -121,7 +122,7 @@ const columns: Column<UserRow>[] = [
 
 const emptyForm = { name: '', email: '', barangay_id: '' };
 
-export default function AdminUsers({ users, facets, barangays }: Props) {
+export default function AdminUsers({ users, facets, addressOptions }: Props) {
     const { query } = useQueryFilters();
     const [editing, setEditing] = useState<UserRow | 'new' | null>(null);
     const [viewing, setViewing] = useState<UserRow | null>(null);
@@ -337,24 +338,17 @@ export default function AdminUsers({ users, facets, barangays }: Props) {
                             />
                             <InputError message={form.errors.email} />
                         </div>
-                        <div className="grid gap-2">
-                            <Label htmlFor="user_barangay">Barangay</Label>
-                            <Combobox
-                                id="user_barangay"
-                                options={barangays.map((b) => ({
-                                    value: String(b.id),
-                                    label: b.name,
-                                }))}
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <BarangayPicker
+                                address={addressOptions}
                                 value={form.data.barangay_id}
                                 onChange={(value) =>
                                     form.setData('barangay_id', value)
                                 }
-                                placeholder="Select a barangay"
-                                searchLabel="Search barangays"
-                                emptyText="No barangay found."
-                                invalid={Boolean(form.errors.barangay_id)}
+                                municipalityInputId="user_municipality"
+                                barangayInputId="user_barangay"
+                                error={form.errors.barangay_id}
                             />
-                            <InputError message={form.errors.barangay_id} />
                         </div>
                         <DialogFooter className="gap-2">
                             <Button

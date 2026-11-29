@@ -1,6 +1,6 @@
 # Screenshot captions
 
-Captured with Playwright at 1440×900 (light mode) from a freshly seeded demo database on 2026-11-28. Health worker: Maria Dela Cruz (Barangay Murallon). Administrator: Carmela Bautista. Names `NN-page-state.png`. A few are full-page captures of long pages (13, 21, 23, 34).
+Captured with Playwright at 1440×900 (light mode) from a freshly seeded demo database on 2026-11-29 by `npx playwright test --config playwright.screenshots.config.ts` (`tests/screenshots/capture.spec.ts`). Health worker: Maria Dela Cruz (Barangay Murallon). Administrator: Carmela Bautista. Names `NN-page-state.png`. A few are full-page captures of long pages (13, 21, 23, 34).
 
 | File | Page · state | What it shows |
 |---|---|---|
@@ -28,7 +28,7 @@ Captured with Playwright at 1440×900 (light mode) from a freshly seeded demo da
 | 22-log-out-confirm.png | Log out · confirm | Logging out asks first. |
 | 23-dashboard-admin.png | Dashboard · administrator | City-wide KPIs, status by barangay, on-time follow-ups, health worker activity. |
 | 24-health-workers.png | Health workers (Read) | Accounts with state (Active, Pending, Deactivated), barangay, children recorded, last login. |
-| 25-add-health-worker-dialog.png | Add health worker (Create) | Creates the account and emails a setup link; the barangay is a searchable dropdown of Marinduque's 218. |
+| 25-add-health-worker-dialog.png | Add health worker (Create) | Creates the account and emails a setup link. The assigned barangay is picked like a guardian address: Municipality first, then a Barangay dropdown narrowed to that municipality. |
 | 26-deactivate-health-worker-confirm.png | Deactivate · confirm | Users are deactivated, never deleted; their records stay. |
 | 27-barangays.png | Barangays (Read) | Marinduque's 218 barangays with their municipality, guardians, workers and children; Municipality and in-use filters. |
 | 28-archive-barangay-blocked.png | Archive barangay · blocked | A barangay still in use can't be archived (`trg_barangays_before_update`). |

@@ -35,6 +35,8 @@ test('admin invites a health worker → pending → sets a password → logs in 
     const dialog = page.getByRole('dialog', { name: 'Add health worker' });
     await dialog.getByLabel('Full name').fill(name);
     await dialog.getByLabel('Email').fill(email);
+    await dialog.getByRole('combobox', { name: 'Municipality' }).click();
+    await page.getByRole('option', { name: 'Boac' }).click();
     await dialog.getByRole('combobox', { name: 'Barangay' }).click();
     await page.getByRole('option', { name: 'Murallon' }).click();
     await dialog.getByRole('button', { name: 'Send invite' }).click();

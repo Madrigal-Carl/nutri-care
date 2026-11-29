@@ -8,8 +8,8 @@ Barangay health workers keep an "Operation Timbang masterlist" spreadsheet: one 
 
 | Child | Sex | Birth date | Guardian | Contact | Address | Barangay | Municipality | Weigh date 1 | Wt 1 | Ht 1 | Status 1 | Weigh date 2 | Wt 2 | Ht 2 | Status 2 | Weigh date 3 | Wt 3 | Ht 3 | Status 3 | Weighed by | Remarks |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Ana Reyes | F | 2019-01-20 | Rosa Reyes | 09175550142 | House 12, near the barangay hall, Purok 2 | Murallon | Boac, Marinduque | 2025-04-21 | 16.3 | 114.2 | Wasted | 2025-07-21 | 17.2 | 115.5 | Normal | 2026-10-21 | 21.4 | 122.0 | Normal | Maria Dela Cruz, Maria Dela Cruz, Jose Aquino | recovered |
-| Elijah Fernandez Reyes | M | 2022-08-21 | Rosa Reyes | 09175550142 | House 12, near the barangay hall, Purok 2 | Murallon | Boac, Marinduque | 2025-11-06 | 16.05 | 98.8 | Normal | 2026-10-17 | 17.53 | 105.2 | Normal | | | | | Jose Aquino | |
+| Ana Reyes | F | 2019-01-20 | Rosa Reyes | 09175550142 | House 12, near the barangay hall | Murallon | Boac, Marinduque | 2025-04-21 | 16.3 | 114.2 | Wasted | 2025-07-21 | 17.2 | 115.5 | Normal | 2026-10-21 | 21.4 | 122.0 | Normal | Maria Dela Cruz, Maria Dela Cruz, Jose Aquino | recovered |
+| Elijah Fernandez Reyes | M | 2022-08-21 | Rosa Reyes | 09175550142 | House 12, near the barangay hall | Murallon | Boac, Marinduque | 2025-11-06 | 16.05 | 98.8 | Normal | 2026-10-17 | 17.53 | 105.2 | Normal | | | | | Jose Aquino | |
 
 Problems:
 
@@ -20,15 +20,15 @@ Problems:
 
 ## 1NF: atomic values, no repeating groups
 
-One row per child per weigh-in. Names are split into first, middle and last, and the address into the house line (house no., purok, landmark) and the barangay. The municipality drops "Marinduque": the system covers one province. Each row is identified by the composite key **(child_code, measured_on)**, using the child code the health centre already assigns.
+One row per child per weigh-in. Names are split into first, middle and last, and the address into the house line (house no., street or landmark) and the barangay. The municipality drops "Marinduque": the system covers one province. Each row is identified by the composite key **(child_code, measured_on)**, using the child code the health centre already assigns.
 
 | child_code | measured_on | first | middle | last | sex | birth_date | g_first | g_last | contact | address_line | barangay | municipality | weight_kg | height_cm | bmi | age_months | status_code | status_label | recorded_by |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| NC-2025-0001 | 2025-04-21 | Ana | | Reyes | female | 2019-01-20 | Rosa | Reyes | 09175550142 | House 12, Purok 2, near the barangay hall | Murallon | Boac | 16.30 | 114.2 | 12.50 | 75 | W | Wasted | Maria Dela Cruz |
-| NC-2025-0001 | 2025-07-21 | Ana | | Reyes | female | 2019-01-20 | Rosa | Reyes | 09175550142 | House 12, Purok 2, near the barangay hall | Murallon | Boac | 17.20 | 115.5 | 12.89 | 78 | N | Normal | Maria Dela Cruz |
-| NC-2025-0001 | 2026-10-21 | Ana | | Reyes | female | 2019-01-20 | Rosa | Reyes | 09175550142 | House 12, Purok 2, near the barangay hall | Murallon | Boac | 21.40 | 122.0 | 14.38 | 93 | N | Normal | Jose Aquino |
-| NC-2025-0002 | 2025-11-06 | Elijah | Fernandez | Reyes | male | 2022-08-21 | Rosa | Reyes | 09175550142 | House 12, Purok 2, near the barangay hall | Murallon | Boac | 16.05 | 98.8 | 16.44 | 38 | N | Normal | Jose Aquino |
-| NC-2025-0002 | 2026-10-17 | Elijah | Fernandez | Reyes | male | 2022-08-21 | Rosa | Reyes | 09175550142 | House 12, Purok 2, near the barangay hall | Murallon | Boac | 17.53 | 105.2 | 15.84 | 49 | N | Normal | Jose Aquino |
+| NC-2025-0001 | 2025-04-21 | Ana | | Reyes | female | 2019-01-20 | Rosa | Reyes | 09175550142 | House 12, near the barangay hall | Murallon | Boac | 16.30 | 114.2 | 12.50 | 75 | W | Wasted | Maria Dela Cruz |
+| NC-2025-0001 | 2025-07-21 | Ana | | Reyes | female | 2019-01-20 | Rosa | Reyes | 09175550142 | House 12, near the barangay hall | Murallon | Boac | 17.20 | 115.5 | 12.89 | 78 | N | Normal | Maria Dela Cruz |
+| NC-2025-0001 | 2026-10-21 | Ana | | Reyes | female | 2019-01-20 | Rosa | Reyes | 09175550142 | House 12, near the barangay hall | Murallon | Boac | 21.40 | 122.0 | 14.38 | 93 | N | Normal | Jose Aquino |
+| NC-2025-0002 | 2025-11-06 | Elijah | Fernandez | Reyes | male | 2022-08-21 | Rosa | Reyes | 09175550142 | House 12, near the barangay hall | Murallon | Boac | 16.05 | 98.8 | 16.44 | 38 | N | Normal | Jose Aquino |
+| NC-2025-0002 | 2026-10-17 | Elijah | Fernandez | Reyes | male | 2022-08-21 | Rosa | Reyes | 09175550142 | House 12, near the barangay hall | Murallon | Boac | 17.53 | 105.2 | 15.84 | 49 | N | Normal | Jose Aquino |
 
 The table is in 1NF, but the child and guardian columns repeat on every weigh-in.
 
@@ -40,8 +40,8 @@ With the key (child_code, measured_on), every child and guardian column depends 
 
 | child_code | first | middle | last | sex | birth_date | g_first | g_last | contact | address_line | barangay | municipality |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| NC-2025-0001 | Ana | | Reyes | female | 2019-01-20 | Rosa | Reyes | 09175550142 | House 12, Purok 2, near the barangay hall | Murallon | Boac |
-| NC-2025-0002 | Elijah | Fernandez | Reyes | male | 2022-08-21 | Rosa | Reyes | 09175550142 | House 12, Purok 2, near the barangay hall | Murallon | Boac |
+| NC-2025-0001 | Ana | | Reyes | female | 2019-01-20 | Rosa | Reyes | 09175550142 | House 12, near the barangay hall | Murallon | Boac |
+| NC-2025-0002 | Elijah | Fernandez | Reyes | male | 2022-08-21 | Rosa | Reyes | 09175550142 | House 12, near the barangay hall | Murallon | Boac |
 
 **MEASUREMENT** (key: child_code, measured_on)
 
@@ -96,7 +96,7 @@ Surrogate `id` keys replace the composite natural keys, so a corrected child cod
 
 | id | first_name | last_name | contact_number | residence_barangay_id | address_line | barangay_id |
 |---|---|---|---|---|---|---|
-| 1 | Rosa | Reyes | 09175550142 | 41 | House 12, Purok 2, near the barangay hall | 41 |
+| 1 | Rosa | Reyes | 09175550142 | 41 | House 12, near the barangay hall | 41 |
 
 **children**
 
@@ -141,7 +141,7 @@ Surrogate `id` keys replace the composite natural keys, so a corrected child cod
 
 ### Design notes
 
-- **Address.** A guardian points to the barangay they live in, and the barangay gives the municipality, so neither is retyped (or misspelled) per guardian. Only the optional house line (house no., street, purok or landmark) is free text. The admin maintains both lists.
+- **Address.** A guardian points to the barangay they live in, and the barangay gives the municipality, so neither is retyped (or misspelled) per guardian. Only the optional house line (house no., street or landmark) is free text. The admin maintains both lists.
 - **`guardians.barangay_id`** is not the address. It is the barangay whose health workers manage the record, which can differ from where the guardian lives (a family registered in Murallon may live in Tabi). It depends on the guardian alone, so 3NF holds.
 - **Province** is not stored: NutriCare covers Marinduque only.
 - **Remarks** from the masterlist become `measurements.notes`, an optional, non-key attribute of the weigh-in.

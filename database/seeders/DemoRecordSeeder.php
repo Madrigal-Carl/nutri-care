@@ -33,7 +33,7 @@ class DemoRecordSeeder extends Seeder
     /** Surnames common in Marinduque alongside common Filipino ones. */
     private const SURNAMES = ['Santos', 'Reyes', 'Cruz', 'Lardizabal', 'Morales', 'Garcia', 'Mendoza', 'Livelo', 'Lagran', 'Ramos', 'Larracas', 'Leva', 'Lazo', 'Malapote', 'Monteagudo', 'Nepomuceno', 'Manrique', 'Sadiwa', 'Dela Cruz', 'Del Rosario', 'Pelaez', 'Labay', 'Regio', 'Fernandez', 'Mercado', 'Torres', 'Villanueva', 'Soriano', 'Valdez', 'Aguilar'];
 
-    /** Rural Boac addresses go by purok and landmark rather than street. */
+    /** Rural Boac addresses go by house number and landmark rather than street. */
     private const LANDMARKS = ['near the chapel', 'near the barangay hall', 'near the day care center', 'beside the elementary school', 'along the national road', 'near the basketball court', 'near the health station', 'near the waiting shed', 'along the coastal road', 'near the multi-purpose hall'];
 
     /** @var array<string, array<int, array{0: float, 1: float, 2: float, 3: float}>> sex => age => cut-offs */
@@ -79,10 +79,10 @@ class DemoRecordSeeder extends Seeder
      */
     private function seedNamedChildren(Barangay $barangay, array $workers): int
     {
-        $guardian = fn (string $first, string $last, int $purok, ?string $phone = null, ?string $address = null) => $this->createGuardian($barangay, $first, $last, $purok, $phone, $address);
+        $guardian = fn (string $first, string $last, ?string $phone = null, ?string $address = null) => $this->createGuardian($barangay, $first, $last, $phone, $address);
 
         // Ana Reyes: wasted at 6 years, back to Normal six months later (exact mockup values).
-        $rosa = $guardian('Rosa', 'Reyes', 2, '09175550142', 'House 12, Purok 2, near the barangay hall');
+        $rosa = $guardian('Rosa', 'Reyes', '09175550142', 'House 12, near the barangay hall');
         $this->createChild($rosa, $workers, 'Ana', 'Reyes', 'female', $this->birthDate(94, 8), [
             [677, 15.7, 113.0], [586, 16.3, 114.2], [495, 17.2, 115.5], [404, 18.1, 116.8],
             [312, 18.9, 118.0], [222, 19.8, 119.4], [131, 20.7, 120.7], [38, 21.4, 122.0],
@@ -90,15 +90,15 @@ class DemoRecordSeeder extends Seeder
         $this->createRandomChild($rosa, $workers);
 
         $stories = [
-            ['Miguel', 'Santos', 'male', 80, ['Jun', 'Santos', 4], [[3, 'W'], [95, 'N'], [185, 'N']]],
-            ['Jasmine', 'Villanueva', 'female', 50, ['Elena', 'Villanueva', 1], [[7, 'SW'], [37, 'W'], [67, 'W'], [150, 'N']]],
-            ['Joshua', 'Ramos', 'male', 99, ['Marites', 'Ramos', 3, '09205550168'], [[114, 'N'], [205, 'N'], [290, 'N']]],
-            ['Carlo', 'Mendoza', 'male', 109, ['Ramon', 'Mendoza', 5], [[10, 'W'], [40, 'W'], [120, 'N']]],
-            ['Sofia', 'Lim', 'female', 66, ['Grace', 'Lim', 2, '09225550154'], [[58, 'OW'], [140, 'OW'], [230, 'N']]],
-            ['Andrea', 'Bautista', 'female', 29, ['Liza', 'Bautista', 3], [[14, 'W'], [44, 'W']]],
-            ['Rafael', 'Torres', 'male', 124, ['Nora', 'Torres', 1], [[20, 'OB'], [80, 'OB'], [170, 'OW']]],
-            ['Liza', 'Fernandez', 'female', 132, ['Carmen', 'Fernandez', 1], [[109, 'N'], [200, 'N']]],
-            ['Paolo', 'Garcia', 'male', 45, ['Ana', 'Garcia', 5], [[99, 'N'], [190, 'N'], [280, 'N']]],
+            ['Miguel', 'Santos', 'male', 80, ['Jun', 'Santos'], [[3, 'W'], [95, 'N'], [185, 'N']]],
+            ['Jasmine', 'Villanueva', 'female', 50, ['Elena', 'Villanueva'], [[7, 'SW'], [37, 'W'], [67, 'W'], [150, 'N']]],
+            ['Joshua', 'Ramos', 'male', 99, ['Marites', 'Ramos', '09205550168'], [[114, 'N'], [205, 'N'], [290, 'N']]],
+            ['Carlo', 'Mendoza', 'male', 109, ['Ramon', 'Mendoza'], [[10, 'W'], [40, 'W'], [120, 'N']]],
+            ['Sofia', 'Lim', 'female', 66, ['Grace', 'Lim', '09225550154'], [[58, 'OW'], [140, 'OW'], [230, 'N']]],
+            ['Andrea', 'Bautista', 'female', 29, ['Liza', 'Bautista'], [[14, 'W'], [44, 'W']]],
+            ['Rafael', 'Torres', 'male', 124, ['Nora', 'Torres'], [[20, 'OB'], [80, 'OB'], [170, 'OW']]],
+            ['Liza', 'Fernandez', 'female', 132, ['Carmen', 'Fernandez'], [[109, 'N'], [200, 'N']]],
+            ['Paolo', 'Garcia', 'male', 45, ['Ana', 'Garcia'], [[99, 'N'], [190, 'N'], [280, 'N']]],
         ];
 
         foreach ($stories as [$first, $last, $sex, $ageMonths, $guardianArgs, $story]) {
@@ -106,12 +106,12 @@ class DemoRecordSeeder extends Seeder
         }
 
         // Archived examples: Mark Dizon moved away (then his guardian Lorna was archived); Angela Cruz was a duplicate.
-        $lorna = $guardian('Lorna', 'Dizon', 4);
+        $lorna = $guardian('Lorna', 'Dizon');
         $this->createChild($lorna, $workers, 'Mark', 'Dizon', 'male', $this->birthDate(85, 4), [[100, 'N'], [190, 'N']])
             ->forceFill(['deleted_at' => now()->subDays(57)])->save();
         $lorna->forceFill(['deleted_at' => now()->subDays(56)])->save();
 
-        $this->createChild($guardian('Joy', 'Cruz', 2), $workers, 'Angela', 'Cruz', 'female', $this->birthDate(38, 11), [[80, 'N']])
+        $this->createChild($guardian('Joy', 'Cruz'), $workers, 'Angela', 'Cruz', 'female', $this->birthDate(38, 11), [[80, 'N']])
             ->forceFill(['deleted_at' => now()->subDays(77)])->save();
 
         return 1 + 1 + count($stories);
@@ -289,16 +289,14 @@ class DemoRecordSeeder extends Seeder
         return now()->subMonths($monthsAgo)->subDays($extraDays)->startOfDay();
     }
 
-    private function createGuardian(Barangay $barangay, ?string $first = null, ?string $last = null, ?int $purok = null, ?string $phone = null, ?string $address = null): Guardian
+    private function createGuardian(Barangay $barangay, ?string $first = null, ?string $last = null, ?string $phone = null, ?string $address = null): Guardian
     {
-        $purok ??= mt_rand(1, 7);
-
         return Guardian::create([
             'first_name' => $first ?? $this->pick(self::ADULT_NAMES),
             'last_name' => $last ?? $this->pick(self::SURNAMES),
             'contact_number' => $phone ?? (mt_rand(1, 10) === 1 ? null : '09'.mt_rand(10, 99).'555'.str_pad((string) mt_rand(0, 9999), 4, '0', STR_PAD_LEFT)),
             'residence_barangay_id' => $barangay->id,
-            'address_line' => $address ?? 'House '.mt_rand(1, 250).', Purok '.$purok.', '.$this->pick(self::LANDMARKS),
+            'address_line' => $address ?? 'House '.mt_rand(1, 250).', '.$this->pick(self::LANDMARKS),
             'barangay_id' => $barangay->id,
         ]);
     }

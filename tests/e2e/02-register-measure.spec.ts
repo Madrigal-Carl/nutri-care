@@ -30,7 +30,9 @@ test('register a child with a new guardian, measure, see Wasted on the profile a
     await expect(dialog.locator('#guardian_residence_barangay_id')).toHaveText(
         'Murallon',
     );
-    await dialog.locator('#guardian_address_line').fill('Blk 2, Purok 3');
+    await dialog
+        .locator('#guardian_address_line')
+        .fill('Blk 2, near the chapel');
     await dialog.locator('#first_name').fill('Paulo');
     await dialog.locator('#last_name').fill('Dimaculangan');
     await dialog.getByRole('radio', { name: 'Boy' }).click();

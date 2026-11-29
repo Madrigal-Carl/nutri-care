@@ -7,6 +7,7 @@ use App\Http\Requests\Admin\StoreUserRequest;
 use App\Http\Requests\Admin\UpdateUserRequest;
 use App\Models\Barangay;
 use App\Models\User;
+use App\Support\GuardianAddress;
 use App\Support\SearchTerm;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -79,7 +80,7 @@ class UserController extends Controller
                     'deactivated' => $this->healthWorkers()->where('is_active', false)->count(),
                 ],
             ],
-            'barangays' => $barangays->map(fn (Barangay $b) => ['id' => $b->id, 'name' => $b->label()]),
+            'addressOptions' => GuardianAddress::options(),
         ]);
     }
 

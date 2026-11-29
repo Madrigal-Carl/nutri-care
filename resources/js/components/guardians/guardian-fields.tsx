@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import { Combobox } from '@/components/app/combobox';
+import { BarangayPicker } from '@/components/app/barangay-picker';
 import InputError from '@/components/input-error';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -36,10 +35,6 @@ export function GuardianFields({
     const findBarangay = (id: string) =>
         address.barangays.find((b) => String(b.id) === id);
     const barangayId = values.residence_barangay_id;
-    // Only the barangay is saved; the municipality narrows the barangay list.
-    const [municipalityId, setMunicipalityId] = useState(
-        String(findBarangay(barangayId)?.municipality_id ?? ''),
-    );
     const home = findBarangay(String(homeBarangayId));
 
     const field = (
@@ -79,59 +74,16 @@ export function GuardianFields({
                         · Marinduque
                     </span>
                 </p>
-                <div className="grid content-start gap-2">
-                    <Label htmlFor="guardian_municipality">Municipality</Label>
-                    <Combobox
-                        id="guardian_municipality"
-                        options={address.municipalities.map((m) => ({
-                            value: String(m.id),
-                            label: m.name,
-                        }))}
-                        value={municipalityId}
-                        onChange={(value) => {
-                            setMunicipalityId(value);
-                            onChange('residence_barangay_id', '');
-                        }}
-                        placeholder="Select municipality"
-                        searchLabel="Search municipalities"
-                        emptyText="No municipality found."
-                    />
-                </div>
-                <div className="grid content-start gap-2">
-                    <Label htmlFor="guardian_residence_barangay_id">
-                        Barangay
-                    </Label>
-                    <Combobox
-                        id="guardian_residence_barangay_id"
-                        options={address.barangays
-                            .filter(
-                                (b) =>
-                                    String(b.municipality_id) ===
-                                    municipalityId,
-                            )
-                            .map((b) => ({
-                                value: String(b.id),
-                                label: b.name,
-                            }))}
-                        value={barangayId}
-                        onChange={(value) =>
-                            onChange('residence_barangay_id', value)
-                        }
-                        placeholder="Select barangay"
-                        searchLabel="Search barangays"
-                        emptyText={
-                            municipalityId
-                                ? 'No barangay found.'
-                                : 'Select a municipality first.'
-                        }
-                        invalid={Boolean(
-                            errors[errorPrefix + 'residence_barangay_id'],
-                        )}
-                    />
-                    <InputError
-                        message={errors[errorPrefix + 'residence_barangay_id']}
-                    />
-                </div>
+                <BarangayPicker
+                    address={address}
+                    value={barangayId}
+                    onChange={(value) =>
+                        onChange('residence_barangay_id', value)
+                    }
+                    municipalityInputId="guardian_municipality"
+                    barangayInputId="guardian_residence_barangay_id"
+                    error={errors[errorPrefix + 'residence_barangay_id']}
+                />
                 {barangayId !== '' &&
                     barangayId !== String(homeBarangayId) &&
                     home && (

@@ -134,7 +134,7 @@ The invite link is a signed URL, so it needs no extra table. Expiry and tamper-p
 | first_name, last_name | VARCHAR(60) | NOT NULL |
 | contact_number | VARCHAR(11) | NULL, `chk_guardians_contact` REGEXP '^09[0-9]{9}$' |
 | residence_barangay_id | BIGINT UNSIGNED | NOT NULL, FK → barangays ON DELETE RESTRICT (`fk_guardians_residence_barangay_id`; where the guardian lives, gives the municipality) |
-| address_line | VARCHAR(120) | NULL (house no., street, purok or landmark, free text) |
+| address_line | VARCHAR(120) | NULL (house no., street or landmark, free text) |
 | barangay_id | BIGINT UNSIGNED | NOT NULL, FK → barangays ON DELETE RESTRICT (the barangay whose health workers manage the record) |
 | deleted_at | TIMESTAMP | NULL (archived when set) |
 
@@ -324,13 +324,13 @@ Also demonstrate a **transaction**: registering a child together with a new guar
 
 ## 8. Normalization narrative (Documentation §4)
 
-Starting point (UNF): the health centre's flat "Operation Timbang masterlist" spreadsheet. One row per child with: child name, sex, birth date, guardian name, guardian contact, address, purok, barangay, municipality, then repeating groups `weigh_date_1, weight_1, height_1, status_1 … weigh_date_n …`, then the health worker who weighed them and a free-text "remarks/status" column.
+Starting point (UNF): the health centre's flat "Operation Timbang masterlist" spreadsheet. One row per child with: child name, sex, birth date, guardian name, guardian contact, address, barangay, municipality, then repeating groups `weigh_date_1, weight_1, height_1, status_1 … weigh_date_n …`, then the health worker who weighed them and a free-text "remarks/status" column.
 
 - **1NF:** remove the repeating weigh-in groups (one row per child per weigh-in); split names into atomic first/middle/last; give every row a key (child_code + measured_on).
 - **2NF:** with the composite key (child_code, measured_on), child and guardian attributes depend only on child_code (a partial dependency). Split into CHILD and MEASUREMENT. The recording health worker depends on the weigh-in, so it stays on MEASUREMENT as a foreign key to USER.
 - **3NF:** remove transitive dependencies:
   - child → guardian → contact/address/barangay becomes GUARDIAN
-  - barangay → municipality becomes BARANGAY and MUNICIPALITY (the purok stays in the free-text house line)
+  - barangay → municipality becomes BARANGAY and MUNICIPALITY
   - status label/needs_assistance depend on status code, which becomes NUTRITIONAL_STATUS
   - status itself depends on (sex, age, BMI) and age on (birth_date, measured_on). These are derived values, so they're removed from storage and computed by `fn_classify_bmi` and the views
   - BMI depends on weight and height, so it becomes a generated column, never entered
