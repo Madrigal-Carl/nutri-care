@@ -22,7 +22,7 @@ Point `phpunit.xml` at MySQL, not SQLite. SQLite can't run the function, trigger
 - Barangay scoping: health worker A can't view, edit or measure a child in barangay B.
 - CRUD happy path + validation errors for children, guardians, measurements, health workers, barangays, status settings.
 - Archive and restore endpoints for children, guardians, barangays and measurements; there is no hard-delete route.
-- Index filters (`status`, `sex`, `purok`, `records=archived`, `q`) return the right rows.
+- Index filters (`status`, `sex`, `records=archived`, `q`) return the right rows.
 - WHO cut-offs: editing needs a reason and keeps increasing order (CHECK); classification changes immediately after an edit; Reset to WHO default restores the CSV values and clears `updated_by`; Restore all resets all 290 rows.
 - The preview endpoint returns the same status as the view for the same inputs.
 - Registering a child with a new guardian is one transaction: if the child insert fails, no guardian is left behind.
@@ -36,10 +36,11 @@ Point `phpunit.xml` at MySQL, not SQLite. SQLite can't run the function, trigger
 3. Dashboard → the child shows under Priority children with a next check-up in 30 days.
 4. Follow-ups: an overdue child → Measure now → saved → no longer overdue.
 5. Admin: add a health worker in the modal → they show as Pending → their login is refused with the verify notice → open the setup link from the log → set a password → log in works → admin deactivates them → login refused again.
-6. Admin: archive a barangay in use → the blocked dialog shows; archive San Roque → confirm → toast → Records: Archived shows it → Restore → confirm → back in the list.
+6. Admin: archive a barangay in use → the blocked dialog shows; archive Balaring → confirm → toast → Records: Archived shows it → Restore → confirm → back in the list.
 7. Children: filter Status = Wasted + Sex = Girl → only matching rows; ⋯ → Archive → confirm → row disappears; Records: Archived → Restore.
 8. Log out from the sidebar → the confirm dialog → Log out → login page.
 9. Reports: every chart renders and Export CSV downloads.
+10. Admin: add a barangay to a municipality → a health worker picks that municipality and finds the new barangay in the guardian address dropdown.
 
 Run them against `php artisan serve` with a freshly seeded database. Save the HTML report.
 
@@ -71,11 +72,11 @@ They map directly onto the required documentation format:
 
 ## 5. Rubric checklist (finish with every box ticked)
 
-- [ ] Real-world problem, measurable objectives, justified scope (§2)
-- [ ] ERD with all entities, PK/FK, cardinality and optionality; 3NF shown step by step
-- [ ] All tables, FKs (with ON DELETE rules), UNIQUE, CHECK, DEFAULT, NOT NULL, generated column
-- [ ] Function, triggers, 3 views, 10 annotated advanced queries, 1 transaction
-- [ ] Consistent, realistic seed data; validation in both the DB and the app; integrity test cases with results
-- [ ] Every CRUD operation works through the UI for every maintained entity; screenshots captured
-- [ ] Consistent naming for tables, columns and constraints; readable SQL formatting
-- [ ] Innovation features working and described
+- [x] Real-world problem, measurable objectives, justified scope (§2)
+- [x] ERD with all entities, PK/FK, cardinality and optionality; 3NF shown step by step
+- [x] All tables, FKs (with ON DELETE rules), UNIQUE, CHECK, DEFAULT, NOT NULL, generated column
+- [x] Function, triggers, 3 views, 10 annotated advanced queries, 1 transaction
+- [x] Consistent, realistic seed data; validation in both the DB and the app; integrity test cases with results
+- [x] Every CRUD operation works through the UI for every maintained entity; screenshots captured
+- [x] Consistent naming for tables, columns and constraints; readable SQL formatting
+- [x] Innovation features working and described

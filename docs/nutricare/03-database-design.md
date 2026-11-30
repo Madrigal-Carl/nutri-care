@@ -6,10 +6,11 @@ Database: `nutri_care` (MySQL 8, InnoDB, utf8mb4). Every structural object is cr
 
 | Entity | Purpose |
 |---|---|
-| `barangays` | Barangays served (lookup, maintained by the admin) |
+| `municipalities` | The six municipalities of Marinduque (lookup, maintained by the admin) |
+| `barangays` | Marinduque's barangays, each in one municipality (lookup, maintained by the admin) |
 | `users` | Starter kit table, extended: system accounts (admin, health worker) |
 | Spatie tables (`roles`, `permissions`, `model_has_roles`, `model_has_permissions`, `role_has_permissions`) | Role-based access control |
-| `guardians` | Parent or caregiver of one or more children |
+| `guardians` | Parent or caregiver of one or more children; address = the barangay they live in + a free-text house line |
 | `children` | The child being monitored |
 | `measurements` | One weigh-in: date, weight, height (BMI is generated) |
 | `bmi_for_age_standards` | BMI-for-age cut-offs per sex and age in months. Seeded with the official WHO values; the admin can edit a row and reset it to the WHO default |
@@ -28,10 +29,17 @@ erDiagram
     CHILDREN ||--o{ MEASUREMENTS : "has"
     USERS ||--o{ MEASUREMENTS : "records"
 
-    BARANGAYS {
+    MUNICIPALITIES ||--|{ BARANGAYS : "contains"
+    BARANGAYS ||--o{ GUARDIANS : "is home to"
+
+    MUNICIPALITIES {
         bigint id PK
         varchar name UK
-        varchar municipality
+    }
+    BARANGAYS {
+        bigint id PK
+        bigint municipality_id FK
+        varchar name UK
     }
     USERS {
         bigint id PK
@@ -45,7 +53,8 @@ erDiagram
         varchar first_name
         varchar last_name
         varchar contact_number
-        varchar address
+        bigint residence_barangay_id FK
+        varchar address_line
         bigint barangay_id FK
     }
     CHILDREN {
@@ -94,12 +103,19 @@ erDiagram
 
 All tables have `created_at` and `updated_at` unless noted. Name constraints explicitly, using the conventions in `PROMPT.md`.
 
-### barangays
+### municipalities (Marinduque only; seeded with its six towns)
 | Column | Type | Constraints |
 |---|---|---|
 | id | BIGINT UNSIGNED | PK, auto-increment |
-| name | VARCHAR(100) | NOT NULL, `uq_barangays_name` |
-| municipality | VARCHAR(100) | NOT NULL, DEFAULT 'City of San Pablo, Laguna' |
+| name | VARCHAR(100) | NOT NULL, `uq_municipalities_name` |
+| deleted_at | TIMESTAMP | NULL (archived when set; blocked while it has active barangays) |
+
+### barangays (seeded with Marinduque's 218)
+| Column | Type | Constraints |
+|---|---|---|
+| id | BIGINT UNSIGNED | PK, auto-increment |
+| municipality_id | BIGINT UNSIGNED | NOT NULL, FK → municipalities ON DELETE RESTRICT |
+| name | VARCHAR(100) | NOT NULL, `uq_barangays_municipality_name` (municipality_id, name): names repeat across towns |
 | deleted_at | TIMESTAMP | NULL (archived when set) |
 
 ### users (starter kit table, add two columns)
@@ -117,8 +133,9 @@ The invite link is a signed URL, so it needs no extra table. Expiry and tamper-p
 | id | BIGINT UNSIGNED | PK |
 | first_name, last_name | VARCHAR(60) | NOT NULL |
 | contact_number | VARCHAR(11) | NULL, `chk_guardians_contact` REGEXP '^09[0-9]{9}$' |
-| address | VARCHAR(255) | NOT NULL (house no., street, purok) |
-| barangay_id | BIGINT UNSIGNED | NOT NULL, FK → barangays ON DELETE RESTRICT |
+| residence_barangay_id | BIGINT UNSIGNED | NOT NULL, FK → barangays ON DELETE RESTRICT (`fk_guardians_residence_barangay_id`; where the guardian lives, gives the municipality) |
+| address_line | VARCHAR(120) | NULL (house no., street or landmark, free text) |
+| barangay_id | BIGINT UNSIGNED | NOT NULL, FK → barangays ON DELETE RESTRICT (the barangay whose health workers manage the record) |
 | deleted_at | TIMESTAMP | NULL (archived when set) |
 
 Index: (last_name, first_name).
@@ -241,8 +258,10 @@ MySQL CHECK constraints can't use `CURDATE()` or read other tables, so these rul
 |---|---|
 | `trg_children_before_insert` | birth_date ≤ CURDATE() and the child is ≤ 144 months old today |
 | `trg_children_before_update` | birth_date ≤ CURDATE() |
-| `trg_guardians_before_update` | when `deleted_at` changes from NULL to a value: reject if the guardian has any child with `deleted_at IS NULL` |
-| `trg_barangays_before_update` | when `deleted_at` changes from NULL to a value: reject if any guardian with `deleted_at IS NULL` or any user with `is_active = 1` belongs to it |
+| `trg_guardians_before_insert` | reject if `residence_barangay_id` points to an archived barangay |
+| `trg_guardians_before_update` | when `deleted_at` changes from NULL to a value: reject if the guardian has any child with `deleted_at IS NULL`; also reject moving (or restoring) a guardian into an archived barangay |
+| `trg_municipalities_before_update` | when `deleted_at` changes from NULL to a value: reject if any of its barangays is active |
+| `trg_barangays_before_update` | when `deleted_at` changes from NULL to a value: reject if any active guardian belongs to it or lives in it, or any user with `is_active = 1` belongs to it; reject restoring (or moving) it under an archived municipality |
 | `trg_measurements_before_insert` / `_before_update` | measured_on ≤ CURDATE(); measured_on ≥ the child's birth_date; age in months on measured_on is 0–144 |
 
 Example:
@@ -305,13 +324,13 @@ Also demonstrate a **transaction**: registering a child together with a new guar
 
 ## 8. Normalization narrative (Documentation §4)
 
-Starting point (UNF): the health centre's flat "Operation Timbang masterlist" spreadsheet. One row per child with: child name, sex, birth date, guardian name, guardian contact, address, purok, barangay, municipality, then repeating groups `weigh_date_1, weight_1, height_1, status_1 … weigh_date_n …`, then the health worker who weighed them and a free-text "remarks/status" column.
+Starting point (UNF): the health centre's flat "Operation Timbang masterlist" spreadsheet. One row per child with: child name, sex, birth date, guardian name, guardian contact, address, barangay, municipality, then repeating groups `weigh_date_1, weight_1, height_1, status_1 … weigh_date_n …`, then the health worker who weighed them and a free-text "remarks/status" column.
 
 - **1NF:** remove the repeating weigh-in groups (one row per child per weigh-in); split names into atomic first/middle/last; give every row a key (child_code + measured_on).
 - **2NF:** with the composite key (child_code, measured_on), child and guardian attributes depend only on child_code (a partial dependency). Split into CHILD and MEASUREMENT. The recording health worker depends on the weigh-in, so it stays on MEASUREMENT as a foreign key to USER.
 - **3NF:** remove transitive dependencies:
   - child → guardian → contact/address/barangay becomes GUARDIAN
-  - barangay → municipality becomes BARANGAY
+  - barangay → municipality becomes BARANGAY and MUNICIPALITY
   - status label/needs_assistance depend on status code, which becomes NUTRITIONAL_STATUS
   - status itself depends on (sex, age, BMI) and age on (birth_date, measured_on). These are derived values, so they're removed from storage and computed by `fn_classify_bmi` and the views
   - BMI depends on weight and height, so it becomes a generated column, never entered
@@ -327,8 +346,8 @@ Claude: generate the step-by-step tables (UNF → 1NF → 2NF → 3NF) with samp
    - Keep the raw files in `database/data/who/` (CSV) with a `SOURCES.md` listing URLs and download dates. The seeder reads those files.
    - If downloading fails, **stop and ask the user** to download the four files into that folder. Result: 290 rows (2 sexes × 145 months).
 2. **Statuses:** the 5 rows above.
-3. **Barangays:** San Isidro, Santa Cruz, Poblacion, Bagong Silang, San Roque (San Roque is unused, so archiving it succeeds in the demo).
-4. **Users:** the demo accounts in `00-setup-and-skills.md`, plus health workers Jose Aquino (San Isidro), Ramon Ocampo (Poblacion) and Ben Salazar (Bagong Silang). Teresa Lopez is inactive.
+3. **Municipalities and barangays:** all six municipalities of Marinduque and their 218 barangays (PSA PSGC list, via philatlas.com: Boac 61, Buenavista 15, Gasan 25, Mogpog 37, Santa Cruz 55, Torrijos 25). The demo uses five Boac barangays: Murallon, Bantad, Mercado, Santol, Balaring (Balaring is unused, so archiving it succeeds in the demo).
+4. **Users:** the demo accounts in `00-setup-and-skills.md`, plus health workers Jose Aquino (Murallon), Ramon Ocampo (Mercado) and Ben Salazar (Santol). Teresa Lopez is inactive.
 5. **Demo records** (anchor all dates to `today()`, so the app always looks current):
    - About 60–80 children per active barangay, 2–8 measurements each, roughly every 1–3 months.
    - Generate realistic heights for age. Choose each measurement's BMI from inside a target status band by reading that age's cut-off row. Roughly 4% SW, 9% W, 75% N, 8% OW, 4% OB, with some children improving over time.
@@ -337,5 +356,5 @@ Claude: generate the step-by-step tables (UNF → 1NF → 2NF → 3NF) with samp
      - **Miguel Santos**: boy; currently wasted, in the queue
      - Plus Jasmine Villanueva, Joshua Ramos (overdue) and Sofia Lim (overweight)
    - A few children never measured, and a few whose latest status is worse than their previous one.
-   - **Liza Navarro** (San Isidro): a health worker invited but not yet verified (`email_verified_at` NULL), to demo the Pending state.
+   - **Liza Navarro** (Murallon): a health worker invited but not yet verified (`email_verified_at` NULL), to demo the Pending state.
    - Archived examples: 2 children (Mark Dizon, moved away; Angela Cruz, duplicate record), 1 guardian (Lorna Dizon), and 1 deactivated health worker (Teresa Lopez).

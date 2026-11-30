@@ -1,7 +1,18 @@
-import { Link } from '@inertiajs/react';
-import { BookOpen, FolderGit2, LayoutGrid } from 'lucide-react';
+import { Link, usePage } from '@inertiajs/react';
+import {
+    BookOpenCheck,
+    CalendarClock,
+    ChartColumn,
+    ClipboardPlus,
+    Landmark,
+    LayoutGrid,
+    MapPinned,
+    SlidersHorizontal,
+    Smile,
+    UserCog,
+    Users,
+} from 'lucide-react';
 import AppLogo from '@/components/app-logo';
-import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
 import {
@@ -13,39 +24,60 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { dashboard } from '@/routes';
 import type { NavItem } from '@/types';
 
-const mainNavItems: NavItem[] = [
+// Plain paths: routes for later phases don't exist yet, so Wayfinder has no helpers for them.
+const healthWorkerItems = (overdueCount: number | null): NavItem[] => [
+    { title: 'Dashboard', href: '/dashboard', icon: LayoutGrid },
+    { title: 'Children', href: '/children', icon: Smile },
+    { title: 'Guardians', href: '/guardians', icon: Users },
     {
-        title: 'Dashboard',
-        href: dashboard(),
-        icon: LayoutGrid,
+        title: 'Record measurement',
+        href: '/measurements/create',
+        icon: ClipboardPlus,
     },
+    {
+        title: 'Follow-ups',
+        href: '/follow-ups',
+        icon: CalendarClock,
+        badge: overdueCount,
+    },
+    { title: 'Reports', href: '/reports', icon: ChartColumn },
 ];
 
-const footerNavItems: NavItem[] = [
+const adminItems: NavItem[] = [
+    { title: 'Dashboard', href: '/admin', icon: LayoutGrid },
+    { title: 'Health workers', href: '/admin/users', icon: UserCog },
+    { title: 'Municipalities', href: '/admin/municipalities', icon: Landmark },
+    { title: 'Barangays', href: '/admin/barangays', icon: MapPinned },
     {
-        title: 'Repository',
-        href: 'https://github.com/laravel/react-starter-kit',
-        icon: FolderGit2,
+        title: 'Status settings',
+        href: '/admin/statuses',
+        icon: SlidersHorizontal,
     },
-    {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#react',
-        icon: BookOpen,
-    },
+    { title: 'WHO reference', href: '/admin/standards', icon: BookOpenCheck },
+    { title: 'Reports', href: '/reports', icon: ChartColumn },
 ];
 
 export function AppSidebar() {
+    const { auth, overdueCount } = usePage().props;
+    const isAdmin = auth.user.roles.includes('admin');
+    const home = isAdmin ? '/admin' : '/dashboard';
+
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild>
-                            <Link href={dashboard()} prefetch>
-                                <AppLogo />
+                            <Link href={home} prefetch>
+                                <AppLogo
+                                    place={
+                                        isAdmin
+                                            ? 'Municipal Nutrition Office'
+                                            : `Brgy. ${auth.user.barangay?.name ?? ''} Health Center`
+                                    }
+                                />
                             </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
@@ -53,11 +85,17 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={mainNavItems} />
+                {isAdmin ? (
+                    <NavMain label="Administration" items={adminItems} />
+                ) : (
+                    <NavMain
+                        label="Health worker"
+                        items={healthWorkerItems(overdueCount)}
+                    />
+                )}
             </SidebarContent>
 
             <SidebarFooter>
-                <NavFooter items={footerNavItems} className="mt-auto" />
                 <NavUser />
             </SidebarFooter>
         </Sidebar>

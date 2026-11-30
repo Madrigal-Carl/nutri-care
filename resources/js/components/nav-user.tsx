@@ -1,58 +1,84 @@
-import { usePage } from '@inertiajs/react';
-import { ChevronsUpDown } from 'lucide-react';
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+import { Link, router, usePage } from '@inertiajs/react';
+import { LogOut } from 'lucide-react';
+import { useState } from 'react';
+import { ConfirmDialog } from '@/components/app/confirm-dialog';
 import {
     SidebarMenu,
+    SidebarMenuAction,
     SidebarMenuButton,
     SidebarMenuItem,
-    useSidebar,
 } from '@/components/ui/sidebar';
-import { UserInfo } from '@/components/user-info';
-import { UserMenuContent } from '@/components/user-menu-content';
-import { useIsMobile } from '@/hooks/use-mobile';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { useInitials } from '@/hooks/use-initials';
+import { useMobileNavigation } from '@/hooks/use-mobile-navigation';
+import { logout } from '@/routes';
+import { edit } from '@/routes/profile';
 
+/**
+ * Sidebar footer: name and role (links to settings) and a log-out button behind the ConfirmDialog.
+ */
 export function NavUser() {
     const { auth } = usePage().props;
-    const { state } = useSidebar();
-    const isMobile = useIsMobile();
+    const getInitials = useInitials();
+    const cleanup = useMobileNavigation();
+    const [confirmingLogout, setConfirmingLogout] = useState(false);
 
-    if (!auth.user) {
-        return null;
-    }
+    const role = auth.user.roles.includes('admin')
+        ? 'Administrator'
+        : 'Health worker';
+
+    const logOut = () => {
+        cleanup();
+        router.flushAll();
+        router.post(logout());
+    };
 
     return (
         <SidebarMenu>
             <SidebarMenuItem>
-                <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                        <SidebarMenuButton
-                            size="lg"
-                            className="group text-sidebar-accent-foreground data-[state=open]:bg-sidebar-accent"
-                            data-test="sidebar-menu-button"
-                        >
-                            <UserInfo user={auth.user} />
-                            <ChevronsUpDown className="ml-auto size-4" />
-                        </SidebarMenuButton>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent
-                        className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg"
-                        align="end"
-                        side={
-                            isMobile
-                                ? 'bottom'
-                                : state === 'collapsed'
-                                  ? 'left'
-                                  : 'bottom'
-                        }
+                <SidebarMenuButton
+                    size="lg"
+                    asChild
+                    tooltip={{ children: 'Settings' }}
+                >
+                    <Link
+                        href={edit()}
+                        prefetch
+                        data-test="sidebar-menu-button"
                     >
-                        <UserMenuContent user={auth.user} />
-                    </DropdownMenuContent>
-                </DropdownMenu>
+                        <Avatar className="size-8 rounded-full">
+                            <AvatarFallback className="bg-sidebar-accent text-xs font-semibold text-sidebar-accent-foreground">
+                                {getInitials(auth.user.name)}
+                            </AvatarFallback>
+                        </Avatar>
+                        <div className="grid flex-1 text-left text-sm leading-tight">
+                            <span className="truncate font-semibold">
+                                {auth.user.name}
+                            </span>
+                            <span className="truncate text-xs text-muted-foreground">
+                                {role}
+                            </span>
+                        </div>
+                    </Link>
+                </SidebarMenuButton>
+                <SidebarMenuAction
+                    className="top-1/2! size-8 -translate-y-1/2"
+                    aria-label="Log out"
+                    onClick={() => setConfirmingLogout(true)}
+                    data-test="logout-button"
+                >
+                    <LogOut />
+                </SidebarMenuAction>
             </SidebarMenuItem>
+
+            <ConfirmDialog
+                open={confirmingLogout}
+                onOpenChange={setConfirmingLogout}
+                title="Log out of NutriCare?"
+                description="Unsaved changes on this page will be lost. You can log back in any time."
+                confirmLabel="Log out"
+                onConfirm={logOut}
+            />
         </SidebarMenu>
     );
 }

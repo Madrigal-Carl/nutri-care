@@ -1,12 +1,15 @@
+export type Role = 'admin' | 'health_worker';
+
 export type User = {
     id: number;
     name: string;
     email: string;
     avatar?: string;
     email_verified_at: string | null;
-    created_at: string;
-    updated_at: string;
-    [key: string]: unknown;
+    roles: Role[];
+    permissions: string[];
+    /** Null for admins. */
+    barangay: { id: number; name: string } | null;
 };
 
 export type Auth = {

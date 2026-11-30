@@ -12,6 +12,8 @@ declare module '@inertiajs/core' {
             name: string;
             auth: Auth;
             sidebarOpen: boolean;
+            /** Overdue follow-ups for the health worker sidebar badge; null for admins. */
+            overdueCount: number | null;
             [key: string]: unknown;
         };
     }

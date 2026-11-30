@@ -1,19 +1,20 @@
-import { usePage } from '@inertiajs/react';
+import { Leaf } from 'lucide-react';
 
-import AppLogoIcon from '@/components/app-logo-icon';
-
-export default function AppLogo() {
-    const { name } = usePage().props;
-
+export default function AppLogo({ place }: { place?: string }) {
     return (
         <>
             <div className="flex aspect-square size-8 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground">
-                <AppLogoIcon className="size-5 fill-current text-white dark:text-black" />
+                <Leaf className="size-[18px]" aria-hidden />
             </div>
             <div className="ml-1 grid flex-1 text-left text-sm">
-                <span className="mb-0.5 truncate leading-tight font-semibold">
-                    {name}
+                <span className="truncate leading-tight font-semibold">
+                    NutriCare
                 </span>
+                {place && (
+                    <span className="truncate text-xs text-muted-foreground">
+                        {place}
+                    </span>
+                )}
             </div>
         </>
     );

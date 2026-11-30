@@ -131,8 +131,8 @@ The only extra Composer package is **spatie/laravel-permission**. It's installed
 | Role | Email | Password |
 |---|---|---|
 | Administrator | `admin@nutricare.test` | `password` |
-| Health worker (San Isidro) | `maria@nutricare.test` | `password` |
-| Health worker (Santa Cruz) | `grace@nutricare.test` | `password` |
+| Health worker (Murallon) | `maria@nutricare.test` | `password` |
+| Health worker (Bantad) | `grace@nutricare.test` | `password` |
 | Inactive health worker | `teresa@nutricare.test` | `password` (login is blocked) |
 
 ## Running the app (tell the user at the end)

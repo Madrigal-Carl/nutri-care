@@ -1,0 +1,5 @@
+# graphify: screenshots are described in screenshots/CAPTIONS.md; design mockups and raw WHO files are build inputs.
+docs/nutricare/screenshots/*.png
+docs/nutricare/design/
+database/data/who/raw/
+public/

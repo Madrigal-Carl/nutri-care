@@ -37,9 +37,15 @@ yarn-error.log
 /.junie
 /.kiro
 /.pi
-/.mcp.json
 /AGENTS.md
 /CLAUDE.md
 /boost.json
 /opencode.json
 /opencode.jsonc
+
+# graphify: keep report/graph, ignore machine-local state
+/graphify-out/cache
+/graphify-out/.graphify_*
+/tests/e2e/results
+/tests/e2e/report
+/playwright/.cache
