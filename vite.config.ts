@@ -41,6 +41,7 @@ export default defineConfig({
             'node_modules/**',
             'public/**',
             'bootstrap/ssr/**',
+            'docs/nutricare/**',
             'tailwind.config.js',
             'resources/js/actions/**',
             'resources/js/components/ui/*',
