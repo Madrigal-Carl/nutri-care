@@ -107,7 +107,8 @@ class GuardianController extends Controller
         return GuardianAddress::join(DB::table('guardians', 'g'))
             ->leftJoin('children as c', fn ($join) => $join->on('c.guardian_id', '=', 'g.id')->whereNull('c.deleted_at'))
             ->where('g.barangay_id', $user->barangay_id)
-            ->groupBy('g.id')
+            // Every selected column is listed: MariaDB's ONLY_FULL_GROUP_BY doesn't infer them from g.id like MySQL 8 does.
+            ->groupBy('g.id', 'g.first_name', 'g.last_name', 'g.contact_number', 'g.residence_barangay_id', 'g.address_line', 'g.deleted_at', 'rb.name', 'rm.name')
             ->select([
                 'g.id', 'g.first_name', 'g.last_name', 'g.contact_number', 'g.residence_barangay_id', 'g.address_line',
                 DB::raw(GuardianAddress::FULL.' AS address'),
